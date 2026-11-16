@@ -1,0 +1,29 @@
+{
+  "name": "reality-twin",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A revived 1959 simulation engine that shows what AI coding agents will do to your team.",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22"
+  },
+  "workspaces": [
+    "engine",
+    "ingest",
+    "mcp",
+    "web",
+    "api"
+  ],
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -b",
+    "verify": "npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.5",
+    "fast-check": "^4.10.2",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.0"
+  }
+}

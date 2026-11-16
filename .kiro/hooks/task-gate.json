@@ -1,0 +1,12 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "task-gate",
+      "description": "After a spec task executes, typecheck and run all tests (npm run verify = npm run typecheck && npm test).",
+      "trigger": "PostTaskExec",
+      "action": { "type": "command", "command": "npm run verify --silent" },
+      "timeout": 300
+    }
+  ]
+}

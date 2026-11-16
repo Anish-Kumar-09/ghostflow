@@ -1,0 +1,11 @@
+{
+  "files": [],
+  "references": [
+    { "path": "engine" },
+    { "path": "ingest" },
+    { "path": "mcp" },
+    { "path": "web" },
+    { "path": "api" },
+    { "path": "scripts" }
+  ]
+}

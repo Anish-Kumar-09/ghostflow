@@ -1,0 +1,12 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "evidence-log",
+      "description": "Append one line per agent turn to docs/kiro/log.md. Never fails the session.",
+      "trigger": "Stop",
+      "action": { "type": "command", "command": "node scripts/hooks/evidence-log.mjs" },
+      "timeout": 20
+    }
+  ]
+}

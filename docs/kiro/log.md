@@ -1,0 +1,8 @@
+# Kiro evidence log
+
+One line per session or notable event: date, Kiro surface (IDE / CLI / Crew / Web), what was done, link to the artifact. This file feeds the "How Kiro was used" write-up.
+
+- 2026-11-16 · setup · Upgraded Kiro CLI 2.20.1 → 3.3.0 (V3 hooks, steering inclusion modes). Repo created; steering written: product, tech, structure, simulation-contract, dynamo-models (fileMatch), github-data (fileMatch).
+- 2026-11-16 · Kiro CLI 3.3.0 headless (`--v3`) · scaffold ran from docs/kiro/brief-01-scaffold.md: npm workspaces (engine, ingest, mcp, web, api) with placeholder tests, tsconfig.base.json, LICENSE/.gitignore/.env.example/.gitattributes, README skeleton, four v1 hooks in .kiro/hooks (PostFileSave, PreToolUse, PostTaskExec, Stop) backed by scripts/hooks/*.mjs, and a Vitest test for guard-fixtures.
+- 2026-11-16 · CLI · session sess_3cf3c9fc-4d3b-4e05-875b-94c81b0d7b66 · 48 files changed
+- 2026-11-16 · IDE · session sess_43f7b0ec-f98d-46e6-a999-ba89dd5401c4 · 4 files changed

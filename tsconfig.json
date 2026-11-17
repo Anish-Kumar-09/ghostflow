@@ -2,6 +2,7 @@
   "files": [],
   "references": [
     { "path": "engine" },
+    { "path": "engine/tsconfig.node.json" },
     { "path": "ingest" },
     { "path": "mcp" },
     { "path": "web" },

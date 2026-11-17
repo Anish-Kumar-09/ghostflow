@@ -1,1 +1,1 @@
-export const WORKSPACE_NAME = 'engine';
+export { ENGINE_SEMANTICS_VERSION } from './version.ts';

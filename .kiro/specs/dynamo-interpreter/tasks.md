@@ -10,19 +10,19 @@ Agents never run the Fixture_Generator (`npm run fixture:reference -w engine`) a
 
 ## Tasks
 
-- [ ] 1. Set up the engine toolchain, text helpers and the source check
+- [x] 1. Set up the engine toolchain, text helpers and the source check
   - Design: "TypeScript projects", "Module layout", "Testing Strategy: Source check (Requirement 1.2)".
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 2.1, 10.4_
-  - [ ] 1.1 Split the engine tsconfig projects and replace the scaffold placeholder
+  - [x] 1.1 Split the engine tsconfig projects and replace the scaffold placeholder
     - Rewrite `engine/tsconfig.json` as the library project and add `engine/tsconfig.node.json` for tests and scripts, both as the design's table states; add `{ "path": "engine/tsconfig.node.json" }` to the root `tsconfig.json`.
     - Add the script `"fixture:reference": "node scripts/fixture-reference.ts"` to `engine/package.json`. Its file comes in task 12, and only a human runs it, in task 13.
     - Create `engine/src/version.ts` with `ENGINE_SEMANTICS_VERSION = 1`, make `engine/src/index.ts` re-export it in place of `WORKSPACE_NAME`, and rewrite `engine/src/index.test.ts` to test the export. Library and test files use `.ts` import specifiers.
     - _Requirements: 1.1, 1.3, 10.4_
-  - [ ] 1.2 Implement `engine/src/text.ts`
+  - [x] 1.2 Implement `engine/src/text.ts`
     - Normalization (drop one leading U+FEFF, then `replaceAll('\r\n', '\n')`), the line split, trimming of blanks only (space and tab, never `String.prototype.trim`) and `compareCodeUnits`.
     - `text.test.ts`: `\r\r\n` keeps its first `\r`; mixed line endings, with and without a final one; a tab is one column; `compareCodeUnits` puts a prefix first, orders by code unit (`B` before `a`, surrogates by their code units) and ignores locale.
     - _Requirements: 1.4, 2.1_
-  - [ ] 1.3 Write the source check `engine/src/purity.test.ts`
+  - [x] 1.3 Write the source check `engine/src/purity.test.ts`
     - As the design's "Source check": read every library `.ts` file under `engine/src` (not `*.test.ts`, not `*.testutil.ts`) and fail, naming the file and line, on a quoted specifier after `from`, after `import` or inside `import(` that does not start with `./` or `../`, on the word `Date`, and on the text `Math.random`.
     - Also fail when a relative specifier does not end in `.ts` or does not resolve to an existing library file under `engine/src`. A `.js` specifier passes typecheck and Vitest but breaks the Node type stripping that task 13 relies on.
     - _Requirements: 1.1, 1.2_

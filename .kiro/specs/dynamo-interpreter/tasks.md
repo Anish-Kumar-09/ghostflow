@@ -55,20 +55,20 @@ Agents never run the Fixture_Generator (`npm run fixture:reference -w engine`) a
     - `parse/parse.property.test.ts`: Property 1 on mixed strings of at most 2 000 code units (`numRuns: 100`, tag comment), and a 100-run check that every Model_Text_Generator text parses with `ok: true`, which Property 3 relies on.
     - _Requirements: 2.1, 2.3, 2.6, 2.10, 3.4_
 
-- [ ] 3. Implement the Pretty_Printer with Properties 2 and 3
+- [x] 3. Implement the Pretty_Printer with Properties 2 and 3
   - Design: "Pretty_Printer (`format/`)", "Testing Strategy: Property test oracles".
   - _Requirements: 1.3, 1.4, 1.5, 3.5, 3.6, 3.7, 3.8_
-  - [ ] 3.1 Implement `prettyPrint` and the literal text
+  - [x] 3.1 Implement `prettyPrint` and the literal text
     - `format/number-text.ts` and `format/pretty-print.ts` as the design states; export `prettyPrint`.
     - `format/pretty-print.test.ts`: every Body from column 7; one space before a non-empty Comment and nothing after an empty one; a Units_Declaration kept in place; `NOTE` alone for an empty note; SPEC always with `/`; parentheses only where the AST records them and `)(` for implicit multiplication; text for -0, `1E21`, `5E-324`, `Number.MAX_VALUE` and Infinity that re-parses to the same double under `Object.is`; `\n` after every line; `\r` only where a Comment, note or title held one; the AST argument unchanged under `deepEqual`.
     - _Requirements: 1.3, 1.4, 1.5, 3.5, 3.6_
-  - [ ] 3.2 Write the Property 2 test
+  - [x] 3.2 Write the Property 2 test
     - **Property 2: Parser round trip**
     - **Validates: Requirements 3.7**
     - Add `testing/strip-positions.testutil.ts`. In `format/round-trip.test.ts`, Property 2 on AST_Generator ASTs (`numRuns: 100`, tag comment).
     - In the same file, one example test loops over every `.dyn` file in `engine/models/` with the same check. Write it as one test containing a loop, not `it.each`, so it passes while the folder is empty and covers the Reference_Model from task 11 on.
     - _Requirements: 3.7_
-  - [ ] 3.3 Write the Property 3 test
+  - [x] 3.3 Write the Property 3 test
     - **Property 3: Printer idempotence**
     - **Validates: Requirements 3.8**
     - In `format/round-trip.test.ts`, Property 3 on Model_Text_Generator texts (`numRuns: 100`, tag comment).

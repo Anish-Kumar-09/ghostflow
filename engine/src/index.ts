@@ -1,3 +1,4 @@
+export { prettyPrint } from './format/pretty-print.ts';
 export { parse } from './parse/parse.ts';
 export { ENGINE_SEMANTICS_VERSION } from './version.ts';
 

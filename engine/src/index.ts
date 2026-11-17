@@ -25,6 +25,7 @@ export type {
   CheckedModel,
   CheckResult,
   ConstantDef,
+  InitItem,
   PlotDef,
   RunSettings,
   TableDef,

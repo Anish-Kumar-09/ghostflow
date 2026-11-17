@@ -36,6 +36,18 @@ export interface TableDef {
   readonly values: readonly number[];
 }
 
+/**
+ * One entry of the Initialization_Order (requirement 5.2): a Given_Constant or Computed_Constant
+ * (`constant`), the N Equation of a Level or Rate (`initial`), the initial state of a SMOOTH,
+ * DELAY1 or DELAY3 call (`state`), or the step-0 value of an Auxiliary or Rate (`step0`).
+ * `name` is the Name the item belongs to and `line` the line of the Equation it comes from.
+ */
+export interface InitItem {
+  readonly kind: 'constant' | 'initial' | 'state' | 'step0';
+  readonly name: string;
+  readonly line: number;
+}
+
 export interface PlotDef {
   readonly groups: readonly {
     readonly entries: readonly { readonly name: string; readonly symbol: string }[];
@@ -57,6 +69,8 @@ export interface CheckedModel {
   readonly constants: readonly ConstantDef[]; // C Equations and N Equations of Computed_Constants, source order
   readonly tables: readonly TableDef[];
   readonly variables: readonly VariableDef[]; // L, R and A Equations, source order
+  readonly auxiliaryOrder: readonly string[]; // requirement 5.1
+  readonly initializationOrder: readonly InitItem[]; // requirement 5.2
   readonly printNames: readonly string[]; // PRINT order
   readonly plots: readonly PlotDef[]; // PLOT Statements, source order
 }

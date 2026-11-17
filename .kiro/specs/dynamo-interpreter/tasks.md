@@ -92,20 +92,20 @@ Agents never run the Fixture_Generator (`npm run fixture:reference -w engine`) a
     - `check/builtins.test.ts`: a wrong count for each Built_In; SMOOTH in parentheses, with a sign and inside a sum; DELAY1 of a `.K` reference; a `TIME.K` time argument; NOISE in an `N` Equation; a parenthesized Table Name and a LOW that is not a Signed_Literal; INC 0, HIGH below LOW, and a range that is not a whole multiple of INC; a Table with the wrong number of entries.
     - _Requirements: 4.7, 4.8, 4.9, 4.10, 4.11_
 
-- [ ] 5. Implement evaluation order with Properties 4 and 5
+- [x] 5. Implement evaluation order with Properties 4 and 5
   - Design: "Evaluation order (`check/order.ts`)", "Testing Strategy: Generators" (Model generator).
   - _Requirements: 4.11, 5.1, 5.2, 5.3, 5.4, 5.5, 5.6_
-  - [ ] 5.1 Implement `check/order.ts` as pass 6
+  - [x] 5.1 Implement `check/order.ts` as pass 6
     - The two dependency graphs, Kahn ordering with the earliest-line tie rule, Tarjan components, the shortest cycle by breadth-first search, Name merging and rotation, and C_SIMULTANEOUS and C_INITIAL_CYCLE with the remedies of criterion 5.4. Add `auxiliaryOrder` and `initializationOrder` to the Checked_Model.
     - `check/order.test.ts`: the source-line tie-break; SMOOTH breaking a loop; the Initialization_Order of a model with Given_Constants, Computed_Constants, a Level, Rates with and without `N`, and SMOOTH and DELAY3 calls (`state` before `step0`); an Auxiliary that references itself; cycle Names and lines in cycle order; an initial-value cycle through a Level's `N` Equation, with remedies; a Rate that references itself with `.JK` and has no `N` Equation; a cycle of Auxiliaries not defined by SMOOTH reported once, as C_SIMULTANEOUS.
     - _Requirements: 4.11, 5.1, 5.2, 5.3, 5.4_
-  - [ ] 5.2 Build the model generator and write the Property 4 test
+  - [x] 5.2 Build the model generator and write the Property 4 test
     - **Property 4: Auxiliary ordering**
     - **Validates: Requirements 5.5, 5.1**
     - `testing/arb-model.testutil.ts`: the design's model generator without options (unit classes with a Units_Declaration on every Equation, right sides by class, Computed_Constants built from Given_Constants with their dependencies recorded, a random acyclic same-step graph, a random source order). Keep it free of initial-value cycles as well: an acyclic same-step graph does not ensure that, because SMOOTH inputs and `.JK` reads of Rates without an `N` Equation add initial-value dependencies.
     - `check/order.property.test.ts`: every generated model checks with `ok: true`, and `auxiliaryOrder` equals the ordering rule replayed on the generator's dependency list (`numRuns: 100`, tag comment).
     - _Requirements: 5.1, 5.5_
-  - [ ] 5.3 Write the Property 5 test
+  - [x] 5.3 Write the Property 5 test
     - **Property 5: Cycle detection**
     - **Validates: Requirements 5.6, 5.3**
     - Add the `insertCycle` option: `+0*Y.K` terms that close same-step cycles between Auxiliaries of equal units, neither of them defined by SMOOTH.

@@ -11,6 +11,7 @@ import type {
   VariableDef,
 } from './checked-model.ts';
 import { checkBuiltIns } from './builtins.ts';
+import { checkOrder, type EvaluationOrder } from './order.ts';
 import { checkOutputs } from './outputs.ts';
 import { checkLevels, checkReferences } from './references.ts';
 import { collectSymbols, type SymbolTable } from './symbols.ts';
@@ -34,7 +35,7 @@ function statefulOf(statement: Statement): VariableDef['stateful'] {
 }
 
 /** Builds the Checked_Model of a model for which no pass reported a Diagnostic. */
-function assemble(parsed: ParsedModel, symbols: SymbolTable): CheckedModel {
+function assemble(parsed: ParsedModel, symbols: SymbolTable, order: EvaluationOrder): CheckedModel {
   const constants: ConstantDef[] = [];
   const tables: TableDef[] = [];
   const variables: VariableDef[] = [];
@@ -121,6 +122,8 @@ function assemble(parsed: ParsedModel, symbols: SymbolTable): CheckedModel {
     constants,
     tables,
     variables,
+    auxiliaryOrder: order.auxiliaryOrder,
+    initializationOrder: order.initializationOrder,
     printNames,
     plots,
   };
@@ -138,7 +141,8 @@ export function check(parsed: ParsedModel): CheckResult {
   checkLevels(parsed.ast, symbols, diagnostics);
   checkOutputs(parsed.ast, symbols, diagnostics);
   checkBuiltIns(parsed.ast, symbols, diagnostics);
+  const order = checkOrder(parsed.ast, symbols, diagnostics);
 
   if (diagnostics.length > 0) return { ok: false, diagnostics: sortDiagnostics(diagnostics) };
-  return { ok: true, model: assemble(parsed, symbols) };
+  return { ok: true, model: assemble(parsed, symbols, order) };
 }

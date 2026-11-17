@@ -75,19 +75,19 @@ Agents never run the Fixture_Generator (`npm run fixture:reference -w engine`) a
     - Checkpoint: ensure all tests pass, ask the user if questions arise.
     - _Requirements: 3.8_
 
-- [ ] 4. Implement Checker passes 1 to 5 with their example tests
+- [x] 4. Implement Checker passes 1 to 5 with their example tests
   - Design: "Checker (`check/`)", "Data Models: Checked_Model", "Error Handling: Checker Diagnostic codes".
   - Write every test model as a valid model apart from the defect under test (see Notes), so that the passes of tasks 5 and 6 add no Diagnostics to it later.
   - _Requirements: 1.3, 1.5, 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7, 4.8, 4.9, 4.10, 4.11_
-  - [ ] 4.1 Create the Checked_Model types, the pass driver and pass 1 (definitions)
+  - [x] 4.1 Create the Checked_Model types, the pass driver and pass 1 (definitions)
     - `check/checked-model.ts` (the design's types without `auxiliaryOrder`, `initializationOrder` and `timeUnit`, which tasks 5 and 6 add), `check/check.ts` (runs every pass, sorts Diagnostics by line, column and code with `compareCodeUnits`, and builds the Checked_Model only when there are none) and `check/symbols.ts` (definitions and Kinds, duplicates, disallowed and repeated `N` Equations, Reserved_Names, and exclusion of reported Equations from later passes). Export `check` and the Checked_Model types.
     - `check/symbols.test.ts` and `check/check.test.ts`: C_DUPLICATE; C_INITIAL_NOT_ALLOWED for an Auxiliary, a Table, a Given_Constant, and DELAY1 and DELAY3 Rates; C_INITIAL_DUPLICATE; C_RESERVED; no further Diagnostic for an excluded Equation; the sort order, including the code tiebreak; the argument unchanged under `deepEqual`.
     - _Requirements: 1.3, 1.5, 4.1, 4.2, 4.11_
-  - [ ] 4.2 Implement passes 2 to 4: references, form 1L, SPEC, PRINT and PLOT
+  - [x] 4.2 Implement passes 2 to 4: references, form 1L, SPEC, PRINT and PLOT
     - `check/references.ts`: C_UNDEFINED; one Table 1 lookup for C_SUBSCRIPT (with the permitted form) and C_KIND; form 1L matched on the AST (C_LEVEL_FORM) and C_LEVEL_INITIAL; C_SPEC_COUNT; C_OUTPUT_NAME, C_OUTPUT_DUPLICATE, C_PLOT_SYMBOL, C_PLOT_SCALE and C_PLOT_ENTRIES.
     - `check/references.test.ts`: Table 1 as a list of (Equation type, Kind, subscript, verdict) rows covering every cell, with `DT` and Table Names only unsubscripted and Tables only as argument 1 of TABLE or TABHL; form 1L variants (both forms, a leading sign, another Level, missing parentheses, a term that is not a Rate); no SPEC (line 1, column 1) and a second SPEC; each PRINT and PLOT defect at its position; an eleventh PLOT entry; the columns of a reference, a right side and the `(` of an implicit multiplication.
     - _Requirements: 4.2, 4.3, 4.4, 4.5, 4.6, 4.11_
-  - [ ] 4.3 Implement pass 5: built-in usage
+  - [x] 4.3 Implement pass 5: built-in usage
     - `check/builtins.ts`: argument counts from one table (C_ARG_COUNT); C_STATEFUL_PLACEMENT and C_STATEFUL_INPUT; Constant_Expression arguments (C_NOT_CONSTANT); C_INITIAL_CALL; TABLE and TABHL checks in the order of criterion 4.10 (C_TABLE_ARGUMENT, C_TABLE_RANGE, C_TABLE_LENGTH).
     - `check/builtins.test.ts`: a wrong count for each Built_In; SMOOTH in parentheses, with a sign and inside a sum; DELAY1 of a `.K` reference; a `TIME.K` time argument; NOISE in an `N` Equation; a parenthesized Table Name and a LOW that is not a Signed_Literal; INC 0, HIGH below LOW, and a range that is not a whole multiple of INC; a Table with the wrong number of entries.
     - _Requirements: 4.7, 4.8, 4.9, 4.10, 4.11_

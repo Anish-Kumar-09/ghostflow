@@ -1,3 +1,4 @@
+export { check } from './check/check.ts';
 export { prettyPrint } from './format/pretty-print.ts';
 export { parse } from './parse/parse.ts';
 export { ENGINE_SEMANTICS_VERSION } from './version.ts';
@@ -20,4 +21,13 @@ export type {
   UnitExpr,
   UnitsDeclaration,
 } from './ast.ts';
+export type {
+  CheckedModel,
+  CheckResult,
+  ConstantDef,
+  PlotDef,
+  RunSettings,
+  TableDef,
+  VariableDef,
+} from './check/checked-model.ts';
 export type { CheckCode, CycleMember, Diagnostic, ParseCode } from './diagnostics.ts';

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ENGINE_SEMANTICS_VERSION } from './index.ts';
+import { ENGINE_SEMANTICS_VERSION, parse } from './index.ts';
 
 describe('engine public API', () => {
   it('exports the Engine_Semantics_Version as a positive integer', () => {
@@ -9,5 +9,10 @@ describe('engine public API', () => {
 
   it('starts at version 1', () => {
     expect(ENGINE_SEMANTICS_VERSION).toBe(1);
+  });
+
+  it('exports the Parser', () => {
+    expect(typeof parse).toBe('function');
+    expect(parse('')).toEqual({ ok: true, ast: { statements: [] }, normalizedText: '' });
   });
 });

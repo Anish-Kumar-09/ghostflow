@@ -27,28 +27,28 @@ Agents never run the Fixture_Generator (`npm run fixture:reference -w engine`) a
     - Also fail when a relative specifier does not end in `.ts` or does not resolve to an existing library file under `engine/src`. A `.js` specifier passes typecheck and Vitest but breaks the Node type stripping that task 13 relies on.
     - _Requirements: 1.1, 1.2_
 
-- [ ] 2. Implement the Parser with its example tests and Property 1
+- [x] 2. Implement the Parser with its example tests and Property 1
   - Design: "Parser (`parse/`)", "Data Models" (AST, Diagnostic), "Error Handling: Parser Diagnostic codes", "Testing Strategy: Generators".
   - _Requirements: 1.3, 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 2.8, 2.9, 2.10, 2.11, 2.12, 3.1, 3.2, 3.3, 3.4_
-  - [ ] 2.1 Create the AST and Diagnostic types and classify lines
+  - [x] 2.1 Create the AST and Diagnostic types and classify lines
     - `engine/src/ast.ts` and `engine/src/diagnostics.ts` with the Data Models types (type unions and `readonly` fields, no enums) and `sortDiagnostics`.
     - `parse/line.ts`: the design's rules for classifying a line (Keyword, Body by the rule of the final space, blank-trimmed Comment, title and note text, Body alphabet) with P_LEADING_BLANK, P_UNKNOWN_KEYWORD, P_MISSING_BODY and P_BAD_CHARACTER.
     - `parse/line.test.ts`: each rule; columns after tabs and non-ASCII characters; `l` and `Spec` are not Keywords; `*` directly followed by text; an empty `NOTE`; a `\r` kept in a Comment but reported as P_BAD_CHARACTER in a Body; P_BAD_CHARACTER in place of any other Diagnostic for its Statement.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5_
-  - [ ] 2.2 Scan Names and literals and parse expressions without recursion
+  - [x] 2.2 Scan Names and literals and parse expressions without recursion
     - `parse/literal.ts` (values by `Number(text)`) and `parse/expression.ts` (the design's two-state operator-precedence table with explicit stacks; `opPos`; implicit multiplication on `)(`; P_UNKNOWN_FUNCTION candidates; the P_BODY_FORM column).
     - `parse/literal.test.ts` and `parse/expression.test.ts`: `.25`, `0.5`, `42600.`, `12E6`, `1.5E-3`, `1.E+2`, `.1`, and `1E400` as Infinity; the groupings of criterion 2.7 (`-A*B`, `A*-B`, `A-B-C`, `(A)(B)(C)`, `X/(A)(B)`, `MIN(A,B)(C)`); `NOISE()` and `MIN()`; an unknown function reported at its Name; the columns that criterion 2.12 gives for `2X`, `1.2.3`, `MIN(A.K,)` and `(A.K+B.K`; a Body of about 2 000 characters of nested parentheses parses without a stack overflow.
     - _Requirements: 2.6, 2.7, 2.8, 2.12, 3.4_
-  - [ ] 2.3 Parse Statement Bodies and Units_Declarations
+  - [x] 2.3 Parse Statement Bodies and Units_Declarations
     - `parse/body.ts` (Equation heads, `C` and `T` Signed_Literals, SPEC with `/` or `,`, PRINT names, PLOT entries, symbols, scales and groups, and their form-error columns) and `parse/units-decl.ts` (every `(UNITS:` occurrence, the unit grammar of criterion 2.11 scanned iteratively, the `dimensionless` rule, P_UNITS_FORM and P_SECOND_UNITS).
     - Add `engine/src/testing/deep-equal.testutil.ts` (Deep_Equal, design "Shared helpers").
     - `parse/body.test.ts` and `parse/units-decl.test.ts`: each Equation form of criterion 2.9; the columns for `A Y.Q=1`, `C X=5,6` and `T TB=5`; both SPEC forms give Deep_Equal ASTs; PLOT with several Scale_Groups, negative and -0 limits, and a symbol followed by `(LOW,HIGH)`; the unit forms of criterion 2.11 (`prs/week^2`, `1/week*prs`, blanks around operators, `Dimensionless`, and `dimensionless2` as a Unit_Name); a malformed and a second `(UNITS:` at their `(`, with the quoted text of criterion 3.3.
     - _Requirements: 2.9, 2.10, 2.11, 2.12_
-  - [ ] 2.4 Assemble `parse()` and export it
+  - [x] 2.4 Assemble `parse()` and export it
     - `parse/parse.ts`: the line loop, one Diagnostic per Malformed_Statement by the design's candidate rule, P_SECOND_TITLE, Diagnostics in line order, and either the AST with the Normalized_Model_Text or the Diagnostics alone. Export `parse` and the AST and Diagnostic types from `index.ts`.
     - `parse/parse.test.ts`: several defects in one Statement, including the tie of P_BODY_FORM and P_UNKNOWN_FUNCTION at one column; one Diagnostic per Statement over several lines; two Diagnostics share a code exactly when they report the same defect; messages state what was expected and quote the text that criterion 3.3 names; Source_Positions of nodes, PRINT Names and PLOT scales; a leading byte-order mark and mixed line endings; a text without Statements gives an empty AST.
     - _Requirements: 1.3, 2.1, 2.4, 3.1, 3.2, 3.3_
-  - [ ] 2.5 Build the AST_Generator and Model_Text_Generator and write the Property 1 test
+  - [x] 2.5 Build the AST_Generator and Model_Text_Generator and write the Property 1 test
     - **Property 1: Parser never throws**
     - **Validates: Requirements 3.4**
     - `testing/arb-ast.testutil.ts` and `testing/arb-model-text.testutil.ts` as the design's "Generators": the AST constraints, the test-only variant printer with layout and literal respellings, and the character mixer. The design lists them under step 3; Property 1 needs them here.

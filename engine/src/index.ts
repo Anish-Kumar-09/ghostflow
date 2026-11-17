@@ -1,1 +1,22 @@
+export { parse } from './parse/parse.ts';
 export { ENGINE_SEMANTICS_VERSION } from './version.ts';
+
+export type {
+  Ast,
+  BuiltInName,
+  Comment,
+  Equation,
+  Expr,
+  NameRef,
+  ParsedModel,
+  ParseResult,
+  PlotEntry,
+  PlotScale,
+  Pos,
+  ScaleGroup,
+  Statement,
+  Subscript,
+  UnitExpr,
+  UnitsDeclaration,
+} from './ast.ts';
+export type { CheckCode, CycleMember, Diagnostic, ParseCode } from './diagnostics.ts';

@@ -242,16 +242,16 @@ Agents never run the Fixture_Generator (`npm run fixture:reference -w engine`) a
     - Agents never change DT_Stability_Tolerance, the definition of D(v), or the set of Variables compared.
     - _Requirements: 12.5, 12.7_
 
-- [ ] 12. Implement the Fixture_Generator and the run-comparison helper
+- [x] 12. Implement the Fixture_Generator and the run-comparison helper
   - Design: "Fixture_Generator and Reference_Run lifecycle", "Testing Strategy: Fixture_Generator tests", "Testing Strategy: Regression_Test".
   - _Requirements: 10.4, 12.6, 12.8, 12.9, 12.10_
-  - [ ] 12.1 Implement `generateReference` and the command-line entry
+  - [x] 12.1 Implement `generateReference` and the command-line entry
     - `engine/scripts/reference-fixture.ts` with `generateReference(paths, io)` as the design states (every computation before the write; `JSON.stringify(result, null, 2) + '\n'`; `mkdirSync(dir, { recursive: true })`; status 0, or the reason through `io.err`, status 1 and no file), and `engine/scripts/fixture-reference.ts` (paths from `import.meta.url`, `process.exitCode`).
     - No test imports `fixture-reference.ts`: its top-level code writes the real Reference_Run.
     - `engine/scripts/reference-fixture.test.ts`, with every output path inside `mkdtempSync(join(tmpdir(), 'rt-fixture-'))`: status 0; file text equal to `JSON.stringify` of a fresh run plus `\n`; no byte-order mark, no `\r`, a final `\n`; two writes byte-identical; missing parent directories created; the Line_Printer text of every PLOT and the Run_ID printed; a missing model file, a model with a Diagnostic and a model whose run returns a Run_Error each giving a non-zero status, the reason and no file.
     - Add one test that spawns `process.execPath` on a small driver module, written into the temporary directory, that imports `scripts/reference-fixture.ts` by file URL and writes its output there. It checks under plain Node the type-stripping import chain that task 13 runs.
     - _Requirements: 12.6, 12.10_
-  - [ ] 12.2 Implement the comparison helper and the Regression_Test messages
+  - [x] 12.2 Implement the comparison helper and the Regression_Test messages
     - `testing/compare-run.testutil.ts`: the first differing field path with expected and actual values (numbers equal when `a === b`, so 0 equals -0), and the messages of criterion 12.9. File problems (missing file, invalid JSON, missing `engineVersion`, `overrides`, `settings` or `seed`) name the file, the problem and `npm run fixture:reference -w engine`. A difference states that a human must review it and regenerate the Reference_Run, gives both Engine_Semantics_Versions and the first differing field, and, when the Engine_Semantics_Version and Model_Hash both match, states that the Engine_Semantics_Version must be incremented.
     - `testing/compare-run.test.ts`: every message branch, and 0 against -0, on synthetic objects.
     - Checkpoint: ensure all tests pass, ask the user if questions arise.

@@ -224,17 +224,17 @@ Agents never run the Fixture_Generator (`npm run fixture:reference -w engine`) a
     - Checkpoint: ensure all tests pass, ask the user if questions arise.
     - _Requirements: 1.3, 1.4, 1.5, 11.1, 11.2, 11.3, 11.4, 11.5, 11.6_
 
-- [ ] 11. Add the Reference_Model with its example tests and Property 11
+- [x] 11. Add the Reference_Model with its example tests and Property 11
   - Design: "Reference_Model (`engine/models/workforce-inventory.dyn`)", "Testing Strategy: DT-stability test".
   - _Requirements: 3.5, 3.7, 12.1, 12.2, 12.3, 12.4, 12.5, 12.7_
-  - [ ] 11.1 Write the Reference_Model and its static tests
+  - [x] 11.1 Write the Reference_Model and its static tests
     - Create `engine/models/workforce-inventory.dyn` with the design's model text, character for character, with `\n` line endings and a final `\n`.
     - `engine/src/models.test.ts`: the file parses and checks without Diagnostics; each item of criterion 12.1 (at most 50 Equations, the Forrester NOTE, Levels `INV`, `WF` and `VAC`, SMOOTH, DELAY3 and TABHL, no NOISE, the single STEP in `ORD` with a constant height above 0 and 0.1 × LENGTH ≤ T ≤ 0.5 × LENGTH, `SHIP` as the only `-` Rate of `INV` with `INV.K/DT` in its MIN, a PRINT and a PLOT); the arithmetic of criterion 12.4 computed from the Checked_Model; the file equals `prettyPrint` of its AST. The round-trip loop of subtask 3.2 now covers the file too.
     - _Requirements: 3.5, 3.7, 12.1, 12.4_
-  - [ ] 11.2 Test the Reference_Model's behaviour
+  - [x] 11.2 Test the Reference_Model's behaviour
     - `engine/src/reference.test.ts`, with the SPEC settings, no overrides and Seed 0: step-0 values match the design's equilibrium table; each Variable at each step before kT is within Equivalence_Tolerance of its step-0 value, with kT computed from the run's DT by the rule of criterion 9.4 (not written as 160, so that the DT fallback of subtask 11.3 keeps this test valid); `INV` falls below its initial value after kT; `WF` at step N is above its initial value; every Level meets Negativity_Tolerance; `SHIP` equals `ORD` at every step.
     - _Requirements: 12.2, 12.3_
-  - [ ] 11.3 Write the Property 11 test
+  - [x] 11.3 Write the Property 11 test
     - **Property 11: DT stability of the Reference_Model**
     - **Validates: Requirements 12.5**
     - Add `testing/dt-stability.testutil.ts` (D(v) as the DT_Stability_Tolerance row defines it). In `reference.test.ts`, one plain Vitest test with the tag comment (there is no generated input): run A at the SPEC DT, run B at DT/2, and D(v) ≤ 0.01 for every Level, Auxiliary and Rate; a failure lists the worst Variables.

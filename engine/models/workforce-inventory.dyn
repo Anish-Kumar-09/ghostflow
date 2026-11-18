@@ -1,0 +1,51 @@
+*WORKFORCE AND INVENTORY
+NOTE Production-inventory-workforce structure after J. W. Forrester, Industrial Dynamics, MIT Press, 1961.
+NOTE Customer orders step up 20 percent at week 10 from an initial equilibrium.
+NOTE
+NOTE Customer orders and shipments
+A     ORD.K=ORDB+STEP(ORDS,STEPT) customer orders (UNITS: units/week)
+C     ORDB=100 orders before the step (UNITS: units/week)
+C     ORDS=20 height of the order step (UNITS: units/week)
+C     STEPT=10 time of the order step (UNITS: week)
+R     SHIP.KL=MIN(ORD.K,INV.K/DT) shipments, never more than inventory holds (UNITS: units/week)
+NOTE
+NOTE Inventory and desired production
+L     INV.K=INV.J+(DT)(PROD.JK-SHIP.JK) finished-goods inventory (UNITS: units)
+N     INV=DINV start at desired inventory
+A     AVORD.K=SMOOTH(ORD.K,TAO) average orders (UNITS: units/week)
+C     TAO=4 order averaging time (UNITS: week)
+A     DINV.K=AVORD.K*DIC desired inventory (UNITS: units)
+C     DIC=4 desired inventory coverage (UNITS: week)
+A     DPROD.K=MAX(0,AVORD.K+(DINV.K-INV.K)/TAI) desired production (UNITS: units/week)
+C     TAI=8 inventory adjustment time (UNITS: week)
+NOTE
+NOTE Production
+A     CAP.K=WF.K*PRODTY normal capacity (UNITS: units/week)
+C     PRODTY=2 output per worker (UNITS: units/people/week)
+A     PRESS.K=DPROD.K/CAP.K schedule pressure (UNITS: dimensionless)
+A     OVT.K=TABHL(TOVT,PRESS.K,0,2,0.5) overtime effect on output (UNITS: dimensionless)
+T     TOVT=0.75/0.85/1/1.15/1.25 overtime effect table (UNITS: dimensionless)
+R     PSTART.KL=CAP.K*OVT.K production starts (UNITS: units/week)
+R     PROD.KL=DELAY3(PSTART.JK,MDEL) production completions (UNITS: units/week)
+C     MDEL=6 manufacturing delay (UNITS: week)
+NOTE
+NOTE Workforce and vacancies
+L     WF.K=WF.J+(DT)(HIRE.JK-QUIT.JK) workforce (UNITS: people)
+N     WF=DWF start at desired workforce
+A     DWF.K=DPROD.K/PRODTY desired workforce (UNITS: people)
+R     QUIT.KL=WF.K/AET attrition (UNITS: people/week)
+C     AET=50 average employment time (UNITS: week)
+L     VAC.K=VAC.J+(DT)(VCR.JK-HIRE.JK) open vacancies (UNITS: people)
+N     VAC=DVAC start at desired vacancies
+R     HIRE.KL=VAC.K/TFV hiring (UNITS: people/week)
+C     TFV=6 time to fill a vacancy (UNITS: week)
+A     DHIRE.K=QUIT.JK+(DWF.K-WF.K)/TAW desired hiring (UNITS: people/week)
+C     TAW=10 workforce adjustment time (UNITS: week)
+A     DVAC.K=DHIRE.K*TFV desired vacancies (UNITS: people)
+R     VCR.KL=MAX(0,DHIRE.K+(DVAC.K-VAC.K)/TAV) vacancy creation (UNITS: people/week)
+C     TAV=4 vacancy adjustment time (UNITS: week)
+NOTE
+NOTE Run control
+SPEC  DT=0.0625/LENGTH=100/PRTPER=5/PLTPER=2 (UNITS: week)
+PRINT ORD,SHIP,PROD,INV,WF,VAC
+PLOT  INV=I(0,800)/WF=W(0,80)/ORD=O,SHIP=S,PROD=P

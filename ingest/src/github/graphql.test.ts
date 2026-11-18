@@ -2,8 +2,8 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { limited, ok, scriptedHttp } from '../testing/fake-http.testutil.ts';
-import { MAX_RETRIES, postGraphQL, type GithubDeps } from './graphql.ts';
+import { limited, ok, scriptedHttp, serverError } from '../testing/fake-http.testutil.ts';
+import { GitHubServerError, MAX_RETRIES, postGraphQL, type GithubDeps } from './graphql.ts';
 
 function depsWith(http: GithubDeps['http'], sleeps: number[]): GithubDeps {
   return {
@@ -63,5 +63,57 @@ describe('postGraphQL token and errors', () => {
   it('a GraphQL errors array fails with the first message', async () => {
     const { http } = scriptedHttp([ok({ errors: [{ message: 'Field x is missing' }] })]);
     await expect(postGraphQL(QUERY, {}, depsWith(http, []))).rejects.toThrow('Field x is missing');
+  });
+});
+
+describe('postGraphQL server errors', () => {
+  it('retries a 502 with the 2, 4 and 8 second schedule and succeeds on the fourth attempt', async () => {
+    const sleeps: number[] = [];
+    const { http, requests } = scriptedHttp([serverError(502), serverError(502), serverError(502), ok({ data: { value: 1 } })]);
+    const result = await postGraphQL(QUERY, {}, depsWith(http, sleeps));
+    expect(result).toEqual({ data: { value: 1 } });
+    expect(sleeps).toEqual([2, 4, 8]);
+    expect(requests).toHaveLength(4);
+  });
+
+  it('two 502 answers then success sleeps 2 and 4', async () => {
+    const sleeps: number[] = [];
+    const { http } = scriptedHttp([serverError(502), serverError(502), ok({ data: {} })]);
+    await postGraphQL(QUERY, {}, depsWith(http, sleeps));
+    expect(sleeps).toEqual([2, 4]);
+  });
+
+  it.each([502, 503, 504])('a fourth consecutive %i fails with GitHubServerError after exactly 4 requests', async (status) => {
+    const sleeps: number[] = [];
+    const { http, requests } = scriptedHttp(Array.from({ length: 4 }, () => serverError(status)));
+    const error = await postGraphQL(QUERY, {}, depsWith(http, sleeps)).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(GitHubServerError);
+    expect((error as GitHubServerError).status).toBe(status);
+    expect((error as Error).message).toBe(`GitHub responded with HTTP ${status} after 4 attempts.`);
+    expect(requests).toHaveLength(4);
+    expect(sleeps).toEqual([2, 4, 8]);
+  });
+
+  it.each([400, 401, 404, 500])('a %i is not retried', async (status) => {
+    const sleeps: number[] = [];
+    const { http, requests } = scriptedHttp([serverError(status), ok({ data: {} })]);
+    await expect(postGraphQL(QUERY, {}, depsWith(http, sleeps))).rejects.toThrow(`GitHub responded with HTTP ${status}.`);
+    expect(requests).toHaveLength(1);
+    expect(sleeps).toEqual([]);
+  });
+
+  it('a 502 response is never cached', async () => {
+    const deps = depsWith(scriptedHttp([serverError(502), ok({ data: { value: 2 } })]).http, []);
+    await postGraphQL(QUERY, {}, deps);
+    const { http, requests } = scriptedHttp([]);
+    expect(await postGraphQL(QUERY, {}, { ...deps, http })).toEqual({ data: { value: 2 } });
+    expect(requests).toHaveLength(0);
+  });
+
+  it('server-error attempts and rate-limit retries are counted apart', async () => {
+    const sleeps: number[] = [];
+    const { http } = scriptedHttp([serverError(502), limited('1'), serverError(503), limited('1'), serverError(502), ok({ data: {} })]);
+    await postGraphQL(QUERY, {}, depsWith(http, sleeps));
+    expect(sleeps).toEqual([2, 1, 4, 1, 8]);
   });
 });

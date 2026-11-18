@@ -1,16 +1,20 @@
 import { DEFAULT_CONFIG, type IngestConfig } from '../config.ts';
 import { DAY_MS, addMonths, dateMs, mondayOnOrBefore } from '../dates.ts';
 import type { PrRecord } from '../types.ts';
-import { defaultHttp, defaultSleep, postGraphQL, type GithubDeps, type HttpFn } from './graphql.ts';
+import { GitHubServerError, defaultHttp, defaultSleep, postGraphQL, type GithubDeps, type HttpFn } from './graphql.ts';
 import { parsePr, type RawPr } from './parse-pr.ts';
 
 /** Days before the Window start that a PR may have been created and still count (requirement 1.1). */
 export const LEAD_IN_DAYS = 30;
-export const PAGE_SIZE = 100;
+/**
+ * Page sizes, tried in order. A page that still fails after its retries is asked again at the next size,
+ * and the size that worked is kept for later pages. A failure at the last size ends the fetch.
+ */
+export const PAGE_SIZES: readonly number[] = [50, 25, 12, 6];
 
-export const PULL_REQUESTS_QUERY = `query PullRequests($owner: String!, $name: String!, $after: String) {
+export const PULL_REQUESTS_QUERY = `query PullRequests($owner: String!, $name: String!, $after: String, $first: Int!) {
   repository(owner: $owner, name: $name) {
-    pullRequests(first: ${PAGE_SIZE}, after: $after, states: [MERGED, CLOSED], orderBy: {field: CREATED_AT, direction: DESC}) {
+    pullRequests(first: $first, after: $after, states: [MERGED, CLOSED], orderBy: {field: CREATED_AT, direction: DESC}) {
       pageInfo { hasNextPage endCursor }
       nodes {
         number
@@ -23,7 +27,7 @@ export const PULL_REQUESTS_QUERY = `query PullRequests($owner: String!, $name: S
         deletions
         changedFiles
         author { login __typename }
-        labels(first: 20) { nodes { name } }
+        labels(first: 10) { nodes { name } }
         reviews(first: 1) { nodes { submittedAt } }
       }
     }
@@ -65,10 +69,28 @@ export async function fetchRepo(
   const cutoffMs = dateMs(windowStartFor(asOf, sinceMonths)) - LEAD_IN_DAYS * DAY_MS;
   const endMs = dateMs(asOf) + DAY_MS;
 
-  const records: PrRecord[] = [];
+  const byNumber = new Map<number, PrRecord>();
   let after: string | null = null;
+  let sizeIndex = 0;
   for (;;) {
-    const json = await postGraphQL(PULL_REQUESTS_QUERY, { owner, name, after }, deps);
+    let json: unknown;
+    for (;;) {
+      const first = PAGE_SIZES[sizeIndex] ?? 0;
+      try {
+        json = await postGraphQL(PULL_REQUESTS_QUERY, { owner, name, after, first }, deps);
+        break;
+      } catch (error) {
+        if (!(error instanceof GitHubServerError)) throw error;
+        if (sizeIndex + 1 >= PAGE_SIZES.length) {
+          const where = after === null ? 'first page' : `page after cursor "${after}"`;
+          throw new Error(
+            `GitHub kept answering HTTP ${error.status} for the ${where} of ${owner}/${name} at page size ${first}. ` +
+              'Run the fetch again later; pages already fetched are cached.',
+          );
+        }
+        sizeIndex += 1;
+      }
+    }
     const connection = pullRequestsOf(json, owner, name);
     let reachedCutoff = false;
     for (const raw of connection.nodes) {
@@ -77,12 +99,12 @@ export async function fetchRepo(
         reachedCutoff = true;
         break;
       }
-      if (createdMs < endMs) records.push(parsePr(raw, config));
+      if (createdMs < endMs && !byNumber.has(raw.number)) byNumber.set(raw.number, parsePr(raw, config));
     }
     if (reachedCutoff || !connection.pageInfo.hasNextPage || connection.pageInfo.endCursor === null) break;
     after = connection.pageInfo.endCursor;
   }
-  return records;
+  return [...byNumber.values()].sort((a, b) => b.number - a.number);
 }
 
 interface Connection {

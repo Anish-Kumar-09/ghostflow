@@ -35,3 +35,37 @@ export function ok(json: unknown): HttpResponse {
 export function limited(retryAfter: string | null): HttpResponse {
   return { status: 429, retryAfter, json: null };
 }
+
+export function serverError(status: number): HttpResponse {
+  return { status, retryAfter: null, json: null };
+}
+
+/**
+ * Serves one list of PR nodes as cursor pages of whatever size the request asks for (`variables.first`).
+ * The cursor is `c<offset>`. A request for more than `maxSize` PRs answers 502.
+ */
+export function slicedHttp(
+  nodes: readonly unknown[],
+  maxSize = Number.POSITIVE_INFINITY,
+): { http: HttpFn; requests: { first: number; after: string | null }[] } {
+  const requests: { first: number; after: string | null }[] = [];
+  const http: HttpFn = async (request) => {
+    const variables = (JSON.parse(request.body) as { variables: { first: number; after: string | null } }).variables;
+    requests.push({ first: variables.first, after: variables.after });
+    if (variables.first > maxSize) return serverError(502);
+    const offset = variables.after === null ? 0 : Number(variables.after.slice(1));
+    const end = Math.min(offset + variables.first, nodes.length);
+    const json = {
+      data: {
+        repository: {
+          pullRequests: {
+            pageInfo: { hasNextPage: end < nodes.length, endCursor: `c${end}` },
+            nodes: nodes.slice(offset, end),
+          },
+        },
+      },
+    };
+    return { status: 200, retryAfter: null, json };
+  };
+  return { http, requests };
+}

@@ -29,12 +29,30 @@ export interface GithubDeps {
 export const GRAPHQL_URL = 'https://api.github.com/graphql';
 /** Retries after the first attempt, so a request is sent at most six times. */
 export const MAX_RETRIES = 5;
-/** Used when a 403 or 429 comes without `retry-after`. */
+/** Used when a 403 or 429 comes without etry-after. */
 export const DEFAULT_RETRY_AFTER_SECONDS = 60;
+/** Statuses GitHub's gateway answers when a query is too expensive to finish in time. They are transient. */
+export const RETRYABLE_SERVER_STATUSES: readonly number[] = [502, 503, 504];
+/** Requests sent for one query when the gateway keeps answering 502, 503 or 504. */
+export const SERVER_ERROR_ATTEMPTS = 4;
+/** Seconds waited before attempts 2, 3 and 4. */
+export const SERVER_BACKOFF_SECONDS: readonly number[] = [2, 4, 8];
+
+/** Thrown when GitHub still answers 502, 503 or 504 after every attempt. The caller may try a cheaper query. */
+export class GitHubServerError extends Error {
+  readonly status: number;
+  constructor(status: number, attempts: number) {
+    super(`GitHub responded with HTTP ${status} after ${attempts} attempts.`);
+    this.name = 'GitHubServerError';
+    this.status = status;
+  }
+}
 
 /**
  * POSTs one GraphQL query. A cached response returns with no request and no token check.
  * A 403 or 429 waits `retry-after` seconds and retries; the sixth consecutive limited response fails.
+ * A 502, 503 or 504 waits 2, 4 and 8 seconds and retries; the fourth one throws `GitHubServerError`.
+ * The two kinds are counted apart. Only a complete 200 without GraphQL errors is cached.
  */
 export async function postGraphQL(query: string, variables: Readonly<Record<string, unknown>>, deps: GithubDeps): Promise<unknown> {
   const body = JSON.stringify({ query, variables });
@@ -51,15 +69,24 @@ export async function postGraphQL(query: string, variables: Readonly<Record<stri
     'User-Agent': 'reality-twin-ingest',
   };
 
-  for (let attempt = 0; ; attempt++) {
+  let limited = 0;
+  let serverErrors = 0;
+  for (;;) {
     const response = await deps.http({ url: GRAPHQL_URL, headers, body });
     if (response.status === 403 || response.status === 429) {
-      if (attempt >= MAX_RETRIES) {
+      if (limited >= MAX_RETRIES) {
         throw new Error(
-          `GitHub rate limit: still limited after ${attempt + 1} attempts (last retry-after: ${response.retryAfter ?? 'missing'}).`,
+          `GitHub rate limit: still limited after ${limited + 1} attempts (last retry-after: ${response.retryAfter ?? 'missing'}).`,
         );
       }
+      limited += 1;
       await deps.sleep(parseRetryAfter(response.retryAfter));
+      continue;
+    }
+    if (RETRYABLE_SERVER_STATUSES.includes(response.status)) {
+      serverErrors += 1;
+      if (serverErrors >= SERVER_ERROR_ATTEMPTS) throw new GitHubServerError(response.status, serverErrors);
+      await deps.sleep(SERVER_BACKOFF_SECONDS[serverErrors - 1] ?? 0);
       continue;
     }
     if (response.status !== 200) throw new Error(`GitHub responded with HTTP ${response.status}.`);

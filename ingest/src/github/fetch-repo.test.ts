@@ -5,8 +5,9 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CONFIG, type IngestConfig } from '../config.ts';
 import { sha256Hex } from '../hash.ts';
-import { pagedHttp } from '../testing/fake-http.testutil.ts';
-import { windowStartFor, fetchRepo } from './fetch-repo.ts';
+import { buildSnapshot, serializeSnapshot } from '../snapshot.ts';
+import { pagedHttp, serverError, slicedHttp } from '../testing/fake-http.testutil.ts';
+import { windowStartFor, fetchRepo, PAGE_SIZES, PULL_REQUESTS_QUERY } from './fetch-repo.ts';
 
 const TEST_DATA = fileURLToPath(new URL('../../test-data/', import.meta.url));
 const pages = {
@@ -57,5 +58,137 @@ describe('fetchRepo', () => {
       fetchRepo('acme', 'widgets', 9, AS_OF, { token: '', http, config: configWithCache() }),
     ).rejects.toThrow(/GITHUB_TOKEN is not set/);
     expect(requests).toHaveLength(0);
+  });
+});
+
+/** `count` PR nodes, numbered `count` down to 1, created one per day back from 2026-11-10 (all inside the lead-in window). */
+function syntheticNodes(count: number): unknown[] {
+  return Array.from({ length: count }, (_, i) => {
+    const number = count - i;
+    const created = new Date(Date.UTC(2026, 10, 10) - i * 86_400_000).toISOString();
+    return {
+      number,
+      title: `PR ${number}`,
+      body: number % 7 === 0 ? 'Generated with Claude Code' : 'Plain change.',
+      createdAt: created,
+      mergedAt: number % 5 === 0 ? null : created,
+      closedAt: created,
+      additions: number,
+      deletions: 1,
+      changedFiles: 1,
+      author: { login: number % 3 === 0 ? 'copilot-swe-agent' : 'alice', __typename: number % 3 === 0 ? 'Bot' : 'User' },
+      labels: { nodes: [] },
+      reviews: { nodes: [] },
+    };
+  });
+}
+
+function options(http: ReturnType<typeof slicedHttp>['http'], sleeps: number[] = []) {
+  return {
+    token: 't',
+    http,
+    config: configWithCache(),
+    sleep: async (seconds: number) => {
+      sleeps.push(seconds);
+    },
+  };
+}
+
+describe('fetchRepo adaptive page size', () => {
+  const nodes = syntheticNodes(120);
+
+  it('asks for at most 10 labels and takes the page size as a variable', () => {
+    expect(PAGE_SIZES).toEqual([50, 25, 12, 6]);
+    expect(PULL_REQUESTS_QUERY).toContain('labels(first: 10)');
+    expect(PULL_REQUESTS_QUERY).toContain('first: $first');
+  });
+
+  it('a page that fails at 50 is retried at 25, later pages stay at 25, and the Snapshot equals the no-failure run', async () => {
+    const clean = slicedHttp(nodes);
+    const cleanRecords = await fetchRepo('acme', 'widgets', 9, AS_OF, options(clean.http));
+    expect(clean.requests.map((r) => r.first)).toEqual([50, 50, 50]);
+
+    const sleeps: number[] = [];
+    const failing = slicedHttp(nodes, 25);
+    const records = await fetchRepo('acme', 'widgets', 9, AS_OF, options(failing.http, sleeps));
+    expect(failing.requests.map((r) => r.first)).toEqual([50, 50, 50, 50, 25, 25, 25, 25, 25]);
+    expect(sleeps).toEqual([2, 4, 8]);
+
+    expect(records.map((r) => r.number)).toEqual(Array.from({ length: 120 }, (_, i) => 120 - i));
+    expect(records).toEqual(cleanRecords);
+    const snapshotOf = (r: typeof records) =>
+      serializeSnapshot(buildSnapshot({ repo: 'acme/widgets', asOf: AS_OF, config: DEFAULT_CONFIG, records: r }));
+    expect(snapshotOf(records)).toBe(snapshotOf(cleanRecords));
+  });
+
+  it('halves down to 6 and keeps the size that worked', async () => {
+    const { http, requests } = slicedHttp(nodes, 6);
+    const records = await fetchRepo('acme', 'widgets', 9, AS_OF, options(http));
+    expect(records).toHaveLength(120);
+    const sizes = [...new Set(requests.map((r) => r.first))];
+    expect(sizes).toEqual([50, 25, 12, 6]);
+    expect(requests.filter((r) => r.first === 50)).toHaveLength(4);
+    expect(requests.slice(-3).every((r) => r.first === 6)).toBe(true);
+  });
+
+  it('fails below 6 with the page cursor and the last page size in the message', async () => {
+    const pageTwo = syntheticNodes(120);
+    // First page works at any size up to 50; every request after the first cursor fails.
+    const inner = slicedHttp(pageTwo);
+    const requests: { first: number; after: string | null }[] = [];
+    const http: typeof inner.http = async (request) => {
+      const variables = (JSON.parse(request.body) as { variables: { first: number; after: string | null } }).variables;
+      requests.push(variables);
+      return variables.after === null ? inner.http(request) : serverError(502);
+    };
+    const error = await fetchRepo('acme', 'widgets', 9, AS_OF, options(http)).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(Error);
+    expect((error as Error).message).toMatch(/cursor "c50"/);
+    expect((error as Error).message).toMatch(/page size 6/);
+    expect((error as Error).message).toMatch(/502/);
+    expect(requests.filter((r) => r.after === 'c50').map((r) => r.first)).toEqual([
+      ...Array<number>(4).fill(50),
+      ...Array<number>(4).fill(25),
+      ...Array<number>(4).fill(12),
+      ...Array<number>(4).fill(6),
+    ]);
+  });
+
+  it('names the first page when the failure is on the first request', async () => {
+    const http = slicedHttp(nodes, 0).http;
+    await expect(fetchRepo('acme', 'widgets', 9, AS_OF, options(http))).rejects.toThrow(/first page .*page size 6/);
+  });
+
+  it('does not halve the page for an error that is not a server error', async () => {
+    const requests: number[] = [];
+    const http: ReturnType<typeof slicedHttp>['http'] = async (request) => {
+      requests.push((JSON.parse(request.body) as { variables: { first: number } }).variables.first);
+      return { status: 404, retryAfter: null, json: null };
+    };
+    await expect(fetchRepo('acme', 'widgets', 9, AS_OF, options(http))).rejects.toThrow(/HTTP 404/);
+    expect(requests).toEqual([50]);
+  });
+
+  it('a PR that appears on two pages is returned once', async () => {
+    const overlapping = {
+      first: {
+        data: { repository: { pullRequests: { pageInfo: { hasNextPage: true, endCursor: 'cursor-1' }, nodes: syntheticNodes(3) } } },
+      },
+      'cursor-1': {
+        data: { repository: { pullRequests: { pageInfo: { hasNextPage: false, endCursor: null }, nodes: syntheticNodes(4) } } },
+      },
+    };
+    const { http } = pagedHttp(overlapping);
+    const records = await fetchRepo('acme', 'widgets', 9, AS_OF, { token: 't', http, config: configWithCache() });
+    expect(records.map((r) => r.number)).toEqual([4, 3, 2, 1]);
+  });
+
+  it('a cached page is not served for a different page size', async () => {
+    const config = configWithCache();
+    const small = slicedHttp(nodes, 25);
+    await fetchRepo('acme', 'widgets', 9, AS_OF, { token: 't', http: small.http, config, sleep: async () => undefined });
+    const big = slicedHttp(nodes);
+    await fetchRepo('acme', 'widgets', 9, AS_OF, { token: 't', http: big.http, config, sleep: async () => undefined });
+    expect(big.requests.map((r) => r.first)).toEqual([50, 50, 50]);
   });
 });

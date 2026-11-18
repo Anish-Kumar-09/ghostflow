@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { sha256Hex } from '../hash.ts';
 
@@ -7,15 +7,22 @@ export function cacheKey(requestBody: string): string {
   return sha256Hex(requestBody);
 }
 
-/** The cached JSON for a key, or `undefined` when none is stored. */
+/** The cached JSON for a key, or `undefined` when none is stored or the file does not parse (a cut-short write). */
 export function readCached(dir: string, key: string): unknown {
   const file = join(dir, `${key}.json`);
   if (!existsSync(file)) return undefined;
-  return JSON.parse(readFileSync(file, 'utf8')) as unknown;
+  try {
+    return JSON.parse(readFileSync(file, 'utf8')) as unknown;
+  } catch {
+    return undefined;
+  }
 }
 
-/** Stores a response. Files end with `\n`. */
+/** Stores a response. Files end with `\n`. The file is written whole under a temporary name, then renamed. */
 export function writeCached(dir: string, key: string, value: unknown): void {
   mkdirSync(dir, { recursive: true });
-  writeFileSync(join(dir, `${key}.json`), `${JSON.stringify(value, null, 2)}\n`, 'utf8');
+  const file = join(dir, `${key}.json`);
+  const temporary = `${file}.tmp`;
+  writeFileSync(temporary, `${JSON.stringify(value, null, 2)}\n`, 'utf8');
+  renameSync(temporary, file);
 }

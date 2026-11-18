@@ -22,6 +22,7 @@
 
 .page {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.75rem;
   max-width: 1120px;
   margin: 0 auto;
@@ -41,11 +42,14 @@
 
 .stack {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
 }
 
 .panel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
   gap: 1rem;
   padding: clamp(1rem, 3vw, 2rem);
   border: 1px solid var(--line);
@@ -64,9 +68,39 @@
 /* Landing */
 .hero {
   display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 3rem);
+  padding: clamp(0.5rem, 3vw, 2rem) 0;
+}
+
+.hero-copy {
+  display: grid;
   justify-items: start;
   gap: 1.25rem;
-  padding: clamp(0.5rem, 3vw, 2rem) 0;
+}
+
+.hero-plot {
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+  margin: 0;
+}
+
+.hero-plot .printer pre {
+  padding: 0.75rem;
+  font-size: clamp(7px, 0.72vw, 10px);
+  line-height: 1.25;
+}
+
+@media (max-width: 900px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .hero-plot .printer pre {
+    font-size: 10px;
+  }
 }
 
 .hero h1 {
@@ -163,13 +197,15 @@
 
 .twin-head {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.75rem;
 }
 
 .verdict {
   display: grid;
   gap: 0.2rem;
-  max-width: 44rem;
+  min-width: 0;
+  max-width: min(44rem, 100%);
   padding: 0.9rem 1.1rem;
   border: 1.5px solid var(--line-strong);
   border-left: 6px solid var(--accent);
@@ -217,6 +253,19 @@
 .figure-value {
   font: 600 1.6rem/1.15 var(--font-display);
   font-variant-numeric: tabular-nums;
+}
+
+.figure-value {
+  cursor: help;
+}
+
+.drain {
+  grid-column: 1 / -1;
+  display: grid;
+  gap: 0.35rem;
+  margin-top: 0.9rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--line);
 }
 
 .figure-value .unit {

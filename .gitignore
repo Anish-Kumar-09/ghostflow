@@ -9,3 +9,5 @@ ingest/.cache/
 npm-debug.log*
 .vercel/
 dist-types/
+test-results/
+playwright-report/

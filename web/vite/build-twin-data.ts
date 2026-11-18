@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
-import { ENGINE_SEMANTICS_VERSION } from '@reality-twin/engine';
+import { ENGINE_SEMANTICS_VERSION, linePrint } from '@reality-twin/engine';
 import {
   calibrationPath,
   PRESET_IDS,
@@ -11,7 +11,9 @@ import {
   type Snapshot,
 } from '@reality-twin/ingest';
 import { PARAMETERS } from '@reality-twin/api/shared/parameters';
-import type { TwinData, TwinRepo } from '../src/data/types.ts';
+import type { HeroPlot, TwinData, TwinRepo } from '../src/data/types.ts';
+import { checkModel } from '../src/twin/model.ts';
+import { runPlotted } from '../src/twin/run-scenario.ts';
 
 /** Explicit code-unit comparator, so the order never depends on the locale. */
 function codeUnitOrder(a: string, b: string): number {
@@ -60,6 +62,20 @@ function repoFrom(dir: string, snapshot: Snapshot): TwinRepo {
   };
 }
 
+/** The repository whose baseline the landing page prints: grafana/grafana when it is loaded, else the first one. */
+export const HERO_REPO = 'grafana/grafana';
+
+/**
+ * The engine's line-printer plot of one repository's baseline (a 13-week run with a plot interval of one week), made here
+ * from engine output so the landing page shows no picture of its own. The repository is HERO_REPO when loaded.
+ */
+export function buildHeroPlot(repos: readonly TwinRepo[], modelText: string): HeroPlot | null {
+  const twin = repos.find((repo) => repo.repo === HERO_REPO) ?? repos[0];
+  if (twin === undefined) return null;
+  const { baseline } = runPlotted(twin, checkModel(modelText), {});
+  return { repo: twin.repo, runId: baseline.runId, text: linePrint(baseline, 0) };
+}
+
 /**
  * Builds the payload of `virtual:twin-data` from `dir` (a `data/repos`-style folder) and the model text. It keeps counts
  * and calibration only: PR records never leave this function. Throws when `dir` holds no repository, or when a Snapshot
@@ -76,5 +92,6 @@ export function buildTwinData(dir: string, modelText: string): TwinData {
     modelText,
     parameters: PARAMETERS,
     repos,
+    hero: buildHeroPlot(repos, modelText),
   };
 }

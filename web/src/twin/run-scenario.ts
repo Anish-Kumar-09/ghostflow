@@ -7,6 +7,9 @@ export const MAX_WEEKS = 38;
 /** A scenario runs 13 weeks by default (twin-core criterion 5.1). */
 export const DEFAULT_WEEKS = 13;
 
+/** The last week the pipeline picture can show: a week's flows are the mean over that whole week, which must lie inside the run. */
+export const PIPELINE_LAST_WEEK = DEFAULT_WEEKS - 1;
+
 export interface ScenarioRuns {
   readonly baseline: RunResult;
   readonly scenario: RunResult;

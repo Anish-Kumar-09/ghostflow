@@ -57,3 +57,23 @@ describe('Landing (criteria 1.2, 1.3)', () => {
     expect(screen.queryAllByRole('listitem')).toHaveLength(0);
   });
 });
+
+describe('Landing hero plot (polish 1)', () => {
+  const data = twoRepoData();
+  const hero = { repo: 'grafana/grafana', runId: 'abcdef0123456789'.repeat(4), text: 'REALITY TWIN DELIVERY PIPELINE\n  0 ---L---' };
+
+  it('prints the engine\'s plot unchanged beside the story, with its caption and run', () => {
+    const { container } = render(<Landing repos={data.repos} navigate={() => undefined} hero={hero} />);
+    expect(container.querySelector('.hero-plot .printer pre')?.textContent).toBe(hero.text);
+    const caption = container.querySelector('.hero-plot figcaption')?.textContent ?? '';
+    expect(caption).toContain('DYNAMO output, 1959 style');
+    expect(caption).toContain('grafana/grafana baseline, run abcdef01');
+    expect(caption).toContain(hero.runId);
+    expect(screen.getByRole('region', { name: /Line-printer plot of the grafana\/grafana baseline/ })).toBeTruthy();
+  });
+
+  it('draws no plot when there is none', () => {
+    const { container } = render(<Landing repos={data.repos} navigate={() => undefined} />);
+    expect(container.querySelector('.hero-plot')).toBeNull();
+  });
+});

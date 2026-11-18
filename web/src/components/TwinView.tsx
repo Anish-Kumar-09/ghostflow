@@ -3,11 +3,11 @@ import type { CheckedModel } from '@reality-twin/engine';
 import type { ParameterSpec, TwinRepo } from '../data/types.ts';
 import { count, wholePercent } from '../format.ts';
 import { hrefOf, type AppLocation } from '../router.ts';
-import { DEFAULT_WEEKS, runScenario } from '../twin/run-scenario.ts';
+import { PIPELINE_LAST_WEEK, runScenario } from '../twin/run-scenario.ts';
 import { CalibrationCard } from './CalibrationCard.tsx';
 import { PipelineDiagram } from './PipelineDiagram.tsx';
 import { ScenarioWorkspace } from './ScenarioWorkspace.tsx';
-import { SourceTag } from './SourceTag.tsx';
+import { RunId, SourceTag } from './SourceTag.tsx';
 import { VerdictBadge } from './VerdictBadge.tsx';
 
 export interface TwinViewProps {
@@ -54,7 +54,12 @@ export function TwinView({ twin, model, parameters, aiEnabled = true, navigate }
         </header>
         <p className="muted">
           The calibrated twin with no scenario applied (the baseline). Move the week to see how the stocks and flows change
-          without any change of policy. Week 0 is the state the twin starts from.
+          without any change of policy. Week 0 is the state at the snapshot date. A box is the count at the start of the
+          week; an arrow is the average flow during that week.
+        </p>
+        <p className="small muted">
+          Week 0 holds every PR still open at the snapshot, including old ones, so the first weeks can merge faster or slower
+          than the recent weekly rate. A PR counts as reviewed at its first review of any kind, from a person or a bot.
         </p>
         <div className="week-picker">
           <label htmlFor={weekId}>Week</label>
@@ -62,17 +67,18 @@ export function TwinView({ twin, model, parameters, aiEnabled = true, navigate }
             id={weekId}
             type="range"
             min={0}
-            max={DEFAULT_WEEKS}
+            max={PIPELINE_LAST_WEEK}
             step={1}
             value={week}
             onChange={(event) => setWeek(Number(event.target.value))}
-            aria-valuetext={`Week ${week} of ${DEFAULT_WEEKS}`}
+            aria-valuetext={`Week ${week} of ${PIPELINE_LAST_WEEK}`}
           />
           <output htmlFor={weekId}>{week}</output>
         </div>
         <PipelineDiagram baseline={baseline} week={week} />
         <p className="small muted">
-          Baseline run: <code className="run-id">{baseline.runId}</code>
+          Every number here is from the baseline run <RunId runId={baseline.runId} />. Hover or focus a number for its variable
+          and week.
         </p>
       </section>
 

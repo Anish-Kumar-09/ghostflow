@@ -1,12 +1,15 @@
 import type { MouseEvent } from 'react';
-import type { TwinRepo } from '../data/types.ts';
+import type { HeroPlot, TwinRepo } from '../data/types.ts';
 import { count, wholePercent } from '../format.ts';
 import { hrefOf, type AppLocation } from '../router.ts';
 import { verdictWords } from '../twin/verdict.ts';
+import { RunId } from './SourceTag.tsx';
 
 export interface LandingProps {
   readonly repos: readonly TwinRepo[];
   readonly navigate: (location: AppLocation) => void;
+  /** The engine's line-printer plot of one baseline, drawn beside the story. Left out when there is none. */
+  readonly hero?: HeroPlot | null;
 }
 
 /** A click that the browser should handle itself (new tab, download) is left alone. */
@@ -18,7 +21,7 @@ function agentShareText(repo: TwinRepo): string {
   return `at least ${wholePercent(repo.agentShare)} of PRs are by agents`;
 }
 
-export function Landing({ repos, navigate }: LandingProps) {
+export function Landing({ repos, navigate, hero = null }: LandingProps) {
   const first = repos[0];
   const go = (location: AppLocation) => (event: MouseEvent) => {
     if (!plainClick(event)) return;
@@ -28,17 +31,29 @@ export function Landing({ repos, navigate }: LandingProps) {
   return (
     <>
       <section className="hero" aria-labelledby="hero-title">
-        <p className="eyebrow">Resurrected from 1959</p>
-        <h1 id="hero-title">What would AI coding agents do to your team's pipeline?</h1>
-        <p className="story">
-          In the 1950s General Electric's hiring swung between too many people and too few until Jay Forrester modelled it
-          as stocks and flows. DYNAMO, the language that ran such models, appeared in 1959. Here it runs on your team's
-          pull requests today.
-        </p>
-        {first === undefined ? null : (
-          <button type="button" className="button primary" onClick={() => navigate({ screen: 'twin', repo: first.repo })}>
-            Try the twin
-          </button>
+        <div className="hero-copy">
+          <p className="eyebrow">Resurrected from 1959</p>
+          <h1 id="hero-title">What would AI coding agents do to your team's pipeline?</h1>
+          <p className="story">
+            In the 1950s General Electric's hiring swung between too many people and too few until Jay Forrester modelled it
+            as stocks and flows. DYNAMO, the language that ran such models, appeared in 1959. Here it runs on your team's
+            pull requests today.
+          </p>
+          {first === undefined ? null : (
+            <button type="button" className="button primary" onClick={() => navigate({ screen: 'twin', repo: first.repo })}>
+              Try the twin
+            </button>
+          )}
+        </div>
+        {hero === null ? null : (
+          <figure className="hero-plot">
+            <div className="printer" tabIndex={0} role="region" aria-label={`Line-printer plot of the ${hero.repo} baseline`}>
+              <pre>{hero.text}</pre>
+            </div>
+            <figcaption className="small muted">
+              DYNAMO output, 1959 style — {hero.repo} baseline, run <RunId runId={hero.runId} />
+            </figcaption>
+          </figure>
         )}
       </section>
 

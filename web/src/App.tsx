@@ -62,7 +62,7 @@ export function App({ data }: { readonly data: TwinData }) {
   const home = () => navigate({ screen: 'landing' });
   let screen;
   if (location.screen === 'landing') {
-    screen = <Landing repos={data.repos} navigate={navigate} />;
+    screen = <Landing repos={data.repos} navigate={navigate} hero={data.hero} />;
   } else {
     const twin = repoFor(data.repos, location.repo);
     screen =

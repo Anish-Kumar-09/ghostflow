@@ -14,6 +14,16 @@ export function shortRunId(runId: string): string {
     .join('..');
 }
 
+/** A Run_ID as plain muted text, short on screen; the full ID is in its tooltip and in its text for a screen reader. */
+export function RunId({ runId }: { readonly runId: string }) {
+  return (
+    <code className="run-id" title={`Run ${runId}`}>
+      {shortRunId(runId)}
+      <span className="visually-hidden"> (full Run_ID {runId})</span>
+    </code>
+  );
+}
+
 /** A Run_ID alone, as a short chip with the full ID in its text for a screen reader. */
 export function RunTag({ runId }: { readonly runId: string }) {
   return (

@@ -3,14 +3,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
-import { ENGINE_SEMANTICS_VERSION } from '@reality-twin/engine';
+import { ENGINE_SEMANTICS_VERSION, linePrint } from '@reality-twin/engine';
 import { readCalibrationFile, readSnapshotFile } from '@reality-twin/ingest';
 import { PARAMETERS } from '@reality-twin/api/shared/parameters';
 import { moreReviewers } from '@reality-twin/ingest';
-import { buildTwinData } from './build-twin-data.ts';
+import { checkModel } from '../src/twin/model.ts';
+import { runPlotted } from '../src/twin/run-scenario.ts';
+import { buildHeroPlot, buildTwinData, HERO_REPO } from './build-twin-data.ts';
 
 const FIXTURE_DIR = fileURLToPath(new URL('../test-data/repos/', import.meta.url));
-const MODEL = 'MODEL TEXT';
+const MODEL = readFileSync(new URL('../../engine/models/delivery.dyn', import.meta.url), 'utf8');
 const dirs: string[] = [];
 
 /** A copy of the recorded fixture in a temporary folder, so a test can damage it. */
@@ -92,3 +94,23 @@ describe('buildTwinData refuses a bad build (criterion 1.1)', () => {
   });
 });
 
+describe('the landing page line-printer plot (hero)', () => {
+  it('is the engine\'s own line-printer output of the baseline run, made from the data and not drawn by hand', () => {
+    const data = buildTwinData(fixtureCopy(), MODEL);
+    const [repo] = data.repos;
+    if (repo === undefined) throw new Error('no repository');
+    const { baseline } = runPlotted(repo, checkModel(MODEL), {});
+    expect(data.hero).toEqual({ repo: repo.repo, runId: baseline.runId, text: linePrint(baseline, 0) });
+    expect(data.hero?.text).toContain('REALITY TWIN DELIVERY PIPELINE');
+    expect(data.hero?.text.split('\n').length).toBeGreaterThan(10);
+  });
+
+  it('prints grafana/grafana when it is loaded, and the first repository otherwise', () => {
+    const [fixture] = buildTwinData(fixtureCopy(), MODEL).repos;
+    if (fixture === undefined) throw new Error('no repository');
+    const grafana = { ...fixture, repo: HERO_REPO };
+    expect(buildHeroPlot([{ ...fixture, repo: 'a/a' }, grafana], MODEL)?.repo).toBe(HERO_REPO);
+    expect(buildHeroPlot([{ ...fixture, repo: 'a/a' }, { ...fixture, repo: 'b/b' }], MODEL)?.repo).toBe('a/a');
+    expect(buildHeroPlot([], MODEL)).toBeNull();
+  });
+});

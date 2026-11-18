@@ -131,15 +131,15 @@ Agents never run the Fixture_Generator (`npm run fixture:reference -w engine`) a
     - Checkpoint: ensure all tests pass, ask the user if questions arise.
     - _Requirements: 6.7_
 
-- [ ] 7. Vendor SHA-256 and add the UTF-8 encoder
+- [x] 7. Vendor SHA-256 and add the UTF-8 encoder
   - Design: "Named choices", "Run identity (`run/identity.ts`, `hash/`)".
   - _Requirements: 1.1, 1.2, 10.1, 10.2_
-  - [ ] 7.1 Vendor fast-sha256 1.3.0 as `engine/src/hash/sha256.ts`
+  - [x] 7.1 Vendor fast-sha256 1.3.0 as `engine/src/hash/sha256.ts`
     - Take `src/sha256.ts` and `LICENSE` at commit `2cee3ccb977bd4b10e8eeb7fa95036b1d08f2529` of https://github.com/dchest/fast-sha256-js, the `gitHead` that npm records for fast-sha256 1.3.0 (raw files under `https://raw.githubusercontent.com/dchest/fast-sha256-js/2cee3ccb977bd4b10e8eeb7fa95036b1d08f2529/`, for example with `Invoke-WebRequest`). Use this commit: the repository has no 1.3.0 tag, the npm tarball holds only compiled JavaScript, and `master` has a later edit of the file.
     - Header: the full Unlicense text from `LICENSE`, the source URL with the commit, and a "changes from upstream" list. Trim as the design states (remove HMAC, HKDF, PBKDF2 and the default export; add `!` to typed-array reads for `noUncheckedIndexedAccess`) and change nothing else. The file has no imports.
     - `hash/sha256.test.ts`, with inputs from Node's `TextEncoder`: `abc` gives `ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad`, the empty input gives `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855`, and `abcdbcdecdefdefgefghfghighijhijkijkljklmklmnlmnomnopnopq` gives `248d6a61d20638b8e5c026930c3e6039a33ce45964ff2167f6ecedd419db06c1`. The source check of subtask 1.3 passes on the file.
     - _Requirements: 1.1, 1.2, 10.1_
-  - [ ] 7.2 Implement `engine/src/hash/utf8.ts`
+  - [x] 7.2 Implement `engine/src/hash/utf8.ts`
     - The design's encoder (a surrogate pair as one 4-byte sequence, an unpaired surrogate as EF BF BD) and `toHex`.
     - `hash/utf8.test.ts`: bytes equal to Node's `TextEncoder` for ASCII, 2-, 3- and 4-byte characters, a lone high surrogate, a lone low surrogate and a reversed pair; `toHex(sha256(utf8('abc')))` gives the known answer.
     - _Requirements: 10.1, 10.2_

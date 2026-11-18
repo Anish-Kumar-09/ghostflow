@@ -4,6 +4,7 @@
     { "path": "engine" },
     { "path": "engine/tsconfig.node.json" },
     { "path": "ingest" },
+    { "path": "ingest/tsconfig.node.json" },
     { "path": "mcp" },
     { "path": "web" },
     { "path": "api" },

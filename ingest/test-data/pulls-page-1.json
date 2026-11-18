@@ -1,0 +1,67 @@
+{
+  "data": {
+    "repository": {
+      "pullRequests": {
+        "pageInfo": { "hasNextPage": true, "endCursor": "cursor-1" },
+        "nodes": [
+          {
+            "number": 31,
+            "title": "Tune the dashboard refresh",
+            "body": "Created the day after the window end.",
+            "createdAt": "2026-11-19T09:00:00Z",
+            "mergedAt": null,
+            "closedAt": "2026-11-19T10:00:00Z",
+            "additions": 10,
+            "deletions": 2,
+            "changedFiles": 1,
+            "author": { "login": "alice", "__typename": "User" },
+            "labels": { "nodes": [] },
+            "reviews": { "nodes": [] }
+          },
+          {
+            "number": 30,
+            "title": "Add retry to client",
+            "body": "Adds bounded retries.\n\nGenerated with Claude Code",
+            "createdAt": "2026-11-10T08:00:00Z",
+            "mergedAt": "2026-11-12T12:00:00Z",
+            "closedAt": "2026-11-12T12:00:00Z",
+            "additions": 120,
+            "deletions": 4,
+            "changedFiles": 3,
+            "author": { "login": "Copilot", "__typename": "Bot" },
+            "labels": { "nodes": [{ "name": "agent" }] },
+            "reviews": { "nodes": [{ "submittedAt": "2026-11-10T13:00:00Z" }] }
+          },
+          {
+            "number": 29,
+            "title": "Revert \"Add retry to client\"",
+            "body": "Reverts the change while the retry loop is reworked.",
+            "createdAt": "2026-11-13T09:00:00Z",
+            "mergedAt": "2026-11-13T10:00:00Z",
+            "closedAt": "2026-11-13T10:00:00Z",
+            "additions": 4,
+            "deletions": 120,
+            "changedFiles": 3,
+            "author": { "login": "alice", "__typename": "User" },
+            "labels": { "nodes": [] },
+            "reviews": { "nodes": [] }
+          },
+          {
+            "number": 28,
+            "title": "Tidy the logs",
+            "body": "follow-up to #20, and fixes #17.",
+            "createdAt": "2026-11-03T09:00:00Z",
+            "mergedAt": null,
+            "closedAt": "2026-11-04T09:00:00Z",
+            "additions": 8,
+            "deletions": 8,
+            "changedFiles": 2,
+            "author": { "login": "bob", "__typename": "User" },
+            "labels": { "nodes": [] },
+            "reviews": { "nodes": [] }
+          }
+        ]
+      }
+    }
+  }
+}

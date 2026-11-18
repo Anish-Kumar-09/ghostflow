@@ -14,15 +14,15 @@ These tasks build `ingest/`, `mcp/` and `engine/models/delivery.dyn` as design.m
 
 ## Tasks
 
-- [ ] 1. Set up `ingest/` and implement `fetchRepo` [routine]
+- [x] 1. Set up `ingest/` and implement `fetchRepo` [routine]
   - Design: "Decisions the brief left open", "Fetch (`github/`)", "Testing Strategy".
   - _Requirements: 1.1, 1.2, 1.3, 1.4_
-  - [ ] 1.1 Prepare the workspace
+  - [x] 1.1 Prepare the workspace
     - Give `ingest/` a `tsconfig` for library files and one for tests and scripts, as `engine/` has, and reference both from the root `tsconfig.json`; add `@reality-twin/engine` as a dependency; add `ingest/.cache/` to `.gitignore`.
     - Write `ingest/src/config.ts` (default agent accounts `Copilot` and `devin-ai-integration[bot]`, default footer list, cache directory).
     - Prove the toolchain once: a test imports `run` from `@reality-twin/engine` and runs `engine/models/workforce-inventory.dyn`; a one-line script run with `node` does the same under type stripping. If either fails, stop and report before more code depends on it.
     - _Requirements: 1.4_
-  - [ ] 1.2 Implement the fetch path
+  - [x] 1.2 Implement the fetch path
     - `github/graphql.ts` (one POST, token from env, injected HTTP function, `retry-after` backoff with 5 retries and an injected sleep), `github/cache.ts` (SHA-256 of the request body as file name), `github/parse-pr.ts` (raw node to `PrRecord`, sets `footerMatch`, `refs` and `revertsTitle`, drops the body) and `github/fetch-repo.ts` (paging, 30-day lead-in cut-off, `asOf`).
     - `ingest/test-data/`: recorded GraphQL pages of a small public repository, written by `scripts/record-test-data.ts` when `GITHUB_TOKEN` is available. When it is not, write small pages by hand in the GraphQL response shape and say so in `ingest/test-data/README.md`.
     - Tests: the record has exactly the fields of criterion 1.1 and no body; a second call with the same arguments makes no request; a 429 with `retry-after: 7` sleeps 7 seconds, retries, and a sixth consecutive 429 fails with a message that names the rate limit; a missing token fails without printing a token.

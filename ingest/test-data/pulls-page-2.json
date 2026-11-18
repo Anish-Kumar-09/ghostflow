@@ -1,0 +1,39 @@
+{
+  "data": {
+    "repository": {
+      "pullRequests": {
+        "pageInfo": { "hasNextPage": true, "endCursor": "cursor-2" },
+        "nodes": [
+          {
+            "number": 20,
+            "title": "Warm the cache on boot",
+            "body": "",
+            "createdAt": "2026-01-20T10:00:00Z",
+            "mergedAt": "2026-01-21T10:00:00Z",
+            "closedAt": "2026-01-21T10:00:00Z",
+            "additions": 45,
+            "deletions": 3,
+            "changedFiles": 2,
+            "author": { "login": "carol", "__typename": "User" },
+            "labels": { "nodes": [] },
+            "reviews": { "nodes": [{ "submittedAt": "2026-01-20T12:00:00Z" }] }
+          },
+          {
+            "number": 19,
+            "title": "Older than the lead-in",
+            "body": "Created before the cut-off, so paging stops here.",
+            "createdAt": "2026-01-10T10:00:00Z",
+            "mergedAt": "2026-01-11T10:00:00Z",
+            "closedAt": "2026-01-11T10:00:00Z",
+            "additions": 1,
+            "deletions": 1,
+            "changedFiles": 1,
+            "author": { "login": "carol", "__typename": "User" },
+            "labels": { "nodes": [] },
+            "reviews": { "nodes": [] }
+          }
+        ]
+      }
+    }
+  }
+}

@@ -340,7 +340,23 @@ describe('the Run_Result (criterion 10.6)', () => {
 
   it('writes the fields in the order of the design, so that JSON.stringify gives the key order', () => {
     const result = succeeded(MODEL);
-    expect(Object.keys(result)).toEqual(['runId', 'modelHash', 'engineVersion', 'title', 'settings', 'timeUnit', 'seed', 'overrides', 'time', 'variables', 'constants']);
+    expect(Object.keys(result)).toEqual([
+      'runId',
+      'modelHash',
+      'engineVersion',
+      'title',
+      'settings',
+      'timeUnit',
+      'seed',
+      'overrides',
+      'time',
+      'variables',
+      'constants',
+      'print',
+      'plot',
+    ]);
+    expect(Object.keys(result.print)).toEqual(['names', 'rows']);
+    expect(Object.keys(result.plot)).toEqual(['times', 'plots']);
     expect(Object.keys(result.settings)).toEqual(['dt', 'length', 'prtper', 'pltper']);
     expect(Object.keys(result.variables[0] ?? {})).toEqual(['name', 'kind', 'units', 'values']);
     expect(Object.keys(result.constants[0] ?? {})).toEqual(['name', 'kind', 'units', 'value']);

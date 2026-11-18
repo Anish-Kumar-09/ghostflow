@@ -47,6 +47,34 @@ export interface RunResult {
   readonly variables: readonly SeriesEntry[];
   /** The `C` Equations and the `N` Equations of Computed_Constants in source order. */
   readonly constants: readonly ConstantEntry[];
+  /** The PRINT Variables with their values at the Print_Steps (requirement 10.7). */
+  readonly print: PrintData;
+  /** The PLOT Statements with their Scale_Groups and values at the Plot_Steps (requirement 10.8). */
+  readonly plot: PlotData;
+}
+
+export interface PrintData {
+  /** The Names of the PRINT Variables, in PRINT order. */
+  readonly names: readonly string[];
+  /** One row for each Print_Step, in increasing TIME; none when PRTPER is 0. `values` follows `names`. */
+  readonly rows: readonly { readonly time: number; readonly values: readonly number[] }[];
+}
+
+export interface PlotGroupData {
+  /** The limits written in the PLOT Statement, or those that the auto-scale chose (requirement 10.9). */
+  readonly low: number;
+  readonly high: number;
+  /** LOW, LOW + (HIGH - LOW) / 4, LOW + 2 × (HIGH - LOW) / 4, LOW + 3 × (HIGH - LOW) / 4 and HIGH. */
+  readonly scale: readonly [number, number, number, number, number];
+  /** The Variables of the group in the order written, with their values at the Plot_Steps. */
+  readonly series: readonly { readonly name: string; readonly symbol: string; readonly values: readonly number[] }[];
+}
+
+export interface PlotData {
+  /** TIME of every Plot_Step; empty when PLTPER is 0. */
+  readonly times: readonly number[];
+  /** One entry for each PLOT Statement in source order, with its Scale_Groups in the order written; empty when PLTPER is 0. */
+  readonly plots: readonly { readonly groups: readonly PlotGroupData[] }[];
 }
 
 export type RunErrorCode =

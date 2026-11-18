@@ -5,6 +5,7 @@ import { compileExpression, execute, type Cell, type CompileEnv, type Machine, t
 import { modelHashOf, runIdOf } from './identity.ts';
 import { createNoise } from './noise.ts';
 import { resolveOptions, type ResolvedOptions } from './options.ts';
+import { plotDataOf, printDataOf, type RecordedRun } from './output.ts';
 import { checkTimes, collectStages, collectTimeChecks, startStage, stageValue, updateStage, type Stage } from './stages.ts';
 import type { RunOptions, RunOutcome, RunResult } from './types.ts';
 
@@ -146,6 +147,8 @@ function simulate(model: CheckedModel, resolved: ResolvedOptions, where: Where):
   }
 
   const modelHash = modelHashOf(model.normalizedText);
+  const time = Array.from({ length: steps + 1 }, (_, k) => k * dt);
+  const recorded: RecordedRun = { time, series: new Map(equations.map(({ def, state }) => [def.name, state.series] as const)) };
   const result: RunResult = {
     runId: runIdOf({ modelHash, settings, seed, overrides }),
     modelHash,
@@ -155,7 +158,7 @@ function simulate(model: CheckedModel, resolved: ResolvedOptions, where: Where):
     timeUnit: model.timeUnit,
     seed,
     overrides,
-    time: Array.from({ length: steps + 1 }, (_, k) => k * dt),
+    time,
     variables: equations.map(({ def, state }) => ({ name: def.name, kind: def.kind, units: def.units, values: state.series })),
     constants: model.constants.map((constant) => ({
       name: constant.name,
@@ -163,6 +166,8 @@ function simulate(model: CheckedModel, resolved: ResolvedOptions, where: Where):
       units: constant.units,
       value: required(cells.get(constant.name), `cell for ${constant.name}`).value,
     })),
+    print: printDataOf(model, resolved, recorded),
+    plot: plotDataOf(model, resolved, recorded),
   };
   return { ok: true, result };
 }

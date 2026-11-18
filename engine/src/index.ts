@@ -38,6 +38,9 @@ export type { CheckCode, CycleMember, Diagnostic, ParseCode } from './diagnostic
 export type {
   ConstantEntry,
   OverrideSet,
+  PlotData,
+  PlotGroupData,
+  PrintData,
   RunError,
   RunErrorCode,
   RunOptions,

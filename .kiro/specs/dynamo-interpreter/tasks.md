@@ -199,14 +199,14 @@ Agents never run the Fixture_Generator (`npm run fixture:reference -w engine`) a
     - Checkpoint: ensure all tests pass, ask the user if questions arise.
     - _Requirements: 10.5_
 
-- [ ] 9. Add print data, plot data and auto-scale to the Run_Result
+- [x] 9. Add print data, plot data and auto-scale to the Run_Result
   - Design: "Print data, plot data and auto-scale (`run/output.ts`)".
   - _Requirements: 10.6, 10.7, 10.8, 10.9_
-  - [ ] 9.1 Implement print data and plot data
+  - [x] 9.1 Implement print data and plot data
     - `run/output.ts`: print rows at the Print_Steps and plot data at the Plot_Steps, copied from the series, with the five scale values computed in the design's JavaScript form, and empty plot data when PLTPER is 0. Add `print` and `plot` to the Run_Result type and to `run()`, and update the field-order test of subtask 8.4.
     - `run/output.test.ts`: PRINT order across several PRINT Statements; rows at k = 0, p, 2p, … up to N; no rows when PRTPER is 0; values identical to the series under `Object.is`; given scales with their five values; several PLOT Statements and Scale_Groups in order; `{ times: [], plots: [] }` when PLTPER is 0.
     - _Requirements: 10.6, 10.7, 10.8_
-  - [ ] 9.2 Implement auto-scale
+  - [x] 9.2 Implement auto-scale
     - The design's candidate search: the starting exponent, the (M, E) sequence, `near(n)` through BigInt, the rule for all-equal values, and the fallback when max − min is not finite.
     - Extend `run/output.test.ts`: plotted values from 100 to 140.87 give LOW 100 and HIGH 180; all-equal values 0, 5 and -250; a negative range; one case for each M of 1, 2, 2.5 and 5; LOW and HIGH equal to the doubles nearest n × d and (n + 4) × d.
     - _Requirements: 10.8, 10.9_

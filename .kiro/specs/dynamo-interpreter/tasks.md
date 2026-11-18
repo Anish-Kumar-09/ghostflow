@@ -112,19 +112,19 @@ Agents never run the Fixture_Generator (`npm run fixture:reference -w engine`) a
     - In `check/order.property.test.ts`, Property 5 against the Cycle_Groups that the test computes from a transitive closure of the dependency list: one C_SIMULTANEOUS Diagnostic per group and no other, each `cycle` list a cycle of its own group that starts with its earliest listed Auxiliary, and the Diagnostic on that Auxiliary's `A` Equation (`numRuns: 100`, tag comment). Other codes, such as C_INITIAL_CYCLE, are outside this property.
     - _Requirements: 5.3, 5.6_
 
-- [ ] 6. Implement unit checking with Property 6
+- [x] 6. Implement unit checking with Property 6
   - Design: "Units (`check/unit-algebra.ts`, `check/unit-check.ts`)".
   - _Requirements: 4.11, 6.1, 6.2, 6.3, 6.4, 6.5, 6.6, 6.7_
-  - [ ] 6.1 Implement normalized unit forms in `check/unit-algebra.ts`
+  - [x] 6.1 Implement normalized unit forms in `check/unit-algebra.ts`
     - Normalized forms, their comparison and their written form, as criterion 6.3 and the design state.
     - `check/units.test.ts`: `prs/week`, `PRS*week^-1` and `1/week*prs` are equal and written `prs*week^-1`; `prs/week*day` equals `prs*day/week`; `1`, `Dimensionless` and `prs/prs` are empty and written `1`; signed exponents and nested groups.
     - _Requirements: 6.3_
-  - [ ] 6.2 Implement `check/unit-check.ts` as pass 7
+  - [x] 6.2 Implement `check/unit-check.ts` as pass 7
     - U_MISSING, U_TIME_UNIT, U_INITIAL_UNITS and the Time_Unit; `derive(node, required)` with Literal_Expressions, equal-unit groups, time arguments, built-in result units and poison; one U_MISMATCH per Equation at its leftmost mismatch, with the suppression rules of criterion 6.6. Add `timeUnit` to the Checked_Model.
     - Extend `check/units.test.ts`: one case per rule of criterion 6.4; the six examples of criterion 6.5; a SPEC declared `items/week`; an `N` Equation whose declaration differs (U_INITIAL_UNITS stating both forms) and one whose right side differs (U_MISMATCH); the leftmost of two mismatches; a mismatch still reported next to an undefined Name; no U_MISMATCH for an Equation that references an undeclared Name or uses `DT` in a model without a SPEC; one `check` call returning the Diagnostics of Requirements 4 to 6 together, sorted.
     - Every earlier test must still pass. If one fails because a test model or the model generator lacks or mismatches units, fix that model or the generator, not the unit rules.
     - _Requirements: 4.11, 6.1, 6.2, 6.4, 6.5, 6.6_
-  - [ ] 6.3 Write the Property 6 test
+  - [x] 6.3 Write the Property 6 test
     - **Property 6: Unit mutation is rejected**
     - **Validates: Requirements 6.7**
     - Add the `restricted` option to the model generator. In `check/units.property.test.ts`, Property 6 over the mutation sites that the test enumerates from the AST with Table 1 (`numRuns: 100`, tag comment).

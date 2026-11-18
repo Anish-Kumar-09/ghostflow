@@ -65,6 +65,7 @@ export interface CheckedModel {
   readonly normalizedText: string; // hashed for the Model_Hash (requirement 10.2)
   readonly ast: Ast;
   readonly title: string; // '' without a title Statement
+  readonly timeUnit: string; // the SPEC Unit_Name, lower-cased (requirement 6.2)
   readonly spec: RunSettings; // the SPEC values
   readonly constants: readonly ConstantDef[]; // C Equations and N Equations of Computed_Constants, source order
   readonly tables: readonly TableDef[];

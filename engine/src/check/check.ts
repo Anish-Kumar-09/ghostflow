@@ -15,6 +15,7 @@ import { checkOrder, type EvaluationOrder } from './order.ts';
 import { checkOutputs } from './outputs.ts';
 import { checkLevels, checkReferences } from './references.ts';
 import { collectSymbols, type SymbolTable } from './symbols.ts';
+import { checkUnits } from './unit-check.ts';
 
 function unitsOf(statement: Equation): string {
   return statement.comment.units?.text ?? '';
@@ -35,7 +36,7 @@ function statefulOf(statement: Statement): VariableDef['stateful'] {
 }
 
 /** Builds the Checked_Model of a model for which no pass reported a Diagnostic. */
-function assemble(parsed: ParsedModel, symbols: SymbolTable, order: EvaluationOrder): CheckedModel {
+function assemble(parsed: ParsedModel, symbols: SymbolTable, order: EvaluationOrder, timeUnit: string): CheckedModel {
   const constants: ConstantDef[] = [];
   const tables: TableDef[] = [];
   const variables: VariableDef[] = [];
@@ -117,6 +118,7 @@ function assemble(parsed: ParsedModel, symbols: SymbolTable, order: EvaluationOr
     normalizedText: parsed.normalizedText,
     ast: parsed.ast,
     title,
+    timeUnit,
     // A model without a SPEC Statement is reported by pass 4, so the fallback is never returned.
     spec: spec ?? { dt: 0, length: 0, prtper: 0, pltper: 0 },
     constants,
@@ -142,7 +144,9 @@ export function check(parsed: ParsedModel): CheckResult {
   checkOutputs(parsed.ast, symbols, diagnostics);
   checkBuiltIns(parsed.ast, symbols, diagnostics);
   const order = checkOrder(parsed.ast, symbols, diagnostics);
+  const timeUnit = checkUnits(parsed.ast, symbols, diagnostics);
 
   if (diagnostics.length > 0) return { ok: false, diagnostics: sortDiagnostics(diagnostics) };
-  return { ok: true, model: assemble(parsed, symbols, order) };
+  // Without Diagnostics there is exactly one SPEC Statement (pass 4) with a valid Time_Unit (pass 7), so `timeUnit` is never null.
+  return { ok: true, model: assemble(parsed, symbols, order, timeUnit ?? '') };
 }

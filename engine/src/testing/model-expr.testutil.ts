@@ -10,16 +10,18 @@ export type UnitClass = 'stock' | 'flow' | 'time' | 'dimensionless';
 
 export const UNIT_CLASSES: readonly UnitClass[] = ['stock', 'flow', 'time', 'dimensionless'];
 
-const UNIT_TEXT: Readonly<Record<UnitClass, string>> = {
-  stock: 'items',
-  flow: 'items/week',
-  time: 'week',
-  dimensionless: '1',
+/** Equivalent spellings of each class (their normalized forms are equal), the plain one first. */
+const UNIT_SPELLINGS: Readonly<Record<UnitClass, readonly string[]>> = {
+  stock: ['items', 'Items', 'items^1', '(items)', 'items*1'],
+  flow: ['items/week', 'items*week^-1', '1/week*items', 'ITEMS/Week', '(items/week)', 'items/(week)'],
+  time: ['week', 'WEEK', 'week^1', 'Week'],
+  dimensionless: ['1', 'dimensionless', 'Dimensionless', 'items/items', '1/1'],
 };
 
-/** The Units_Declaration of a class. */
-export function declaration(cls: UnitClass): string {
-  return `(UNITS: ${UNIT_TEXT[cls]})`;
+/** The Units_Declaration of a class: the plain spelling, or one of the equivalent spellings when `draw` is given. */
+export function declaration(cls: UnitClass, draw?: Draw): string {
+  const spellings = UNIT_SPELLINGS[cls];
+  return `(UNITS: ${draw === undefined ? at(spellings, 0) : draw.pick(spellings)})`;
 }
 
 // ---------------------------------------------------------------------------------------
@@ -82,6 +84,8 @@ export interface Scope {
   /** Given_Constants only: never 0, so a division by one is safe. */
   readonly divisors: Readonly<Record<UnitClass, readonly string[]>>;
   readonly reads: Reads | null;
+  /** Only references, `+`, `-`, `*`, `/`, MIN and MAX: no literal and no other call (Property 6). */
+  readonly restricted: boolean;
 }
 
 export interface Ctx {
@@ -135,16 +139,18 @@ function terminal(ctx: Ctx, cls: UnitClass): string {
 
 type Form = 'sum' | 'minmax' | 'literal' | 'scale' | 'ratio' | 'step' | 'ramp' | 'pulse' | 'table';
 
+const RESTRICTED_FORMS: ReadonlySet<Form> = new Set<Form>(['sum', 'minmax', 'scale', 'ratio']);
+
 function formsFor(scope: Scope, cls: UnitClass): Form[] {
   const forms: Form[] = ['sum', 'sum', 'minmax', 'literal'];
-  if (cls === 'time' && scope.reads === null) return forms; // time constants stay positive: sums, MIN and MAX only
+  if (cls === 'time' && scope.reads === null) return scope.restricted ? forms.filter((form) => RESTRICTED_FORMS.has(form)) : forms; // time constants stay positive
   forms.push('scale', 'scale');
   if (cls !== 'time') forms.push('ratio', 'ratio');
   if (scope.reads !== null) {
     forms.push('step', 'ramp', 'pulse');
     if (scope.reads.auxiliaries.some((aux) => aux.cls === 'dimensionless') && scope.reads.tables.length > 0) forms.push('table');
   }
-  return forms;
+  return scope.restricted ? forms.filter((form) => RESTRICTED_FORMS.has(form)) : forms;
 }
 
 /** An expression of class `cls`: terminals combined by the forms of the design's model generator. */
@@ -172,7 +178,7 @@ export function expression(ctx: Ctx, cls: UnitClass, depth: number): string {
       return draw.pick(arrangements)();
     }
     case 'scale':
-      return `(${next()}*${draw.chance(50) ? constant(ctx, scope.constants, 'dimensionless') : literal(ctx, 4)})`;
+      return `(${next()}*${scope.restricted || draw.chance(50) ? constant(ctx, scope.constants, 'dimensionless') : literal(ctx, 4)})`;
     case 'ratio':
       if (cls === 'flow') return `(${next('stock')}/${constant(ctx, scope.constants, 'time')})`;
       if (cls === 'stock') return `(${next('flow')}*${constant(ctx, scope.constants, 'time')})`;

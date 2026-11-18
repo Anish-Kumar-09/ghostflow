@@ -1,4 +1,5 @@
 import * as fc from 'fast-check';
+import { insertCycles } from './model-cycles.testutil.ts';
 import {
   UNIT_CLASSES,
   byName,
@@ -19,14 +20,15 @@ import {
  * The model generator of the Test_Suite: Checker-clean stock-and-flow Model_Texts. It builds
  * text, not ASTs, so every property that uses it also goes through the Parser.
  *
- * Every Equation has a Units_Declaration and every right side is built by unit class, so
- * the units balance by construction. Auxiliaries and Rates are created in a random order,
- * their rank. A Variable reads only Levels, constants, Auxiliaries of a lower rank (`.K`)
- * and Rates of a lower rank or with an N Equation (`.JK`). The N Equations read constants
- * alone. So neither the same-step dependencies nor the Initial_Value_Dependencies form a
- * cycle: SMOOTH inputs and `.JK` reads of Rates without an N Equation are the edges that an
- * acyclic same-step graph alone would not control. Statements are written in a random
- * order, so the earliest-line tie rule of requirement 5.1 matters.
+ * Every Equation has a Units_Declaration, spelled one of several equivalent ways, and every
+ * right side is built by unit class, so the units balance by construction. Auxiliaries and
+ * Rates are created in a random order, their rank. A Variable reads only Levels, constants,
+ * Auxiliaries of a lower rank (`.K`) and Rates of a lower rank or with an N Equation (`.JK`).
+ * The N Equations read constants alone. So neither the same-step dependencies nor the
+ * Initial_Value_Dependencies form a cycle: SMOOTH inputs and `.JK` reads of Rates without an
+ * N Equation are the edges that an acyclic same-step graph alone would not control.
+ * Statements are written in a random order, so the earliest-line tie rule of requirement 5.1
+ * matters.
  */
 
 export interface GeneratedAuxiliary {
@@ -51,23 +53,17 @@ export interface GeneratedModel {
   readonly auxiliaries: readonly GeneratedAuxiliary[];
 }
 
+export interface ModelOptions {
+  /** Adds `+0*Y.K` terms between Auxiliaries of equal units so that same-step cycles form (Property 5). */
+  readonly insertCycle?: boolean;
+  /** Right sides use only references, `+`, `-`, `*`, `/`, MIN and MAX, with no literal (Property 6). */
+  readonly restricted?: boolean;
+}
+
 interface Statement {
   readonly text: string;
   /** The Auxiliary that this A Equation defines. */
   readonly auxiliary?: string;
-}
-
-export interface ModelOptions {
-  /** Adds `+0*Y.K` terms between Auxiliaries of equal units so that same-step cycles form (Property 5). */
-  readonly insertCycle?: boolean;
-}
-
-/** An Auxiliary whose right side may still change: `insertCycle` appends to it. */
-interface AuxiliaryDraft {
-  readonly variable: Variable;
-  text: string;
-  readonly smooth: boolean;
-  readonly dependsOn: Set<string>;
 }
 
 interface Variable {
@@ -127,56 +123,14 @@ function variableRhs(
   return { text: expression(ctx, variable.cls, 3), smooth: false, auxiliaries: ctx.auxiliaries };
 }
 
-/** The fewest dependencies by which Auxiliary `from` depends on Auxiliary `target`, or null when it does not. */
-function distance(from: string, target: string, edges: ReadonlyMap<string, ReadonlySet<string>>): number | null {
-  const seen = new Set<string>([from]);
-  let frontier = [from];
-  for (let steps = 1; frontier.length > 0; steps += 1) {
-    const next: string[] = [];
-    for (const name of frontier) {
-      for (const dependency of edges.get(name) ?? []) {
-        if (dependency === target) return steps;
-        if (!seen.has(dependency)) {
-          seen.add(dependency);
-          next.push(dependency);
-        }
-      }
-    }
-    frontier = next;
-  }
-  return null;
-}
-
-/**
- * Closes one to three same-step cycles: `X` gets a term `+0*Y.K`, where `Y` has the same
- * unit class and depends on `X` already (a cycle through others), or `Y` is `X` (a cycle
- * of one). Neither is defined by SMOOTH, which would leave the cycle open.
- */
-function insertCycles(draw: Draw, drafts: readonly AuxiliaryDraft[]): void {
-  const edges = new Map(drafts.map((draft) => [draft.variable.name, draft.dependsOn] as const));
-  const closable = drafts.filter((draft) => !draft.smooth);
-  for (let count = draw.int(1, 3); count > 0; count -= 1) {
-    const pairs = closable.flatMap((from) =>
-      closable.flatMap((to) => {
-        const steps = to === from || to.variable.cls !== from.variable.cls ? null : distance(to.variable.name, from.variable.name, edges);
-        return steps === null ? [] : [{ from, to, steps }];
-      }),
-    );
-    const longer = pairs.filter((pair) => pair.steps >= 2);
-    const pool = longer.length > 0 && draw.chance(50) ? longer : pairs;
-    const pair = pool.length > 0 && draw.chance(85) ? draw.pick(pool) : { from: draw.pick(closable), to: null };
-    const to = pair.to ?? pair.from;
-    pair.from.text = `${pair.from.text}+0*${to.variable.name}.K`;
-    pair.from.dependsOn.add(to.variable.name);
-  }
-}
-
 function build(draw: Draw, options: ModelOptions): GeneratedModel {
+  const restricted = options.restricted === true;
+  const declare = (cls: UnitClass): string => declaration(cls, draw);
   const statements: Statement[] = [{ text: '*GENERATED MODEL' }];
 
   const dt = draw.pick([0.125, 0.25, 0.5]);
   statements.push({
-    text: `SPEC DT=${dt}/LENGTH=${dt * draw.int(1, 400)}/PRTPER=${periodText(draw, dt)}/PLTPER=${periodText(draw, dt)} ${declaration('time')}`,
+    text: `SPEC DT=${dt}/LENGTH=${dt * draw.int(1, 400)}/PRTPER=${periodText(draw, dt)}/PLTPER=${periodText(draw, dt)} ${declare('time')}`,
   });
 
   // Given_Constants: one of each class, then up to four more.
@@ -186,34 +140,34 @@ function build(draw: Draw, options: ModelOptions): GeneratedModel {
   const givenClasses = [...UNIT_CLASSES, ...Array.from({ length: draw.int(0, 4) }, () => draw.pick(UNIT_CLASSES))];
   givenClasses.forEach((cls, index) => {
     const name = `GC${index + 1}`;
-    statements.push({ text: `C ${name}=${givenValue(draw, cls)} ${declaration(cls)}` });
+    statements.push({ text: `C ${name}=${givenValue(draw, cls)} ${declare(cls)}` });
     givenConstants.push(name);
     constants[cls].push(name);
     divisors[cls].push(name);
   });
 
   // Computed_Constants read Given_Constants and the Computed_Constants written before them.
-  const constantScope: Scope = { constants, divisors, reads: null };
+  const constantScope: Scope = { constants, divisors, reads: null, restricted };
   const computedConstants: GeneratedComputedConstant[] = [];
   for (let index = 1, count = draw.int(0, 3); index <= count; index += 1) {
     const cls = draw.pick(UNIT_CLASSES);
     const ctx = newContext(draw, constantScope);
     const name = `CC${index}`;
-    statements.push({ text: `N ${name}=${expression(ctx, cls, 1)} ${declaration(cls)}` });
+    statements.push({ text: `N ${name}=${expression(ctx, cls, 1)} ${declare(cls)}` });
     computedConstants.push({ name, dependsOn: [...ctx.constants].sort(byName) });
     constants[cls].push(name);
   }
   /** The right side of an N Equation: constants only, so an initial value never depends on a Variable. */
   const initialValue = (cls: UnitClass): string => {
     const ctx = newContext(draw, constantScope);
-    return draw.chance(25) ? literal(ctx, 100) : expression(ctx, cls, 1);
+    return !restricted && draw.chance(25) ? literal(ctx, 100) : expression(ctx, cls, 1);
   };
 
   // Tables hold dimensionless values.
   const tables = Array.from({ length: draw.int(0, 2) }, (_, index) => ({ name: `TB${index + 1}`, entries: draw.int(2, 5) }));
   for (const table of tables) {
     const values = Array.from({ length: table.entries }, () => draw.int(0, 12) / 2);
-    statements.push({ text: `T ${table.name}=${values.join('/')} ${declaration('dimensionless')}` });
+    statements.push({ text: `T ${table.name}=${values.join('/')} ${declare('dimensionless')}` });
   }
 
   // Rates and Auxiliaries, ranked in a random order.
@@ -226,7 +180,7 @@ function build(draw: Draw, options: ModelOptions): GeneratedModel {
   const variables = slots.map((kind, rank): Variable => {
     if (kind === 'rate') {
       rateCount += 1;
-      const delay = draw.chance(25) ? draw.pick(['DELAY1', 'DELAY3'] as const) : null;
+      const delay = !restricted && draw.chance(25) ? draw.pick(['DELAY1', 'DELAY3'] as const) : null;
       return { name: `RT${rateCount}`, kind, cls: 'flow', rank, hasInitial: delay === null && draw.chance(50), delay };
     }
     auxiliaryCount += 1;
@@ -243,8 +197,8 @@ function build(draw: Draw, options: ModelOptions): GeneratedModel {
       return `${sign}${draw.pick(rateNames)}.JK`;
     });
     const step = draw.chance(50) ? `(DT)(${terms.join('')})` : `DT*(${terms.join('')})`;
-    statements.push({ text: `L ${name}.K=${name}.J+${step} ${declaration('stock')}` });
-    statements.push({ text: `N ${name}=${initialValue('stock')} ${declaration('stock')}` });
+    statements.push({ text: `L ${name}.K=${name}.J+${step} ${declare('stock')}` });
+    statements.push({ text: `N ${name}=${initialValue('stock')} ${declare('stock')}` });
   }
 
   const drafts: AuxiliaryDraft[] = [];
@@ -252,6 +206,7 @@ function build(draw: Draw, options: ModelOptions): GeneratedModel {
     const scope: Scope = {
       constants,
       divisors,
+      restricted,
       reads: {
         levels: levelNames,
         rates: variables.filter((other) => other.kind === 'rate' && (other.rank < variable.rank || other.hasInitial)).map((other) => other.name),
@@ -262,21 +217,18 @@ function build(draw: Draw, options: ModelOptions): GeneratedModel {
       },
     };
     // With insertCycle, the first Auxiliary is never defined by SMOOTH, so a cycle can always be closed through it.
-    const allowSmooth = !(options.insertCycle === true && drafts.length === 0);
+    const allowSmooth = !restricted && !(options.insertCycle === true && drafts.length === 0);
     const { text, smooth, auxiliaries } = variableRhs(variable, draw, scope, allowSmooth);
     if (variable.kind === 'rate') {
-      statements.push({ text: `R ${variable.name}.KL=${text} ${declaration('flow')}` });
-      if (variable.hasInitial) statements.push({ text: `N ${variable.name}=${initialValue('flow')} ${declaration('flow')}` });
+      statements.push({ text: `R ${variable.name}.KL=${text} ${declare('flow')}` });
+      if (variable.hasInitial) statements.push({ text: `N ${variable.name}=${initialValue('flow')} ${declare('flow')}` });
     } else {
       drafts.push({ variable, text, smooth, dependsOn: smooth ? new Set() : auxiliaries });
     }
   }
   if (options.insertCycle === true) insertCycles(draw, drafts);
   for (const draft of drafts) {
-    statements.push({
-      text: `A ${draft.variable.name}.K=${draft.text} ${declaration(draft.variable.cls)}`,
-      auxiliary: draft.variable.name,
-    });
+    statements.push({ text: `A ${draft.variable.name}.K=${draft.text} ${declare(draft.variable.cls)}`, auxiliary: draft.variable.name });
   }
 
   // Source order: a random permutation of every statement.
@@ -292,6 +244,14 @@ function build(draw: Draw, options: ModelOptions): GeneratedModel {
   });
 
   return { text: written.map((statement) => statement.text).join('\n'), givenConstants, computedConstants, auxiliaries };
+}
+
+/** An Auxiliary whose right side may still change; see `insertCycles`. */
+interface AuxiliaryDraft {
+  readonly variable: Variable;
+  text: string;
+  readonly smooth: boolean;
+  readonly dependsOn: Set<string>;
 }
 
 /** Checker-clean stock-and-flow models; see the notes at the top of this file. */

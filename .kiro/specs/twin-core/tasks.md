@@ -46,18 +46,18 @@ These tasks build `ingest/`, `mcp/` and `engine/models/delivery.dyn` as design.m
     - `candidates.ts` (a hand-maintained list of about 30 public repositories that are known to use coding agents) and `cli/pick-repos.ts`: for each candidate and each agent account, one GitHub search call (`repo:o/n is:pr author:<login> created:>=<date>`), summed, ranked by count with `owner/name` as the tie-break, top 10 printed. Add `"pick-repos"` to `ingest/package.json`. The test uses an injected HTTP function and checks order, tie-break and the cut at 10.
     - _Requirements: 2.7, 7.1_
 
-- [ ] 3. Write the delivery model `engine/models/delivery.dyn` [hard]
+- [x] 3. Write the delivery model `engine/models/delivery.dyn` [hard]
   - Use the `write-dyn-model` skill for the whole task. Design: "The Delivery_Model", Requirements 3.1 to 3.7.
   - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7_
-  - [ ] 3.1 Write the model
+  - [x] 3.1 Write the model
     - Follow the skill's loop: plan Levels, flows and constants first; write the cards; run `npm run model:check -w engine -- engine/models/delivery.dyn` after every save until it is clean. The header comment gives the simplifications of the design and the cause of each shock direction (criterion 3.7). Default constants are plausible placeholders for a 10-person team and are replaced by calibration.
     - Write `ingest/src/model/delivery.ts`: load the file, replace the `ARRTAB` card with a given series (padded to 39 entries), run with options and return named outputs.
     - Tests: the model checks without Diagnostics, has at most 30 `L`, `R`, `A`, `N` equations, units on every equation (3.1); the substituted text differs from the file only in the `ARRTAB` card (3.4); the five outputs exist and the model has a `PLOT` (3.5).
     - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5_
-  - [ ] 3.2 Prove the model behaves
+  - [x] 3.2 Prove the model behaves
     - Equilibrium: with `USEARR=0`, `REWTIM` and start-state constants set so the system starts balanced, every Level stays flat. Count Levels never go negative with `AGSHR=0.4`. Halving `DT` changes no output by more than 1% of its range, with the defaults and with `AGSHR=0.4`. Shocks of criterion 3.7, each with a one-sentence cause in the test name. Show that `GHOST` equals the `DELAY3` content, or fix `GHOST0`.
     - _Requirements: 3.6, 3.7_
-  - [ ] 3.3 Review with the `model-reviewer` agent
+  - [x] 3.3 Review with the `model-reviewer` agent
     - Ask the `model-reviewer` agent to review `engine/models/delivery.dyn` and `ingest/src/model/delivery.ts`. Fix every blocker and should-fix finding, rerun the checks, and ask again until the verdict is APPROVE. Record the final verdict in `docs/kiro/log.md`.
     - _Requirements: 3.1, 3.2, 3.3, 3.6, 3.7_
 

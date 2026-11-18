@@ -6,6 +6,7 @@
   "main": "src/index.ts",
   "scripts": {
     "test": "vitest run",
-    "fixture:reference": "node scripts/fixture-reference.ts"
+    "fixture:reference": "node scripts/fixture-reference.ts",
+    "model:check": "node scripts/check-model.ts"
   }
 }

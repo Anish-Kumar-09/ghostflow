@@ -1,5 +1,6 @@
 import type { Expr, Pos } from '../ast.ts';
 import { ARGUMENT_COUNTS } from './builtins.ts';
+import { childrenOf } from './expr-walk.ts';
 import { DIMENSIONLESS, divideUnits, multiplyUnits, unitsEqual, writeUnit, type Unit } from './unit-algebra.ts';
 
 /**
@@ -42,22 +43,6 @@ const POISON: Derived = { kind: 'poison' };
 
 function known(unit: Unit): Derived {
   return { kind: 'unit', unit };
-}
-
-function childrenOf(node: Expr): readonly Expr[] {
-  switch (node.kind) {
-    case 'unary':
-      return [node.operand];
-    case 'paren':
-      return [node.inner];
-    case 'binary':
-      return [node.left, node.right];
-    case 'call':
-      return node.args;
-    case 'num':
-    case 'ref':
-      return [];
-  }
 }
 
 /** The units of an operand of `*` or `/`, which requires none: a literal is dimensionless. */

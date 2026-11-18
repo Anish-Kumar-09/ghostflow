@@ -86,6 +86,8 @@ export interface Scope {
   readonly reads: Reads | null;
   /** Only references, `+`, `-`, `*`, `/`, MIN and MAX: no literal and no other call (Property 6). */
   readonly restricted: boolean;
+  /** `NOISE()*C` may occur (Property 10). Only where `reads` is not null: an N Equation may not call NOISE. */
+  readonly noise?: boolean;
 }
 
 export interface Ctx {
@@ -137,7 +139,7 @@ function terminal(ctx: Ctx, cls: UnitClass): string {
   return constant(ctx, ctx.scope.constants, cls);
 }
 
-type Form = 'sum' | 'minmax' | 'literal' | 'scale' | 'ratio' | 'step' | 'ramp' | 'pulse' | 'table';
+type Form = 'sum' | 'minmax' | 'literal' | 'scale' | 'ratio' | 'step' | 'ramp' | 'pulse' | 'table' | 'noise';
 
 const RESTRICTED_FORMS: ReadonlySet<Form> = new Set<Form>(['sum', 'minmax', 'scale', 'ratio']);
 
@@ -148,6 +150,7 @@ function formsFor(scope: Scope, cls: UnitClass): Form[] {
   if (cls !== 'time') forms.push('ratio', 'ratio');
   if (scope.reads !== null) {
     forms.push('step', 'ramp', 'pulse');
+    if (scope.noise === true) forms.push('noise', 'noise');
     if (scope.reads.auxiliaries.some((aux) => aux.cls === 'dimensionless') && scope.reads.tables.length > 0) forms.push('table');
   }
   return scope.restricted ? forms.filter((form) => RESTRICTED_FORMS.has(form)) : forms;
@@ -195,6 +198,8 @@ export function expression(ctx: Ctx, cls: UnitClass, depth: number): string {
     }
     case 'pulse':
       return `(${next()}+PULSE(${literal(ctx, 10)},${timeArgument(ctx)},${timeArgument(ctx)}))`;
+    case 'noise':
+      return `(NOISE()*${constant(ctx, scope.constants, cls)})`; // NOISE has no units, so the class is the constant's
     case 'table': {
       if (scope.reads === null) return terminal(ctx, cls);
       const table = draw.pick(scope.reads.tables);

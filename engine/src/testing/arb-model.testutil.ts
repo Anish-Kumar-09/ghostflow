@@ -1,4 +1,5 @@
 import * as fc from 'fast-check';
+import type { RunSettings } from '../check/checked-model.ts';
 import { insertCycles } from './model-cycles.testutil.ts';
 import {
   UNIT_CLASSES,
@@ -58,6 +59,8 @@ export interface ModelOptions {
   readonly insertCycle?: boolean;
   /** Right sides use only references, `+`, `-`, `*`, `/`, MIN and MAX, with no literal (Property 6). */
   readonly restricted?: boolean;
+  /** Rates and Auxiliaries may contain `NOISE()*C` terms (Property 10). */
+  readonly noise?: boolean;
 }
 
 interface Statement {
@@ -207,6 +210,7 @@ function build(draw: Draw, options: ModelOptions): GeneratedModel {
       constants,
       divisors,
       restricted,
+      noise: options.noise === true,
       reads: {
         levels: levelNames,
         rates: variables.filter((other) => other.kind === 'rate' && (other.rank < variable.rank || other.hasInitial)).map((other) => other.name),
@@ -257,4 +261,57 @@ interface AuxiliaryDraft {
 /** Checker-clean stock-and-flow models; see the notes at the top of this file. */
 export function arbModel(options: ModelOptions = {}): fc.Arbitrary<GeneratedModel> {
   return fc.gen().map((gen) => build(drawFrom(gen), options));
+}
+
+// ---------------------------------------------------------------------------------------
+// Companion arbitraries for runs: settings, Seeds and Override_Sets
+// ---------------------------------------------------------------------------------------
+
+/** Run_Settings: DT in {0.125, 0.25, 0.5}, LENGTH = DT × 1 to 400, and PRTPER and PLTPER 0 or DT × 1 to 40. */
+export const arbSettings: fc.Arbitrary<RunSettings> = fc
+  .record({
+    dt: fc.constantFrom(0.125, 0.25, 0.5),
+    steps: fc.integer({ min: 1, max: 400 }),
+    printSteps: fc.oneof(fc.constant(0), fc.integer({ min: 1, max: 40 })),
+    plotSteps: fc.oneof(fc.constant(0), fc.integer({ min: 1, max: 40 })),
+  })
+  .map(({ dt, steps, printSteps, plotSteps }) => ({ dt, length: dt * steps, prtper: dt * printSteps, pltper: dt * plotSteps }));
+
+/** Seeds from 0 to 4 294 967 295, with the two ends often. */
+export const arbSeed: fc.Arbitrary<number> = fc.oneof(
+  fc.constant(0),
+  fc.constant(4_294_967_295),
+  fc.integer({ min: 0, max: 4_294_967_295 }),
+);
+
+/** An override value: any finite Number, -0 included. */
+const arbOverrideValue: fc.Arbitrary<number> = fc.oneof(
+  { weight: 1, arbitrary: fc.constant(-0) },
+  { weight: 1, arbitrary: fc.constant(0) },
+  { weight: 5, arbitrary: fc.integer({ min: 1, max: 40 }).map((n) => n / 2) }, // moderate and positive: a time constant stays longer than DT
+  { weight: 2, arbitrary: fc.integer({ min: -100, max: 100 }).map((n) => n / 4) },
+  { weight: 1, arbitrary: fc.double({ noNaN: true, noDefaultInfinity: true, min: -1e6, max: 1e6 }) },
+);
+
+/** The most Given_Constants that a generated model has. */
+const MOST_GIVEN_CONSTANTS = 8;
+
+/**
+ * A choice of override for each of the first `MOST_GIVEN_CONSTANTS` positions, or none:
+ * `overridesFor` pairs it with the Given_Constants of a model, so that this arbitrary does
+ * not depend on the model.
+ */
+export const arbOverrideChoices: fc.Arbitrary<readonly (number | undefined)[]> = fc.array(
+  fc.option(arbOverrideValue, { nil: undefined, freq: 2 }), // about half of the constants are overridden
+  { minLength: MOST_GIVEN_CONSTANTS, maxLength: MOST_GIVEN_CONSTANTS },
+);
+
+/** An Override_Set for the Given_Constants of a model: the constants that have a choice, in the order of the Names. */
+export function overridesFor(givenConstants: readonly string[], choices: readonly (number | undefined)[]): Record<string, number> {
+  const overrides: Record<string, number> = {};
+  givenConstants.forEach((name, index) => {
+    const value = choices[index];
+    if (value !== undefined) overrides[name] = value;
+  });
+  return overrides;
 }

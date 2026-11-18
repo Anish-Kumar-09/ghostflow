@@ -1,5 +1,22 @@
 import type { Expr } from '../ast.ts';
 
+/** The operands of an expression node, left to right: none for a literal or a reference. */
+export function childrenOf(node: Expr): readonly Expr[] {
+  switch (node.kind) {
+    case 'unary':
+      return [node.operand];
+    case 'paren':
+      return [node.inner];
+    case 'binary':
+      return [node.left, node.right];
+    case 'call':
+      return node.args;
+    case 'num':
+    case 'ref':
+      return [];
+  }
+}
+
 /**
  * Visits every node of an expression in source order (a node before its children, the
  * children left to right) with an explicit stack, so an expression of any depth is walked

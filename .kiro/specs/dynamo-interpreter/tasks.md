@@ -144,55 +144,55 @@ Agents never run the Fixture_Generator (`npm run fixture:reference -w engine`) a
     - `hash/utf8.test.ts`: bytes equal to Node's `TextEncoder` for ASCII, 2-, 3- and 4-byte characters, a lone high surrogate, a lone low surrogate and a reversed pair; `toHex(sha256(utf8('abc')))` gives the known answer.
     - _Requirements: 10.1, 10.2_
 
-- [ ] 8. Implement the Interpreter with Properties 7, 8, 9 and 10
+- [x] 8. Implement the Interpreter with Properties 7, 8, 9 and 10
   - Design: "Interpreter (`run/`)", "Run identity", "Given_Constant listing", "Data Models: Run types", "Error Handling: Run_Error codes".
   - _Requirements: 1.3, 1.5, 7.1, 7.2, 7.3, 7.4, 7.5, 7.6, 7.7, 7.8, 7.9, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 8.7, 8.8, 9.1, 9.2, 9.3, 9.4, 9.5, 9.6, 9.7, 9.8, 9.9, 10.2, 10.3, 10.5, 10.6_
-  - [ ] 8.1 Create the run types and the pre-run checks of settings, Seed and Override_Set
+  - [x] 8.1 Create the run types and the pre-run checks of settings, Seed and Override_Set
     - `run/types.ts` (the design's run types; `print` and `plot` come in task 9) and `run/options.ts` (the design's validation steps 1 to 3: effective settings, N and the intervals by `Math.round`, R_SETTINGS listing every failing setting, R_SEED, and R_OVERRIDE for unknown keys first and bad values second; -0 becomes 0).
     - `run/options.test.ts`: each failing case of criterion 7.2 (NaN, Infinity, -Infinity, `"1"`, zero and negative DT or LENGTH, negative PRTPER or PLTPER, non-whole ratios, N above 100 000), and several at once; LENGTH 0.3 with DT 0.1 gives N = 3 and keeps 0.3; R_SEED for `null`, `"5"`, 1.5, -1 and 4 294 967 296; R_OVERRIDE for the keys `devs` (with `DEVS` defined), a Computed_Constant, a Variable, a Table and a Reserved_Name, and for the values `"12"`, `null` and NaN, with the keys in code-unit order and the Given_Constants in source order in the message.
     - _Requirements: 7.1, 7.2, 7.4, 7.8_
-  - [ ] 8.2 Implement the NOISE generator `run/noise.ts`
+  - [x] 8.2 Implement the NOISE generator `run/noise.ts`
     - mulberry32 exactly as the design's code, one generator per run, built from the Seed.
     - `run/noise.test.ts`: the design's known answers for Seeds 0 and 4 294 967 295; every value in [-0.5, 0.5) over 100 000 draws; ten equal bins, each within 5 percent of 10 000; two generators from one Seed give the same sequence.
     - _Requirements: 9.8_
-  - [ ] 8.3 Implement run identity in `run/identity.ts`
+  - [x] 8.3 Implement run identity in `run/identity.ts`
     - Model_Hash, and the Run_ID from the canonical serialization of criterion 10.3 (`num(x)` writes -0 as `0`; override lines sorted with `compareCodeUnits`).
     - `run/identity.test.ts`: the example text of criterion 10.3 exactly; the Model_Hash equals `toHex(sha256(utf8(text)))` of the Normalized_Model_Text; -0 written as `0`; override lines in code-unit order (`B` before `a`).
     - _Requirements: 10.2, 10.3_
-  - [ ] 8.4 Compile expressions with eager evaluation and run the step loop
+  - [x] 8.4 Compile expressions with eager evaluation and run the step loop
     - `run/compile.ts`: closures for literals, references (each subscript as criterion 8.4 states), operators and parentheses; a call evaluates all its arguments, left to right, before it applies its function; MIN, MAX, CLIP and SWITCH; NOISE calls draw from the run's generator; each Equation result is tested with `Number.isFinite`.
     - `run/run.ts`: the checks of subtask 8.1; Given_Constants with the Override_Set applied, then Computed_Constants, in Initialization_Order (R_NON_FINITE at Step 0); the other step-0 items; steps k ≥ 1 with Levels, then the Auxiliary_Order, then Rates; the Run_Result in the design's key order. Export `run` and the run types.
     - TABLE, TABHL, STEP, RAMP and PULSE come in subtask 8.5, and SMOOTH, DELAY1 and DELAY3 in 8.6. Until then no test runs a model that calls them.
     - `run/run.test.ts`: the first failing check's Run_Error before step 0; TIME at every step; LENGTH 0.3 with DT 0.1 gives N = 3 (four TIME values) and keeps LENGTH 0.3 in the Run_Result; a Rate recorded as its `.KL` value; `.JK` at step 0 reads the initial value; the order of criterion 8.3; a Rate without `N` that calls NOISE draws once at step 0; NOISE draws in column order and Equation order, and a second run with the same Seed draws the same values; the X = -1 example of criterion 8.5; `C X=1E400` fails at Step 0 with its Name and line; a division by zero at a later step gives that Step and TIME; `SWITCH(0,X.K/Y.K,Y.K)` with Y = 0 runs; MIN, MAX, CLIP and SWITCH on both sides of their conditions; overrides reach `N` Equations and Computed_Constants, and -0 becomes 0; the Run_Result fields of criterion 10.6, with overrides in code-unit order and units as written; an absent Seed gives the Run_Result and Run_ID of Seed 0; `// @ts-expect-error` on `run(ast)` and `run(text)`; the arguments unchanged under `deepEqual`.
     - _Requirements: 1.3, 1.5, 7.1, 7.2, 7.3, 7.4, 7.7, 7.8, 8.1, 8.2, 8.3, 8.4, 8.5, 8.6, 9.1, 9.8, 9.9, 10.6_
-  - [ ] 8.5 Add TABLE, TABHL, STEP, RAMP and PULSE
+  - [x] 8.5 Add TABLE, TABHL, STEP, RAMP and PULSE
     - In `run/compile.ts` and `run/run.ts`: TABLE and TABHL by the design's index search, with `RunStop` turned into R_TABLE_RANGE or R_TABHL_NAN; `reach(T)` for STEP and RAMP, once per run; PULSE active steps after the constants, with H evaluated at every step; and the PULSE-interval part of the R_STAGE_TIME check, which must run before the active steps are computed (an interval of 0 would never end that loop).
     - `run/builtins.test.ts`: TABLE and TABHL at every breakpoint and between them; TABLE stopping below LOW, above HIGH and at NaN with the fields of criterion 9.3; TABHL holding its end values and stopping at NaN; action times on, just before and just after the DT/2 boundary; RAMP 0 at kT; PULSE values at T + n × I; NOISE draws inside H at steps where STEP and PULSE return 0; an overridden STEP time moving the step; a PULSE interval below DT failing before step 0.
     - _Requirements: 7.5, 7.7, 9.2, 9.3, 9.4, 9.9_
-  - [ ] 8.6 Add the SMOOTH, DELAY1 and DELAY3 stages
+  - [x] 8.6 Add the SMOOTH, DELAY1 and DELAY3 stages
     - `run/stages.ts` as the design's stage table, wired into `compile.ts` and `run.ts` (`state` items at step 0; updates from the old state and the inputs of step k − 1); the stage-time part of R_STAGE_TIME, listing each affected Variable with its line, stage time and DT next to any PULSE entries. After this subtask every Built_In runs.
     - `run/stages.test.ts`: each Built_In against its recurrence written out in the test, with SMOOTH of a Level, an Auxiliary and a Rate; DELAY3 stage contents at step 0; a stage time below DT after an override failing before step 0, and one that is below DT by less than 1e-9 × DT running.
     - _Requirements: 7.5, 7.7, 9.5, 9.6, 9.7_
-  - [ ] 8.7 Implement the Given_Constant listing
+  - [x] 8.7 Implement the Given_Constant listing
     - `check/given-constants.ts`: `listGivenConstants(model)` as the design's "Given_Constant listing"; export it from `index.ts`.
     - `check/given-constants.test.ts`: one entry per `C` Equation in source order with Name, value (-0 included), trimmed units, line, and the description without its Units_Declaration; an empty listing; the argument unchanged under `deepEqual`.
     - _Requirements: 1.3, 1.5, 7.6_
-  - [ ] 8.8 Write the Property 7 test
+  - [x] 8.8 Write the Property 7 test
     - **Property 7: Override isolation**
     - **Validates: Requirements 7.9, 1.5**
     - Add the Override_Set, Run_Settings and Seed arbitraries to `testing/arb-model.testutil.ts`. In `run/overrides.property.test.ts`, Property 7 with the design's oracle: `structuredClone` copies compared with `deepEqual`, and the generator's record of which constants depend on which (`numRuns: 100`, tag comment).
     - _Requirements: 1.5, 7.9_
-  - [ ] 8.9 Write the Property 8 test
+  - [x] 8.9 Write the Property 8 test
     - **Property 8: Conservation**
     - **Validates: Requirements 8.7**
     - In `run/conservation.property.test.ts`, Property 8 on generated models and Run_Settings, including negative constants so that Rates go negative and Levels over-drain. Each Level is recomputed from the recorded Rates and the signed terms of its `L` Equation, and a Rate written twice counts twice (`numRuns: 100`, tag comment).
     - _Requirements: 8.7_
-  - [ ] 8.10 Write the Property 9 test
+  - [x] 8.10 Write the Property 9 test
     - **Property 9: Non-negativity of guarded count levels**
     - **Validates: Requirements 8.8**
     - Add `testing/arb-guarded.testutil.ts` (the design's Guarded_Drain_Model generator). In `run/guarded.property.test.ts`, Property 9 against Negativity_Tolerance (`numRuns: 100`, tag comment).
     - _Requirements: 8.8_
-  - [ ] 8.11 Write the Property 10 test
+  - [x] 8.11 Write the Property 10 test
     - **Property 10: Determinism**
     - **Validates: Requirements 10.5**
     - Add the `noise` option to the model generator. In `run/determinism.property.test.ts`, Property 10 with repeats that reuse X's objects and repeats rebuilt from the same Model_Text and values (`numRuns: 100`, tag comment).

@@ -43,13 +43,13 @@ These tasks build the app in `web/` and the two functions in `api/` as design.md
     - `run-scenario.parity.test.ts`: for the four presets and for no overrides on the recorded repository, `runScenario` and twin-core's `simulate` give the same Run_IDs and equal Run_Results, and the delta rows equal those of `compare`. Write Property 5 (equal Run_IDs on repeat; no overrides, or every constant at its calibrated value, equals the Baseline).
     - _Requirements: 3.3, 3.4_
 
-- [ ] 3. Build the facts, the template explanation and the number validator [hard]
+- [x] 3. Build the facts, the template explanation and the number validator [hard]
   - Design: "Facts and the explanation", Properties 1 and 2.
   - _Requirements: 5.2, 5.4, 5.5, 5.6_
-  - [ ] 3.1 Implement facts and the template
+  - [x] 3.1 Implement facts and the template
     - `twin/facts.ts` (`buildFacts`) and `api/_lib/shared/explanation.ts` (`Fact`, `renderTemplate`, `expandCitations`) as the design states. The template has the five sentences, ends on the verdict and holdout error, and handles a `null` MAPE (that fact is left out and the sentence says "not measurable"). Tests: each fact's `value` equals `readAt` or the Calibration_File value it names; `display` follows the rule of the design; a `does-not` verdict is stated as such in the closing sentence.
     - _Requirements: 5.2, 5.6_
-  - [ ] 3.2 Implement the validator and write Properties 1 and 2
+  - [x] 3.2 Implement the validator and write Properties 1 and 2
     - `validateExplanation` with the four rules of the design. Examples: a right number with a wrong marker, a number with no marker, a marker for a missing fact, `week 8` and `13 weeks` as allowed structural numbers, "double" and "two" rejected, 2 and 6 sentences rejected, a decimal point not counted as a sentence end. Write Property 1 and Property 2.
     - _Requirements: 5.4, 5.5_
 

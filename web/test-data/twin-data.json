@@ -1,0 +1,177 @@
+{
+  "engineVersion": 1,
+  "modelText": "*REALITY TWIN DELIVERY PIPELINE\nNOTE Pull requests (PRs) flow from opened, through review, to merged, and some merged PRs come back as rework (ghost work).\nNOTE Structure after the production-and-inventory pipelines of J. W. Forrester, Industrial Dynamics, MIT Press, 1961.\nNOTE Time is in weeks. The default constants are placeholders for a team of about 10 people; calibration replaces them.\nNOTE\nNOTE Simplifications\nNOTE 1. One set of Levels. The agent share of PRs in the pipeline equals AGSHR, the agent share of arrivals.\nNOTE 2. Rework PRs are PRs: they re-enter BACKLOG and they merge. The model is fed new work only, so it makes its own rework.\nNOTE 3. TABHL joins the weekly arrival values by straight lines.\nNOTE 4. LEADTM is Little's law, PRs in the pipeline divided by merges per week.\nNOTE 5. PRCAP shortens agent PRs and so the review capacity each PR uses. It does not split a PR into several PRs.\nNOTE 6. REVIEWERS counts the people who review, taken from the distinct authors of merged PRs as a proxy.\nNOTE 7. GHOST0 is the ghost work in the rework delay at the start. GENG starts at GHOST0 divided by REWTIM, so the delay\nNOTE    starts holding GHOST0 and the Level GHOST equals the content of the delay at every step. A start that is out of\nNOTE    balance with the other flows shows as a transient, never as a mismatch between GHOST and the delay.\nNOTE 8. Some PRs close without merging. ABSHR is the share of closed PRs that close unmerged and ABTIM the median weeks from\nNOTE    creation to close of those PRs. Every open PR, in the backlog or in review, is abandoned at the rate ABSHR/ABTIM per week,\nNOTE    so PRs that will never merge leave the open count instead of piling up. ABSHR=0 gives the model without abandonment.\nNOTE    Both constants are measured, never fitted. The abandon rate of a Level is limited so START and MERGE can still use the rest.\nNOTE\nNOTE Why each scenario moves the outputs the way it does\nNOTE TESTGATE=1: a test gate catches defects before merge, so TGCUT lowers the defect fraction and less ghost work is made;\nNOTE it also adds TGDLY weeks to every review, so the review time REVTIM is longer.\nNOTE One more reviewer: review capacity REVIEWERS*REVRATE rises, PRs leave the backlog sooner and the review queue REVQ is smaller.\nNOTE Larger AGSHR: agent PRs are bigger (AGSIZE), slower to review (AGREV) and carry more defects (AGDEF), so capacity falls,\nNOTE the review time rises and more ghost work is made.\nNOTE PRCAP below 1: smaller agent PRs take less reviewer time, so capacity rises and the review queue is smaller.\nNOTE\nNOTE New work arriving\nA     ARRIVE.K=CLIP(TABHL(ARRTAB,TIME.K,0,38,1),ARRATE,USEARR,1) new work opened (UNITS: prs/week)\nT     ARRTAB=16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16 weekly new work, replaced from the Snapshot (UNITS: prs/week)\nC     ARRATE=16 new work per week when USEARR is 0 (UNITS: prs/week)\nC     USEARR=0 1 reads ARRTAB, 0 reads ARRATE (UNITS: dimensionless)\nR     OPENH.KL=ARRIVE.K*(1-AGSHR) human PRs opened (UNITS: prs/week)\nR     OPENA.KL=ARRIVE.K*AGSHR agent PRs opened (UNITS: prs/week)\nC     AGSHR=0.1 agent share of new PRs, 0 to 1 (UNITS: dimensionless)\nNOTE\nNOTE Waiting for review\nL     BACKLOG.K=BACKLOG.J+(DT)(OPENH.JK+OPENA.JK+REWK.JK-START.JK-ABANDB.JK) PRs opened and not yet in review (UNITS: prs)\nN     BACKLOG=BKLG0 start state (UNITS: prs)\nC     BKLG0=20 PRs waiting at the start (UNITS: prs)\nR     START.KL=MIN(BACKLOG.K/DT-ABDB.K,CAPAC.K) PRs that reach a reviewer, never more than the backlog holds after abandonment (UNITS: prs/week)\nA     CAPAC.K=REVIEWERS*REVRATE/SIZEMX.K review capacity (UNITS: prs/week)\nC     REVIEWERS=10 people who review (UNITS: people)\nC     REVRATE=1.8 PRs of normal size one reviewer starts per week (UNITS: prs/people/week)\nA     SIZEMX.K=(1-AGSHR)+AGSHR*AGSIZE*PRCAP size of an average PR relative to a human PR (UNITS: dimensionless)\nC     AGSIZE=1.4 agent PR size relative to a human PR (UNITS: dimensionless)\nC     PRCAP=1 largest agent PR size allowed, as a fraction of the uncapped size (UNITS: dimensionless)\nNOTE\nNOTE In review and merged\nL     REVIEW.K=REVIEW.J+(DT)(START.JK-MERGE.JK-ABANDR.JK) PRs in review (UNITS: prs)\nN     REVIEW=REV0 start state (UNITS: prs)\nC     REV0=9 PRs in review at the start (UNITS: prs)\nA     MRGFLO.K=MIN(REVIEW.K/DT-ABDR.K,REVIEW.K/REVTIM.K) merge flow, never more than review holds after abandonment (UNITS: prs/week)\nR     MERGE.KL=MRGFLO.K PRs merged (UNITS: prs/week)\nA     REVTIM.K=REVDLY*((1-AGSHR)+AGSHR*AGREV)+TESTGATE*TGDLY time from first review to merge (UNITS: week)\nC     REVDLY=0.5 human time from first review to merge (UNITS: week)\nC     AGREV=1.5 agent review time relative to human (UNITS: dimensionless)\nC     TESTGATE=0 1 adds a test gate before merge, 0 has none (UNITS: dimensionless)\nC     TGDLY=0.25 review time a test gate adds (UNITS: week)\nL     MERGED.K=MERGED.J+(DT)(MERGE.JK) PRs merged since the start (UNITS: prs)\nN     MERGED=0 nothing merged yet (UNITS: prs)\nNOTE\nNOTE Closed without merging\nA     ABDB.K=MAX(0,MIN(BACKLOG.K/DT,BACKLOG.K*ABSHR/ABTIM)) abandon rate wanted from the backlog, between 0 and what it holds (UNITS: prs/week)\nR     ABANDB.KL=ABDB.K PRs abandoned from the backlog (UNITS: prs/week)\nA     ABDR.K=MAX(0,MIN(REVIEW.K/DT,REVIEW.K*ABSHR/ABTIM)) abandon rate wanted from review, between 0 and what it holds (UNITS: prs/week)\nR     ABANDR.KL=ABDR.K PRs abandoned from review (UNITS: prs/week)\nC     ABSHR=0.2 share of closed PRs that close without merging, 0 to 1 (UNITS: dimensionless)\nC     ABTIM=1 median time from creation to close of a PR that closes without merging (UNITS: week)\nNOTE\nNOTE Ghost work: defects found after merge come back as rework PRs\nA     DEFRAC.K=((1-AGSHR)+AGSHR*AGDEF)*DEFH*(1-TESTGATE*TGCUT) rework PRs made per PR merged (UNITS: dimensionless)\nC     DEFH=0.15 rework PRs made per merged human PR (UNITS: dimensionless)\nC     AGDEF=1.5 agent defect fraction relative to human (UNITS: dimensionless)\nC     TGCUT=0.4 share of defects a test gate removes (UNITS: dimensionless)\nR     GENG.KL=MRGFLO.K*DEFRAC.K rework PRs generated (UNITS: prs/week)\nN     GENG=GHOST0/REWTIM start state, so the delay starts holding GHOST0 (UNITS: prs/week)\nR     REWK.KL=DELAY3(GENG.JK,REWTIM) rework PRs that re-enter the backlog (UNITS: prs/week)\nC     REWTIM=2 time from merge to its rework PR (UNITS: week)\nL     GHOST.K=GHOST.J+(DT)(GENG.JK-REWK.JK) ghost work, rework generated and not yet reopened (UNITS: prs)\nN     GHOST=GHOST0 start state, the same as the content of the delay (UNITS: prs)\nC     GHOST0=5.4 ghost work at the start (UNITS: prs)\nNOTE\nNOTE Outputs\nA     MERGWK.K=MRGFLO.K merges per week (UNITS: prs/week)\nA     LEADTM.K=(BACKLOG.K+REVIEW.K)/MAX(MRGFLO.K,MINTP) lead time by Little's law (UNITS: week)\nA     ABANDON.K=ABDB.K+ABDR.K PRs abandoned per week (UNITS: prs/week)\nA     REVQ.K=BACKLOG.K review queue, PRs waiting for a reviewer (UNITS: prs)\nA     RWSHR.K=REWK.JK/MAX(OPENH.JK+OPENA.JK+REWK.JK,MINTP) rework share of PRs entering the backlog (UNITS: dimensionless)\nC     MINTP=0.1 smallest throughput used as a divisor (UNITS: prs/week)\nNOTE\nNOTE Run control\nSPEC  DT=0.025/LENGTH=38/PRTPER=1/PLTPER=1 (UNITS: week)\nPRINT LEADTM,REVQ,MERGWK,GHOST,RWSHR\nPLOT  LEADTM=L/REVQ=Q/MERGWK=M/GHOST=G/RWSHR=R\n",
+  "parameters": [
+    {
+      "name": "AGSHR",
+      "label": "Share of PRs written by agents",
+      "min": 0,
+      "max": 1,
+      "step": 0.05,
+      "integer": false
+    },
+    {
+      "name": "REVIEWERS",
+      "label": "People who review",
+      "min": 1,
+      "max": 50,
+      "step": 1,
+      "integer": true
+    },
+    {
+      "name": "PRCAP",
+      "label": "Largest agent PR, as a share of its uncapped size",
+      "min": 0.1,
+      "max": 1,
+      "step": 0.05,
+      "integer": false
+    },
+    {
+      "name": "TESTGATE",
+      "label": "Test gate before merge (0 = none, 1 = gate)",
+      "min": 0,
+      "max": 1,
+      "step": 1,
+      "integer": true
+    }
+  ],
+  "repos": [
+    {
+      "repo": "twin-app/fixture",
+      "asOf": "2026-10-01",
+      "windowStart": "2025-12-29",
+      "prCount": 14,
+      "agentPrCount": 0,
+      "agentShare": 0,
+      "reworkPrCount": 0,
+      "calibration": {
+        "abandonment": {
+          "agent": {
+            "closed": 0,
+            "closedUnmerged": 0,
+            "medianCloseWeeks": null,
+            "share": null
+          },
+          "all": {
+            "closed": 362.50408547799304,
+            "closedUnmerged": 0,
+            "medianCloseWeeks": null,
+            "share": 0
+          },
+          "human": {
+            "closed": 362.50408547799304,
+            "closedUnmerged": 0,
+            "medianCloseWeeks": null,
+            "share": 0
+          }
+        },
+        "baselineError": {
+          "mergesMape": 0.5393073560093671,
+          "mergesWeeksUsed": 13,
+          "weeks": 13,
+          "wipMape": 1.0451907159810412,
+          "wipWeeksUsed": 13
+        },
+        "constants": {
+          "ABSHR": 0,
+          "ABTIM": 1,
+          "AGDEF": 1,
+          "AGREV": 1,
+          "AGSHR": 0,
+          "AGSIZE": 1,
+          "ARRATE": 9.692307692307692,
+          "DEFH": 0.3,
+          "REVDLY": 0.5348,
+          "REVIEWERS": 6,
+          "REVRATE": 2.3784,
+          "REWTIM": 1.5944
+        },
+        "engineVersion": 1,
+        "forecast": {
+          "ARRATE": 6,
+          "BKLG0": 5,
+          "GHOST0": 4.1231049098551615,
+          "REV0": 3
+        },
+        "history": [],
+        "historyNote": "No earlier calibration of this repository was found; the holdout window was read once, for this file.",
+        "holdoutError": {
+          "mergesMape": 0.030971255305851358,
+          "mergesWeeksUsed": 13,
+          "weeks": 13,
+          "wipMape": 0.0492786395917927,
+          "wipWeeksUsed": 13
+        },
+        "pooled": [
+          "AGSIZE",
+          "AGREV",
+          "AGDEF"
+        ],
+        "pooledFrom": 0,
+        "repo": "twin-app/fixture",
+        "runIds": {
+          "holdout": "4a4fe8eb53c479fffaac0aded62c7622932d92460238e322d2512b0e83f3f64f",
+          "training": "1b439ab25dfbe3a4b37c7ae382464e5062c42424a85be938725eb97ef5e6a0d9"
+        },
+        "settings": {
+          "holdoutWeeks": 13,
+          "trainWeeks": 26
+        },
+        "snapshotHash": "9290d87bc2048123e52967c1169cdb8ee27ae3f98dad335b608e7df7d0fd44aa",
+        "start": {
+          "holdout": {
+            "BKLG0": 5,
+            "GHOST0": 6.824341953445196,
+            "REV0": 3
+          },
+          "training": {
+            "BKLG0": 5,
+            "GHOST0": 5.978714358289939,
+            "REV0": 3
+          }
+        },
+        "trainingError": {
+          "mergesMape": 0,
+          "mergesWeeksUsed": 26,
+          "weeks": 26,
+          "wipMape": 0,
+          "wipWeeksUsed": 26
+        },
+        "verdict": "beats-baseline",
+        "version": 2
+      },
+      "presets": [
+        {
+          "id": "agents-40",
+          "label": "Agents write 40% of PRs",
+          "overrides": {
+            "AGSHR": 0.4
+          }
+        },
+        {
+          "id": "agents-40-test-gate",
+          "label": "Agents write 40% of PRs, plus a test gate",
+          "overrides": {
+            "AGSHR": 0.4,
+            "TESTGATE": 1
+          }
+        },
+        {
+          "id": "agents-40-one-more-reviewer",
+          "label": "Agents write 40% of PRs, plus one more reviewer",
+          "overrides": {
+            "AGSHR": 0.4,
+            "REVIEWERS": 7
+          }
+        },
+        {
+          "id": "cap-pr-size",
+          "label": "Cap PR size",
+          "overrides": {
+            "PRCAP": 0.5
+          }
+        }
+      ]
+    }
+  ]
+}

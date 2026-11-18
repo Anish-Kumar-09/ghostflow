@@ -1,0 +1,26 @@
+/**
+ * How numbers are shown. This is unit scaling and rounding only: the UI never computes a value of its own
+ * (simulation contract 1). The rules match `twin/facts.ts`, so a number on screen and the same number in an explanation
+ * read alike.
+ */
+
+/** One decimal, and never "-0.0". */
+export function fixed1(value: number): string {
+  return Math.abs(value) < 0.05 ? '0.0' : value.toFixed(1);
+}
+
+/** A fraction as a whole percent. */
+export function wholePercent(fraction: number): string {
+  const percent = fraction * 100;
+  return `${Math.abs(percent) < 0.5 ? 0 : percent.toFixed(0)}%`;
+}
+
+/** A backtest error as the card shows it: a percent with one decimal, or "not measurable" for `null`. */
+export function errorPercent(fraction: number | null): string {
+  return fraction === null ? 'not measurable' : `${(fraction * 100).toFixed(1)}%`;
+}
+
+/** A count with thousands separators, in a fixed locale so the text does not depend on the machine. */
+export function count(value: number): string {
+  return value.toLocaleString('en-US');
+}

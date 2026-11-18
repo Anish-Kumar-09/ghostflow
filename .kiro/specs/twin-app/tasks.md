@@ -63,13 +63,13 @@ These tasks build the app in `web/` and the two functions in `api/` as design.md
     - `api/_lib/explain.ts` and `api/explain.ts`: prompt from facts only, `validateExplanation` on the reply, template fallback with `source` and `reason`. Tests: unconfigured, timeout, error, non-text reply, a reply with an invented number, a reply with a right number and a wrong marker and a valid reply give the expected `source`; no response or log line contains the key string.
     - _Requirements: 1.4, 5.3, 5.4, 6.3_
 
-- [ ] 5. Build the shell, the landing page, the twin view and the calibration card [routine]
+- [x] 5. Build the shell, the landing page, the twin view and the calibration card [routine]
   - Design: "Pipeline diagram and ghost loop" (the diagram), "Module layout", "Data Models".
   - _Requirements: 1.2, 1.3, 2.1, 2.2, 2.3, 2.4, 2.5, 8.1_
-  - [ ] 5.1 Landing, router and styles
+  - [x] 5.1 Landing, router and styles
     - `router.ts`, `App.tsx`, `Landing.tsx`, `styles.css` (dark theme, tokens, 375 px layout, visible focus, contrast-checked colours). Tests: the story sentence, the "Try the twin" button, one card for each repository with name, PRs analysed, agent share as a lower bound and the verdict in words, the preloaded-only notice, and no text input for a repository; `parseLocation` for `/`, `/twin/o/n`, `/?judge=1&repo=o/n&step=2`.
     - _Requirements: 1.2, 1.3, 8.1_
-  - [ ] 5.2 Twin view and the calibration card
+  - [x] 5.2 Twin view and the calibration card
     - `TwinView.tsx`, `PipelineDiagram.tsx` (Backlog, Review, Merged, Ghost work loop, week selector), `SourceTag.tsx`, `describe-calibration.ts`, `CalibrationCard.tsx`. Tests: values at the chosen week equal `readAt` of the Baseline and each has a Source_Tag; the card shows training, holdout and naive errors with weeks scored, a pooled constant by name, "not measurable" for `null`, the three limits of 2.4, and a `does-not` verdict at the same size as a pass.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5_
 

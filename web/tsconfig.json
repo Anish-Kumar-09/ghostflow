@@ -12,6 +12,6 @@
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true
   },
-  "include": ["src", "vite", "vite.config.ts", "vitest.config.ts"],
+  "include": ["src", "vite", "test-data/twin-data.json", "vite.config.ts", "vitest.config.ts"],
   "references": [{ "path": "../engine" }, { "path": "../ingest" }, { "path": "../api" }]
 }

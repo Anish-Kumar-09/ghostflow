@@ -1,0 +1,96 @@
+{
+  "abandonment": {
+    "agent": {
+      "closed": 0,
+      "closedUnmerged": 0,
+      "medianCloseWeeks": null,
+      "share": null
+    },
+    "all": {
+      "closed": 362.50408547799304,
+      "closedUnmerged": 0,
+      "medianCloseWeeks": null,
+      "share": 0
+    },
+    "human": {
+      "closed": 362.50408547799304,
+      "closedUnmerged": 0,
+      "medianCloseWeeks": null,
+      "share": 0
+    }
+  },
+  "baselineError": {
+    "mergesMape": 0.5393073560093671,
+    "mergesWeeksUsed": 13,
+    "weeks": 13,
+    "wipMape": 1.0451907159810412,
+    "wipWeeksUsed": 13
+  },
+  "constants": {
+    "ABSHR": 0,
+    "ABTIM": 1,
+    "AGDEF": 1,
+    "AGREV": 1,
+    "AGSHR": 0,
+    "AGSIZE": 1,
+    "ARRATE": 9.692307692307692,
+    "DEFH": 0.3,
+    "REVDLY": 0.5348,
+    "REVIEWERS": 6,
+    "REVRATE": 2.3784,
+    "REWTIM": 1.5944
+  },
+  "engineVersion": 1,
+  "forecast": {
+    "ARRATE": 6,
+    "BKLG0": 5,
+    "GHOST0": 4.1231049098551615,
+    "REV0": 3
+  },
+  "history": [],
+  "historyNote": "No earlier calibration of this repository was found; the holdout window was read once, for this file.",
+  "holdoutError": {
+    "mergesMape": 0.030971255305851358,
+    "mergesWeeksUsed": 13,
+    "weeks": 13,
+    "wipMape": 0.0492786395917927,
+    "wipWeeksUsed": 13
+  },
+  "pooled": [
+    "AGSIZE",
+    "AGREV",
+    "AGDEF"
+  ],
+  "pooledFrom": 0,
+  "repo": "twin-app/fixture",
+  "runIds": {
+    "holdout": "4a4fe8eb53c479fffaac0aded62c7622932d92460238e322d2512b0e83f3f64f",
+    "training": "1b439ab25dfbe3a4b37c7ae382464e5062c42424a85be938725eb97ef5e6a0d9"
+  },
+  "settings": {
+    "holdoutWeeks": 13,
+    "trainWeeks": 26
+  },
+  "snapshotHash": "9290d87bc2048123e52967c1169cdb8ee27ae3f98dad335b608e7df7d0fd44aa",
+  "start": {
+    "holdout": {
+      "BKLG0": 5,
+      "GHOST0": 6.824341953445196,
+      "REV0": 3
+    },
+    "training": {
+      "BKLG0": 5,
+      "GHOST0": 5.978714358289939,
+      "REV0": 3
+    }
+  },
+  "trainingError": {
+    "mergesMape": 0,
+    "mergesWeeksUsed": 26,
+    "weeks": 26,
+    "wipMape": 0,
+    "wipWeeksUsed": 26
+  },
+  "verdict": "beats-baseline",
+  "version": 2
+}

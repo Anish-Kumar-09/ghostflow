@@ -8,3 +8,4 @@ ingest/.cache/
 !.env.example
 npm-debug.log*
 .vercel/
+dist-types/

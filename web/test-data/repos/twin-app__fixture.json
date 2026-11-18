@@ -1,0 +1,2386 @@
+{
+  "agentAccounts": [],
+  "agentFooters": [],
+  "agentPrCount": 0,
+  "agentPrCountIsLowerBound": true,
+  "asOf": "2026-10-01",
+  "records": [
+    {
+      "additions": 10,
+      "authorLogin": "lead0",
+      "authorType": "User",
+      "changedFiles": 1,
+      "closedAt": null,
+      "createdAt": "2025-12-22T00:00:00Z",
+      "deletions": 0,
+      "firstReviewAt": null,
+      "footerMatch": false,
+      "isAgent": false,
+      "labels": [],
+      "mergedAt": null,
+      "number": 1,
+      "refs": [],
+      "revertsTitleHash": null,
+      "reworkOf": null,
+      "titleHash": "t1"
+    },
+    {
+      "additions": 10,
+      "authorLogin": "lead1",
+      "authorType": "User",
+      "changedFiles": 1,
+      "closedAt": null,
+      "createdAt": "2025-12-22T00:00:00Z",
+      "deletions": 0,
+      "firstReviewAt": null,
+      "footerMatch": false,
+      "isAgent": false,
+      "labels": [],
+      "mergedAt": null,
+      "number": 2,
+      "refs": [],
+      "revertsTitleHash": null,
+      "reworkOf": null,
+      "titleHash": "t2"
+    },
+    {
+      "additions": 10,
+      "authorLogin": "lead2",
+      "authorType": "User",
+      "changedFiles": 1,
+      "closedAt": null,
+      "createdAt": "2025-12-22T00:00:00Z",
+      "deletions": 0,
+      "firstReviewAt": null,
+      "footerMatch": false,
+      "isAgent": false,
+      "labels": [],
+      "mergedAt": null,
+      "number": 3,
+      "refs": [],
+      "revertsTitleHash": null,
+      "reworkOf": null,
+      "titleHash": "t3"
+    },
+    {
+      "additions": 10,
+      "authorLogin": "lead3",
+      "authorType": "User",
+      "changedFiles": 1,
+      "closedAt": null,
+      "createdAt": "2025-12-22T00:00:00Z",
+      "deletions": 0,
+      "firstReviewAt": null,
+      "footerMatch": false,
+      "isAgent": false,
+      "labels": [],
+      "mergedAt": null,
+      "number": 4,
+      "refs": [],
+      "revertsTitleHash": null,
+      "reworkOf": null,
+      "titleHash": "t4"
+    },
+    {
+      "additions": 10,
+      "authorLogin": "lead4",
+      "authorType": "User",
+      "changedFiles": 1,
+      "closedAt": null,
+      "createdAt": "2025-12-22T00:00:00Z",
+      "deletions": 0,
+      "firstReviewAt": null,
+      "footerMatch": false,
+      "isAgent": false,
+      "labels": [],
+      "mergedAt": null,
+      "number": 5,
+      "refs": [],
+      "revertsTitleHash": null,
+      "reworkOf": null,
+      "titleHash": "t5"
+    },
+    {
+      "additions": 10,
+      "authorLogin": "lead0",
+      "authorType": "User",
+      "changedFiles": 1,
+      "closedAt": null,
+      "createdAt": "2025-12-22T00:00:00Z",
+      "deletions": 0,
+      "firstReviewAt": "2025-12-23T00:00:00Z",
+      "footerMatch": false,
+      "isAgent": false,
+      "labels": [],
+      "mergedAt": null,
+      "number": 6,
+      "refs": [],
+      "revertsTitleHash": null,
+      "reworkOf": null,
+      "titleHash": "t6"
+    },
+    {
+      "additions": 10,
+      "authorLogin": "lead1",
+      "authorType": "User",
+      "changedFiles": 1,
+      "closedAt": null,
+      "createdAt": "2025-12-22T00:00:00Z",
+      "deletions": 0,
+      "firstReviewAt": "2025-12-23T00:00:00Z",
+      "footerMatch": false,
+      "isAgent": false,
+      "labels": [],
+      "mergedAt": null,
+      "number": 7,
+      "refs": [],
+      "revertsTitleHash": null,
+      "reworkOf": null,
+      "titleHash": "t7"
+    },
+    {
+      "additions": 10,
+      "authorLogin": "lead2",
+      "authorType": "User",
+      "changedFiles": 1,
+      "closedAt": null,
+      "createdAt": "2025-12-22T00:00:00Z",
+      "deletions": 0,
+      "firstReviewAt": "2025-12-23T00:00:00Z",
+      "footerMatch": false,
+      "isAgent": false,
+      "labels": [],
+      "mergedAt": null,
+      "number": 8,
+      "refs": [],
+      "revertsTitleHash": null,
+      "reworkOf": null,
+      "titleHash": "t8"
+    },
+    {
+      "additions": 10,
+      "authorLogin": "dev0",
+      "authorType": "User",
+      "changedFiles": 1,
+      "closedAt": "2025-12-30T00:00:00Z",
+      "createdAt": "2025-12-29T00:00:00Z",
+      "deletions": 0,
+      "firstReviewAt": null,
+      "footerMatch": false,
+      "isAgent": false,
+      "labels": [],
+      "mergedAt": "2025-12-30T00:00:00Z",
+      "number": 9,
+      "refs": [],
+      "revertsTitleHash": null,
+      "reworkOf": null,
+      "titleHash": "t9"
+    },
+    {
+      "additions": 10,
+      "authorLogin": "dev1",
+      "authorType": "User",
+      "changedFiles": 1,
+      "closedAt": "2025-12-30T00:00:00Z",
+      "createdAt": "2025-12-29T00:00:00Z",
+      "deletions": 0,
+      "firstReviewAt": null,
+      "footerMatch": false,
+      "isAgent": false,
+      "labels": [],
+      "mergedAt": "2025-12-30T00:00:00Z",
+      "number": 10,
+      "refs": [],
+      "revertsTitleHash": null,
+      "reworkOf": null,
+      "titleHash": "t10"
+    },
+    {
+      "additions": 10,
+      "authorLogin": "dev2",
+      "authorType": "User",
+      "changedFiles": 1,
+      "closedAt": "2025-12-30T00:00:00Z",
+      "createdAt": "2025-12-29T00:00:00Z",
+      "deletions": 0,
+      "firstReviewAt": null,
+      "footerMatch": false,
+      "isAgent": false,
+      "labels": [],
+      "mergedAt": "2025-12-30T00:00:00Z",
+      "number": 11,
+      "refs": [],
+      "revertsTitleHash": null,
+      "reworkOf": null,
+      "titleHash": "t11"
+    },
+    {
+      "additions": 10,
+      "authorLogin": "dev3",
+      "authorType": "User",
+      "changedFiles": 1,
+      "closedAt": "2025-12-30T00:00:00Z",
+      "createdAt": "2025-12-29T00:00:00Z",
+      "deletions": 0,
+      "firstReviewAt": null,
+      "footerMatch": false,
+      "isAgent": false,
+      "labels": [],
+      "mergedAt": "2025-12-30T00:00:00Z",
+      "number": 12,
+      "refs": [],
+      "revertsTitleHash": null,
+      "reworkOf": null,
+      "titleHash": "t12"
+    },
+    {
+      "additions": 10,
+      "authorLogin": "dev4",
+      "authorType": "User",
+      "changedFiles": 1,
+      "closedAt": "2025-12-30T00:00:00Z",
+      "createdAt": "2025-12-29T00:00:00Z",
+      "deletions": 0,
+      "firstReviewAt": null,
+      "footerMatch": false,
+      "isAgent": false,
+      "labels": [],
+      "mergedAt": "2025-12-30T00:00:00Z",
+      "number": 13,
+      "refs": [],
+      "revertsTitleHash": null,
+      "reworkOf": null,
+      "titleHash": "t13"
+    },
+    {
+      "additions": 10,
+      "authorLogin": "dev5",
+      "authorType": "User",
+      "changedFiles": 1,
+      "closedAt": "2025-12-30T00:00:00Z",
+      "createdAt": "2025-12-29T00:00:00Z",
+      "deletions": 0,
+      "firstReviewAt": null,
+      "footerMatch": false,
+      "isAgent": false,
+      "labels": [],
+      "mergedAt": "2025-12-30T00:00:00Z",
+      "number": 14,
+      "refs": [],
+      "revertsTitleHash": null,
+      "reworkOf": null,
+      "titleHash": "t14"
+    }
+  ],
+  "repo": "twin-app/fixture",
+  "series": [
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 10.321067096279055,
+        "human": 10.321067096279055
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 6,
+        "human": 6
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 7.801509886762407,
+        "human": 7.801509886762407
+      },
+      "opened": {
+        "agent": 0,
+        "all": 9.642220389500249,
+        "human": 9.642220389500249
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 3.642220389500248,
+        "human": 3.642220389500248
+      },
+      "week": 0
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 13.6884829993075,
+        "human": 13.6884829993075
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 7,
+        "human": 7
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 13.84217796654174,
+        "human": 13.84217796654174
+      },
+      "opened": {
+        "agent": 0,
+        "all": 10.473463506395586,
+        "human": 10.473463506395586
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 3.4734635063955848,
+        "human": 3.4734635063955848
+      },
+      "week": 1
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 14.184657064686569,
+        "human": 14.184657064686569
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 26,
+        "human": 26
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 19.690781081676604,
+        "human": 19.690781081676604
+      },
+      "opened": {
+        "agent": 0,
+        "all": 29.790694785836628,
+        "human": 29.790694785836628
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 3.7906947858366298,
+        "human": 3.7906947858366298
+      },
+      "week": 2
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 14.257766151964248,
+        "human": 14.257766151964248
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 6,
+        "human": 6
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 16.005392311900334,
+        "human": 16.005392311900334
+      },
+      "opened": {
+        "agent": 0,
+        "all": 10.09290470584892,
+        "human": 10.09290470584892
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 4.092904705848919,
+        "human": 4.092904705848919
+      },
+      "week": 3
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 14.268538457522965,
+        "human": 14.268538457522965
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 7,
+        "human": 7
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 13.444697358641406,
+        "human": 13.444697358641406
+      },
+      "opened": {
+        "agent": 0,
+        "all": 11.2286370367497,
+        "human": 11.2286370367497
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 4.228637036749699,
+        "human": 4.228637036749699
+      },
+      "week": 4
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 14.270125709824612,
+        "human": 14.270125709824612
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 8,
+        "human": 8
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 10.464469275428552,
+        "human": 10.464469275428552
+      },
+      "opened": {
+        "agent": 0,
+        "all": 12.273278713833315,
+        "human": 12.273278713833315
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 4.2732787138333155,
+        "human": 4.2732787138333155
+      },
+      "week": 5
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 14.056020961127729,
+        "human": 14.056020961127729
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 6,
+        "human": 6
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 7.173074319887799,
+        "human": 7.173074319887799
+      },
+      "opened": {
+        "agent": 0,
+        "all": 10.285531123188605,
+        "human": 10.285531123188605
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 4.285531123188605,
+        "human": 4.285531123188605
+      },
+      "week": 6
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 13.349482636190146,
+        "human": 13.349482636190146
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 7,
+        "human": 7
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 14.308991286147352,
+        "human": 14.308991286147352
+      },
+      "opened": {
+        "agent": 0,
+        "all": 11.231198158005949,
+        "human": 11.231198158005949
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 4.23119815800595,
+        "human": 4.23119815800595
+      },
+      "week": 7
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 14.125954857420524,
+        "human": 14.125954857420524
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 26,
+        "human": 26
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 20.555461560012226,
+        "human": 20.555461560012226
+      },
+      "opened": {
+        "agent": 0,
+        "all": 30.130526241233333,
+        "human": 30.130526241233333
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 4.130526241233333,
+        "human": 4.130526241233333
+      },
+      "week": 8
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 14.249116637421167,
+        "human": 14.249116637421167
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 6,
+        "human": 6
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 16.964387163098564,
+        "human": 16.964387163098564
+      },
+      "opened": {
+        "agent": 0,
+        "all": 10.1787379069312,
+        "human": 10.1787379069312
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 4.178737906931201,
+        "human": 4.178737906931201
+      },
+      "week": 9
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 14.267263989231054,
+        "human": 14.267263989231054
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 7,
+        "human": 7
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 14.420260748531579,
+        "human": 14.420260748531579
+      },
+      "opened": {
+        "agent": 0,
+        "all": 11.243961162018286,
+        "human": 11.243961162018286
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 4.2439611620182855,
+        "human": 4.2439611620182855
+      },
+      "week": 10
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 14.269937922473162,
+        "human": 14.269937922473162
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 8,
+        "human": 8
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 11.442074546110167,
+        "human": 11.442074546110167
+      },
+      "opened": {
+        "agent": 0,
+        "all": 12.27513645081185,
+        "human": 12.27513645081185
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 4.27513645081185,
+        "human": 4.27513645081185
+      },
+      "week": 11
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 14.270331914889198,
+        "human": 14.270331914889198
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 6,
+        "human": 6
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 7.936484153910652,
+        "human": 7.936484153910652
+      },
+      "opened": {
+        "agent": 0,
+        "all": 10.285646867297615,
+        "human": 10.285646867297615
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 4.285646867297615,
+        "human": 4.285646867297615
+      },
+      "week": 12
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 14.000881952130243,
+        "human": 14.000881952130243
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 7,
+        "human": 7
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 14.469264222160538,
+        "human": 14.469264222160538
+      },
+      "opened": {
+        "agent": 0,
+        "all": 11.279555417963003,
+        "human": 11.279555417963003
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 4.279555417963004,
+        "human": 4.279555417963004
+      },
+      "week": 13
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 14.22214416399089,
+        "human": 14.22214416399089
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 26,
+        "human": 26
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 20.739320693871036,
+        "human": 20.739320693871036
+      },
+      "opened": {
+        "agent": 0,
+        "all": 30.25053712033768,
+        "human": 30.25053712033768
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 4.250537120337679,
+        "human": 4.250537120337679
+      },
+      "week": 14
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 14.263289712758791,
+        "human": 14.263289712758791
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 6,
+        "human": 6
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 17.213816954038013,
+        "human": 17.213816954038013
+      },
+      "opened": {
+        "agent": 0,
+        "all": 10.258638346317753,
+        "human": 10.258638346317753
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 4.258638346317753,
+        "human": 4.258638346317753
+      },
+      "week": 15
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 14.26935233014629,
+        "human": 14.26935233014629
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 7,
+        "human": 7
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 14.699690175404328,
+        "human": 14.699690175404328
+      },
+      "opened": {
+        "agent": 0,
+        "all": 11.276112195980186,
+        "human": 11.276112195980186
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 4.276112195980187,
+        "human": 4.276112195980187
+      },
+      "week": 16
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 14.270245630410614,
+        "human": 14.270245630410614
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 8,
+        "human": 8
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 11.731205788283857,
+        "human": 11.731205788283857
+      },
+      "opened": {
+        "agent": 0,
+        "all": 12.285165644085582,
+        "human": 12.285165644085582
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 4.285165644085582,
+        "human": 4.285165644085582
+      },
+      "week": 17
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 14.270377254313473,
+        "human": 14.270377254313473
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 6,
+        "human": 6
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 8.228249963135756,
+        "human": 8.228249963135756
+      },
+      "opened": {
+        "agent": 0,
+        "all": 10.288332040143512,
+        "human": 10.288332040143512
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 4.288332040143511,
+        "human": 4.288332040143511
+      },
+      "week": 18
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 14.243168768978421,
+        "human": 14.243168768978421
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 7,
+        "human": 7
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 14.527692737074545,
+        "human": 14.527692737074545
+      },
+      "opened": {
+        "agent": 0,
+        "all": 11.288522527493903,
+        "human": 11.288522527493903
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 4.288522527493903,
+        "human": 4.288522527493903
+      },
+      "week": 19
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 14.26449625022849,
+        "human": 14.26449625022849
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 26,
+        "human": 26
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 20.790314100866805,
+        "human": 20.790314100866805
+      },
+      "opened": {
+        "agent": 0,
+        "all": 30.285522715131993,
+        "human": 30.285522715131993
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 4.285522715131992,
+        "human": 4.285522715131992
+      },
+      "week": 20
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 14.269530108186757,
+        "human": 14.269530108186757
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 6,
+        "human": 6
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 17.286002693415718,
+        "human": 17.286002693415718
+      },
+      "opened": {
+        "agent": 0,
+        "all": 10.286124983061768,
+        "human": 10.286124983061768
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 4.286124983061768,
+        "human": 4.286124983061768
+      },
+      "week": 21
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 14.270271825230566,
+        "human": 14.270271825230566
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 7,
+        "human": 7
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 14.782826591849393,
+        "human": 14.782826591849393
+      },
+      "opened": {
+        "agent": 0,
+        "all": 11.288005694588005,
+        "human": 11.288005694588005
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 4.288005694588005,
+        "human": 4.288005694588005
+      },
+      "week": 22
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 14.270381114006057,
+        "human": 14.270381114006057
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 8,
+        "human": 8
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 11.81806094492207,
+        "human": 11.81806094492207
+      },
+      "opened": {
+        "agent": 0,
+        "all": 12.289027441933085,
+        "human": 12.289027441933085
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 4.289027441933085,
+        "human": 4.289027441933085
+      },
+      "week": 23
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 14.27039721723105,
+        "human": 14.27039721723105
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 6,
+        "human": 6
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 7.828643506880447,
+        "human": 7.828643506880447
+      },
+      "opened": {
+        "agent": 0,
+        "all": 10.289392469965241,
+        "human": 10.289392469965241
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 4.289392469965241,
+        "human": 4.289392469965241
+      },
+      "week": 24
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 12.040802752043476,
+        "human": 12.040802752043476
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 6,
+        "human": 6
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 6.0338487869090125,
+        "human": 6.0338487869090125
+      },
+      "opened": {
+        "agent": 0,
+        "all": 10.25435199874497,
+        "human": 10.25435199874497
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 4.25435199874497,
+        "human": 4.25435199874497
+      },
+      "week": 25
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 10.356242623622848,
+        "human": 10.356242623622848
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 6,
+        "human": 6
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 5.578700940321906,
+        "human": 5.578700940321906
+      },
+      "opened": {
+        "agent": 0,
+        "all": 9.908760943600013,
+        "human": 9.908760943600013
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 3.9087609436000137,
+        "human": 3.9087609436000137
+      },
+      "week": 26
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 9.709988867228049,
+        "human": 9.709988867228049
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 6,
+        "human": 6
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 5.289169424795914,
+        "human": 5.289169424795914
+      },
+      "opened": {
+        "agent": 0,
+        "all": 9.427179002234267,
+        "human": 9.427179002234267
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 3.427179002234267,
+        "human": 3.427179002234267
+      },
+      "week": 27
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 9.27813776782807,
+        "human": 9.27813776782807
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 6,
+        "human": 6
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 5.09963608692295,
+        "human": 5.09963608692295
+      },
+      "opened": {
+        "agent": 0,
+        "all": 9.094673945659068,
+        "human": 9.094673945659068
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 3.0946739456590686,
+        "human": 3.0946739456590686
+      },
+      "week": 28
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 9.004846699933523,
+        "human": 9.004846699933523
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 6,
+        "human": 6
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 4.983180356344651,
+        "human": 4.983180356344651
+      },
+      "opened": {
+        "agent": 0,
+        "all": 8.894067039161108,
+        "human": 8.894067039161108
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 2.8940670391611074,
+        "human": 2.8940670391611074
+      },
+      "week": 29
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 8.837557886887168,
+        "human": 8.837557886887168
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 6,
+        "human": 6
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 4.9118952303516235,
+        "human": 4.9118952303516235
+      },
+      "opened": {
+        "agent": 0,
+        "all": 8.771708852288848,
+        "human": 8.771708852288848
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 2.7717088522888482,
+        "human": 2.7717088522888482
+      },
+      "week": 30
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 8.734969086593992,
+        "human": 8.734969086593992
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 6,
+        "human": 6
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 4.868100996645592,
+        "human": 4.868100996645592
+      },
+      "opened": {
+        "agent": 0,
+        "all": 8.696463366973259,
+        "human": 8.696463366973259
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 2.696463366973258,
+        "human": 2.696463366973258
+      },
+      "week": 31
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 8.671923175887457,
+        "human": 8.671923175887457
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 6,
+        "human": 6
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 4.841184931711093,
+        "human": 4.841184931711093
+      },
+      "opened": {
+        "agent": 0,
+        "all": 8.650204899326564,
+        "human": 8.650204899326564
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 2.650204899326564,
+        "human": 2.650204899326564
+      },
+      "week": 32
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 8.633178741272502,
+        "human": 8.633178741272502
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 6,
+        "human": 6
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 4.8246456114414995,
+        "human": 4.8246456114414995
+      },
+      "opened": {
+        "agent": 0,
+        "all": 8.62178146311842,
+        "human": 8.62178146311842
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 2.6217814631184195,
+        "human": 2.6217814631184195
+      },
+      "week": 33
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 8.609371728311089,
+        "human": 8.609371728311089
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 6,
+        "human": 6
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 4.814482920064376,
+        "human": 4.814482920064376
+      },
+      "opened": {
+        "agent": 0,
+        "all": 8.604316826042343,
+        "human": 8.604316826042343
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 2.6043168260423437,
+        "human": 2.6043168260423437
+      },
+      "week": 34
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 8.594743286230369,
+        "human": 8.594743286230369
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 6,
+        "human": 6
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 4.808238321447283,
+        "human": 4.808238321447283
+      },
+      "opened": {
+        "agent": 0,
+        "all": 8.593585429470599,
+        "human": 8.593585429470599
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 2.5935854294705982,
+        "human": 2.5935854294705982
+      },
+      "week": 35
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 8.58575463332312,
+        "human": 8.58575463332312
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 6,
+        "human": 6
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 4.804401236069114,
+        "human": 4.804401236069114
+      },
+      "opened": {
+        "agent": 0,
+        "all": 8.586991356993357,
+        "human": 8.586991356993357
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 2.5869913569933565,
+        "human": 2.5869913569933565
+      },
+      "week": 36
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 8.580231424644296,
+        "human": 8.580231424644296
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 6,
+        "human": 6
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 4.802043483849213,
+        "human": 4.802043483849213
+      },
+      "opened": {
+        "agent": 0,
+        "all": 8.582939534723149,
+        "human": 8.582939534723149
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 2.582939534723148,
+        "human": 2.582939534723148
+      },
+      "week": 37
+    },
+    {
+      "agentShare": 0,
+      "closedUnmerged": {
+        "agent": 0,
+        "all": 0,
+        "human": 0
+      },
+      "medianCloseHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianFirstReviewHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianMergeHours": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "medianSize": {
+        "agent": null,
+        "all": null,
+        "human": null
+      },
+      "merged": {
+        "agent": 0,
+        "all": 8.576837610135556,
+        "human": 8.576837610135556
+      },
+      "newWork": {
+        "agent": 0,
+        "all": 6,
+        "human": 6
+      },
+      "openAtEnd": {
+        "agent": 0,
+        "all": 4.800594729405535,
+        "human": 4.800594729405535
+      },
+      "opened": {
+        "agent": 0,
+        "all": 8.580449834997447,
+        "human": 8.580449834997447
+      },
+      "reworkOpened": {
+        "agent": 0,
+        "all": 2.5804498349974465,
+        "human": 2.5804498349974465
+      },
+      "week": 38
+    }
+  ],
+  "weeks": 39,
+  "windowStart": "2025-12-29"
+}

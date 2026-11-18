@@ -15,20 +15,20 @@ These tasks build the app in `web/` and the two functions in `api/` as design.md
 
 ## Tasks
 
-- [ ] 1. Set up the app workspace, the build data and the Vercel config [routine]
+- [x] 1. Set up the app workspace, the build data and the Vercel config [routine]
   - Design: "Decisions the brief left open", "Build-time data", "Data Models".
   - _Requirements: 1.1, 6.4, 8.5_
-  - [ ] 1.1 Prepare the workspaces
+  - [x] 1.1 Prepare the workspaces
     - Add to `web/`: `react`, `react-dom`, `vite`, `@vitejs/plugin-react`, `jsdom`, `@testing-library/react`, `@types/react`, `@types/react-dom`. Give `web/` a `tsconfig` with `jsx: react-jsx` and `lib` that includes `DOM`, a `vite.config.ts`, and a `vitest.config.ts` with `environment: 'jsdom'` and `include: ['src/**/*.test.{ts,tsx}']` (Playwright specs are not included). Keep the root `vitest.config.ts` project list working.
     - In `api/`: move the placeholder `src/index.ts` and its test to `_lib/`, set the `tsconfig` to include `_lib` and the handler files, and add package `exports` for `./shared/*`. Confirm in the Vercel docs that files under a `_`-prefixed folder are not deployed as functions and note it in `docs/kiro/log.md`.
     - Prove the toolchain once: a `web` test renders a component that imports `run` from `@reality-twin/engine` and `linePrint`, and the Vite build bundles it. Check that the pure `compare` module of twin-core can be imported in the browser build without a Node built-in; if it cannot, record the fallback of the design.
     - _Requirements: 1.1_
-  - [ ] 1.2 Write the plugin and the shared parameter list
+  - [x] 1.2 Write the plugin and the shared parameter list
     - `web/vite/twin-data-plugin.ts` and `data/types.ts`, `data/virtual.d.ts` as the design states, with `main.tsx` mounting a placeholder `App` that takes `TwinData` as a prop.
     - `api/_lib/shared/parameters.ts`: `PARAMETERS` for `AGSHR`, `REVIEWERS`, `PRCAP`, `TESTGATE`.
     - Tests with temporary directories and the recorded data: one repository passes and the output holds counts and no PR records; no repository, a stale `engineVersion` and a wrong `snapshotHash` each fail and name the file; the presets are resolved for the repository (`REVIEWERS` calibrated plus 1); `PARAMETERS` equals twin-core's scenario ranges and names only constants that `listGivenConstants` reports for `delivery.dyn`.
     - _Requirements: 1.1, 6.4_
-  - [ ] 1.3 Add the root build and `vercel.json`
+  - [x] 1.3 Add the root build and `vercel.json`
     - Root script `"build": "tsc -b && npm run build -w web"` (and `web` `build` runs `vite build`), a `vercel.json` with the root build command, `web/dist` as the output, the rewrite of every path that is not under `/api/` to `/index.html`, and no other function settings. Check that `.env.example` lists `LLM_BASE_URL`, `LLM_API_KEY` and `LLM_MODEL`.
     - A test reads `vercel.json` and asserts the rewrite and the output directory. Do not run the full build here, since `data/repos/` is generated in twin-core task 7; task 9 does.
     - _Requirements: 8.5_

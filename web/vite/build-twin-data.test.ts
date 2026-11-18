@@ -1,0 +1,93 @@
+import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { afterEach, describe, expect, it } from 'vitest';
+import { ENGINE_SEMANTICS_VERSION } from '@reality-twin/engine';
+import { readCalibrationFile, readSnapshotFile } from '@reality-twin/ingest';
+import { PARAMETERS } from '@reality-twin/api/shared/parameters';
+import { buildTwinData } from './build-twin-data.ts';
+
+const FIXTURE_DIR = fileURLToPath(new URL('../test-data/repos/', import.meta.url));
+const MODEL = 'MODEL TEXT';
+const dirs: string[] = [];
+
+/** A copy of the recorded fixture in a temporary folder, so a test can damage it. */
+function fixtureCopy(): string {
+  const dir = mkdtempSync(join(tmpdir(), 'rt-web-data-'));
+  dirs.push(dir);
+  cpSync(FIXTURE_DIR, dir, { recursive: true });
+  return dir;
+}
+
+function calibrationFileOf(dir: string): string {
+  return join(dir, 'twin-app__fixture.calibration.json');
+}
+
+afterEach(() => {
+  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true });
+});
+
+describe('buildTwinData on the recorded fixture (criteria 1.1, 6.4)', () => {
+  it('passes one repository and keeps counts only', () => {
+    const dir = fixtureCopy();
+    const data = buildTwinData(dir, MODEL);
+    expect(data.engineVersion).toBe(ENGINE_SEMANTICS_VERSION);
+    expect(data.modelText).toBe(MODEL);
+    expect(data.parameters).toEqual(PARAMETERS);
+    expect(data.repos).toHaveLength(1);
+
+    const [repo] = data.repos;
+    const snapshot = readSnapshotFile(join(dir, 'twin-app__fixture.json'));
+    expect(repo?.repo).toBe('twin-app/fixture');
+    expect(repo?.prCount).toBe(snapshot.records.length);
+    expect(repo?.agentPrCount).toBe(snapshot.agentPrCount);
+    expect(JSON.stringify(data)).not.toContain('titleHash');
+    expect(JSON.stringify(data)).not.toContain('"records"');
+  });
+
+  it('resolves the four presets for the repository, the reviewer preset with one more reviewer', () => {
+    const [repo] = buildTwinData(fixtureCopy(), MODEL).repos;
+    expect(repo?.presets.map((preset) => preset.id)).toEqual([
+      'agents-40',
+      'agents-40-test-gate',
+      'agents-40-one-more-reviewer',
+      'cap-pr-size',
+    ]);
+    const calibrated = readCalibrationFile(join(FIXTURE_DIR, 'twin-app__fixture.calibration.json'));
+    const reviewers = repo?.presets.find((preset) => preset.id === 'agents-40-one-more-reviewer');
+    expect(reviewers?.overrides).toEqual({ AGSHR: 0.4, REVIEWERS: (calibrated.constants.REVIEWERS ?? 0) + 1 });
+  });
+});
+
+
+describe('buildTwinData refuses a bad build (criterion 1.1)', () => {
+  it('fails when no repository is found', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'rt-web-empty-'));
+    dirs.push(dir);
+    expect(() => buildTwinData(dir, MODEL)).toThrow(/No repository found/);
+  });
+
+  it('fails on a stale engineVersion and names the file', () => {
+    const dir = fixtureCopy();
+    const file = calibrationFileOf(dir);
+    const calibration = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
+    writeFileSync(file, JSON.stringify({ ...calibration, engineVersion: ENGINE_SEMANTICS_VERSION + 1 }), 'utf8');
+    expect(() => buildTwinData(dir, MODEL)).toThrow(calibrationFileOf(dir));
+  });
+
+  it('fails on a wrong snapshotHash and names both values', () => {
+    const dir = fixtureCopy();
+    const file = calibrationFileOf(dir);
+    const calibration = JSON.parse(readFileSync(file, 'utf8')) as Record<string, unknown>;
+    writeFileSync(file, JSON.stringify({ ...calibration, snapshotHash: '0'.repeat(64) }), 'utf8');
+    expect(() => buildTwinData(dir, MODEL)).toThrow(/snapshotHash 0{64}/);
+  });
+
+  it('fails when a Snapshot has no Calibration_File', () => {
+    const dir = fixtureCopy();
+    rmSync(calibrationFileOf(dir));
+    expect(() => buildTwinData(dir, MODEL)).toThrow(/Run npm run calibrate/);
+  });
+});
+

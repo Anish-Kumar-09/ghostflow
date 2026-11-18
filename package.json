@@ -17,6 +17,7 @@
   ],
   "scripts": {
     "test": "vitest run",
+    "build": "tsc -b && npm run build -w web",
     "typecheck": "tsc -b",
     "verify": "npm run typecheck && npm test"
   },

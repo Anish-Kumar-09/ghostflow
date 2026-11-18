@@ -83,13 +83,13 @@ These tasks build the app in `web/` and the two functions in `api/` as design.md
     - `LineChart.tsx`, `ResultsPanel.tsx`, `DeltaTable.tsx`, `LinePrinter.tsx`, `ExplanationPanel.tsx`. Tests: four charts, each with a title, two Run_IDs, dashed versus solid series and a table of its plotted points; the delta table equals `compare`; the toggle shows the `linePrint` text unchanged; the results header repeats a `does-not` verdict; the explanation shows citations, labels templated text, keeps the template when `fetch` fails or when a stubbed reply carries an invented number, and re-checks a valid model reply before it shows it.
     - _Requirements: 2.5, 4.1, 4.2, 4.3, 4.6, 5.1, 5.3, 5.4_
 
-- [ ] 7. Animate ghost work along the loop [hard]
+- [x] 7. Animate ghost work along the loop [hard]
   - Design: "Pipeline diagram and ghost loop", Property 4.
   - _Requirements: 4.4, 4.5, 8.3_
-  - [ ] 7.1 Implement `ghostPlan` and Property 4
+  - [x] 7.1 Implement `ghostPlan` and Property 4
     - `twin/ghosts.ts`: pure, index-based phases, no randomness. Tests: the count equals `round(rate * scale)`, rate 0 gives no ghost, equal arguments give equal plans. Write Property 4.
     - _Requirements: 4.5_
-  - [ ] 7.2 Implement `GhostLoop`
+  - [x] 7.2 Implement `GhostLoop`
     - `components/GhostLoop.tsx`: one lane for each run (1 to 3) at one scale, ghosts drifting from Merged back to Backlog along the path, play and pause, a week selector, and the text of week, `REWK` value (with its Source_Tag) and count. Wire it into the results. Tests: the lane count follows the runs; the count at each week equals `ghostPlan`; pause stops the animation class; with `prefers-reduced-motion` mocked no animation class is set and the week selector still changes the ghosts; the controls have accessible names and work from the keyboard. Look at the animation in the dev server once, at 1280 px and 375 px, and note it in `docs/kiro/log.md`.
     - _Requirements: 4.4, 4.5, 8.3_
 

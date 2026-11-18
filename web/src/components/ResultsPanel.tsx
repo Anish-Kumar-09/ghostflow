@@ -1,8 +1,10 @@
 import type { CheckedModel } from '@reality-twin/engine';
 import type { Comparison } from '@reality-twin/ingest/src/scenarios/compare.ts';
 import type { TwinRepo } from '../data/types.ts';
+import { ghostLanes as defaultLanes, type GhostLane } from '../twin/ghost-lanes.ts';
 import type { ScenarioRuns } from '../twin/run-scenario.ts';
 import { DeltaTable } from './DeltaTable.tsx';
+import { GhostLoop } from './GhostLoop.tsx';
 import { LineChart } from './LineChart.tsx';
 import { LinePrinter } from './LinePrinter.tsx';
 import { VerdictBadge } from './VerdictBadge.tsx';
@@ -16,6 +18,8 @@ export interface ResultsPanelProps {
   /** The engine's error for the current controls, shown above the last good results. */
   readonly error: string | null;
   readonly weeks: number;
+  /** The runs drawn as ghost lanes. By default the Baseline and, when it differs, the Scenario. */
+  readonly ghostLanes?: readonly GhostLane[];
 }
 
 const CHARTS = [
@@ -27,9 +31,9 @@ const CHARTS = [
 
 /**
  * The Baseline and the Scenario side by side: the backtest verdict again (a scenario is only as good as its twin), four
- * charts, the table of changes, and the line-printer plot. Every number is an engine value at a whole week.
+ * charts, the ghost work moving back to the Backlog, the table of changes, and the line-printer plot. Every number is an engine value at a whole week.
  */
-export function ResultsPanel({ twin, model, runs, comparison, overrides, error, weeks }: ResultsPanelProps) {
+export function ResultsPanel({ twin, model, runs, comparison, overrides, error, weeks, ghostLanes }: ResultsPanelProps) {
   const same = runs.baseline.runId === runs.scenario.runId;
   return (
     <section className="panel" aria-labelledby="results-title">
@@ -53,6 +57,7 @@ export function ResultsPanel({ twin, model, runs, comparison, overrides, error, 
           <LineChart key={chart.variable} {...chart} baseline={runs.baseline} scenario={runs.scenario} weeks={weeks} />
         ))}
       </div>
+      <GhostLoop lanes={ghostLanes ?? defaultLanes(runs)} />
       <h3>Change at weeks 4, 8 and 13</h3>
       <DeltaTable comparison={comparison} />
       <LinePrinter twin={twin} model={model} overrides={overrides} />

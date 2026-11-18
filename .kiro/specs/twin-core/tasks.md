@@ -78,13 +78,13 @@ These tasks build `ingest/`, `mcp/` and `engine/models/delivery.dyn` as design.m
     - Ask the `model-reviewer` agent to review the `calibrate/` code, its tests and the backtest verdict logic against simulation-contract rule 6 and the `calibrate-repo` skill. Fix every blocker and should-fix finding until the verdict is APPROVE. Record it in `docs/kiro/log.md`.
     - _Requirements: 4.1, 4.2, 4.4, 4.5, 4.6_
 
-- [ ] 5. Implement scenarios [routine]
+- [x] 5. Implement scenarios [routine]
   - Design: "Scenarios (`scenarios/`)", Property 5.
   - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6_
-  - [ ] 5.1 Implement `simulate`, its validation and the presets
+  - [x] 5.1 Implement `simulate`, its validation and the presets
     - `scenarios/simulate.ts` and `scenarios/presets.ts`. Tests on a small recorded Snapshot with its Calibration_File: baseline and scenario each have a Run_ID; `AGSHR=0.4` differs from the baseline; an unknown name, `AGSHR=1.5` and `TESTGATE=0.5` are rejected naming the constant; the result carries the verdict and the holdout and baseline errors; each of the four presets is the override set of criterion 5.5.
     - _Requirements: 5.1, 5.2, 5.5, 5.6_
-  - [ ] 5.2 Implement `compare` and Property 5
+  - [x] 5.2 Implement `compare` and Property 5
     - `scenarios/compare.ts`. Tests: deltas at weeks 4, 8 and 13 equal scenario minus baseline read straight from the two Run_Results, and both Run_IDs are returned. Write Property 5.
     - _Requirements: 5.3, 5.4_
 

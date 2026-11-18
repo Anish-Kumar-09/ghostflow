@@ -98,16 +98,16 @@ These tasks build `ingest/`, `mcp/` and `engine/models/delivery.dyn` as design.m
     - `mcp/src/server.ts` and the entry in `.kiro/settings/mcp.json`. Test: an SDK client connected through the in-memory transport lists the four tools and calls `list_repos`. Start the real server once by hand with `node mcp/src/server.ts` and note the result in `docs/kiro/log.md`.
     - _Requirements: 6.1, 6.3_
 
-- [ ] 7. Pick, fetch and calibrate the three demo repositories [routine]
+- [x] 7. Pick, fetch and calibrate the three demo repositories [routine]
   - HUMAN APPROVAL REQUIRED in 7.1. Requires `GITHUB_TOKEN` in `.env`.
   - _Requirements: 7.1, 7.2, 7.3_
-  - [ ] 7.1 Pick the repositories
+  - [x] 7.1 Pick the repositories
     - Run `npm run pick-repos -w ingest`, print the top 10 with their counts, and stop. A human chooses three, preferring at least 50 agent PRs and steady weekly activity over 9 months. Do not continue until the choice is written in the task's notes or in `docs/kiro/log.md`; if no human answers, report the list and finish the session here.
     - _Requirements: 7.2_
-  - [ ] 7.2 Fetch and calibrate
+  - [x] 7.2 Fetch and calibrate
     - For each chosen repository run `npm run fetch -w ingest -- <owner>/<name>` and then `npm run calibrate -w ingest -- <owner>/<name>`. Do not rerun with different settings after reading a holdout error. Run `npm run model:check -w engine -- engine/models/delivery.dyn`, and one `simulate` with `AGSHR=0.4` per repository, and state the direction of the change in one causal sentence.
     - _Requirements: 7.1, 7.2_
-  - [ ] 7.3 Record the verdicts and verify
+  - [x] 7.3 Record the verdicts and verify
     - Append to `docs/kiro/log.md` one line per repository: date, `owner/name`, verdict, holdout MAPE for merges per week and open WIP, baseline MAPE for both, and which constants were pooled. A `does-not` verdict is logged as it is. Run `npm run verify`.
     - _Requirements: 7.3_
 

@@ -1,0 +1,67 @@
+{
+  "baselineError": {
+    "mergesMape": 1.3839250839483332,
+    "mergesWeeksUsed": 13,
+    "weeks": 13,
+    "wipMape": 0.7866832340199952,
+    "wipWeeksUsed": 13
+  },
+  "constants": {
+    "AGDEF": 2.8747490790373456,
+    "AGREV": 0.3955386565272497,
+    "AGSHR": 0.08305647840531562,
+    "AGSIZE": 1.2732558139534884,
+    "ARRATE": 390.2307692307692,
+    "DEFH": 0.010059775477474851,
+    "REVDLY": 0.7479,
+    "REVIEWERS": 358,
+    "REVRATE": 1.1892,
+    "REWTIM": 6
+  },
+  "engineVersion": 1,
+  "forecast": {
+    "ARRATE": 395.9230769230769,
+    "BKLG0": 32,
+    "GHOST0": 58.5,
+    "REV0": 42
+  },
+  "holdoutError": {
+    "mergesMape": 1.6873656464209825,
+    "mergesWeeksUsed": 13,
+    "weeks": 13,
+    "wipMape": 0.7149821043441569,
+    "wipWeeksUsed": 13
+  },
+  "pooled": [],
+  "pooledFrom": 0,
+  "repo": "grafana/grafana",
+  "runIds": {
+    "holdout": "7dc1b956b98467f135f0a3f1d2fe0f8593f0d2e8f2ce0ba9598c9f4ff274142e",
+    "training": "2c768cbd015875085746d5ff1ebc16d96e4a83ad183d321dc75a508aa1a5591a"
+  },
+  "settings": {
+    "holdoutWeeks": 13,
+    "trainWeeks": 26
+  },
+  "snapshotHash": "06510273b708834903120adcf0b47ebdeeec4181b200fd2a93ed0103ba6dcc99",
+  "start": {
+    "holdout": {
+      "BKLG0": 276,
+      "GHOST0": 28.5,
+      "REV0": 294
+    },
+    "training": {
+      "BKLG0": 155,
+      "GHOST0": 9,
+      "REV0": 108
+    }
+  },
+  "trainingError": {
+    "mergesMape": 0.5124849266283324,
+    "mergesWeeksUsed": 26,
+    "weeks": 26,
+    "wipMape": 0.2835054043395476,
+    "wipWeeksUsed": 26
+  },
+  "verdict": "does-not"
+}

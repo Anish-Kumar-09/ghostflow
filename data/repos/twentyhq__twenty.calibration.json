@@ -1,0 +1,67 @@
+{
+  "baselineError": {
+    "mergesMape": 0.3887326097985684,
+    "mergesWeeksUsed": 13,
+    "weeks": 13,
+    "wipMape": 0.30889873889262337,
+    "wipWeeksUsed": 13
+  },
+  "constants": {
+    "AGDEF": 4.423931623931624,
+    "AGREV": 1.5756222080408424,
+    "AGSHR": 0.08063286313381623,
+    "AGSIZE": 0.91005291005291,
+    "ARRATE": 198.42307692307693,
+    "DEFH": 0.016743946419371457,
+    "REVDLY": 0.1398,
+    "REVIEWERS": 163,
+    "REVRATE": 2,
+    "REWTIM": 6
+  },
+  "engineVersion": 1,
+  "forecast": {
+    "ARRATE": 409.46153846153845,
+    "BKLG0": 0,
+    "GHOST0": 132,
+    "REV0": 34
+  },
+  "holdoutError": {
+    "mergesMape": 0.18801183883557904,
+    "mergesWeeksUsed": 13,
+    "weeks": 13,
+    "wipMape": 8.665977160372837,
+    "wipWeeksUsed": 13
+  },
+  "pooled": [],
+  "pooledFrom": 0,
+  "repo": "twentyhq/twenty",
+  "runIds": {
+    "holdout": "72a51f3e745d1d9f46aef3fc58b7b1cbd746cfba97032499c958f3ebfd359e13",
+    "training": "99b0d77ea988f29c6f7d6b57fa49e4849f8c9c261cd8ef40afd1990d853ecf43"
+  },
+  "settings": {
+    "holdoutWeeks": 13,
+    "trainWeeks": 26
+  },
+  "snapshotHash": "0cf49f2cf06f646db0181b7a2fda21d19ab633cc23ebdccaa231dbefc8d108e7",
+  "start": {
+    "holdout": {
+      "BKLG0": 9,
+      "GHOST0": 48,
+      "REV0": 60
+    },
+    "training": {
+      "BKLG0": 2,
+      "GHOST0": 1.5,
+      "REV0": 30
+    }
+  },
+  "trainingError": {
+    "mergesMape": 0.29258719391217325,
+    "mergesWeeksUsed": 26,
+    "weeks": 26,
+    "wipMape": 0.34722294084605526,
+    "wipWeeksUsed": 26
+  },
+  "verdict": "does-not"
+}

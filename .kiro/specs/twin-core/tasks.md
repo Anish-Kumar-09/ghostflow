@@ -91,7 +91,7 @@ These tasks build `ingest/`, `mcp/` and `engine/models/delivery.dyn` as design.m
 - [ ] 6. Implement the MCP server [routine]
   - Design: "MCP server (`mcp/`)".
   - _Requirements: 6.1, 6.2, 6.3_
-  - [ ] 6.1 Write the tool handlers
+  - [x] 6.1 Write the tool handlers
     - Add `@modelcontextprotocol/sdk` and `zod` to `mcp/package.json` (confirm the version first, per the design). `mcp/src/tools.ts`: `list_repos`, `simulate`, `calibrate`, `compare`. Tests: every number in an output is an object with `variable`, `week`, `value` and `runId`; `calibrate` writes no file and makes no network request; `list_repos` lists the Snapshots in a temporary directory.
     - _Requirements: 6.1, 6.2_
   - [ ] 6.2 Add the stdio server and register it

@@ -6,6 +6,7 @@
     { "path": "ingest" },
     { "path": "ingest/tsconfig.node.json" },
     { "path": "mcp" },
+    { "path": "mcp/tsconfig.node.json" },
     { "path": "web" },
     { "path": "api" },
     { "path": "scripts" }

@@ -37,6 +37,11 @@ function valueAt(result: RunResult, variable: string, step: number): number {
   return value;
 }
 
+/** The value of `variable` at `week` in one run, read from the run's own TIME array. */
+export function valueAtWeek(result: RunResult, variable: string, week: number): number {
+  return valueAt(result, variable, stepOf(result, week));
+}
+
 /**
  * Compares two engine runs of the same model at weeks 4, 8 and 13: for each output of criterion 3.5 and each week, `b`
  * minus `a`. Both values are read straight from the Run_Results, and both Run_IDs are returned with the deltas.

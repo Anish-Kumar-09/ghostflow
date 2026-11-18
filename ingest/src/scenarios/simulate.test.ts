@@ -8,7 +8,7 @@ import type { Calibration } from '../calibrate/types.ts';
 import { DEFAULT_GRIDS as G } from '../calibrate/search.ts';
 import { writeCalibrationFile } from '../repo-files.ts';
 import { burstyArrivals, syntheticSnapshot, type SyntheticTruth } from '../testing/synthetic.testutil.ts';
-import { presetById, PRESET_IDS, PRESETS, SCENARIO_CONSTANTS, validateOverrides } from './presets.ts';
+import { moreReviewers, presetById, PRESET_IDS, PRESETS, SCENARIO_CONSTANTS, validateOverrides } from './presets.ts';
 import { simulate, simulateRepo } from './simulate.ts';
 
 vi.setConfig({ testTimeout: 120_000 });
@@ -111,11 +111,17 @@ describe('presets (criterion 5.5)', () => {
     expect(PRESETS['cap-pr-size'].overrides(calibration)).toEqual({ PRCAP: 0.5 });
   });
 
-  it('raises the calibrated REVIEWERS by one in the reviewer preset', () => {
-    expect(PRESETS['agents-40-one-more-reviewer'].overrides(calibration)).toEqual({
+  it('raises the calibrated REVIEWERS by 10%, and by at least one, in the reviewer preset', () => {
+    expect(PRESETS['agents-40-more-reviewers'].overrides(calibration)).toEqual({
       AGSHR: 0.4,
-      REVIEWERS: (calibration.constants.REVIEWERS ?? 0) + 1,
+      REVIEWERS: Math.round((calibration.constants.REVIEWERS ?? 0) * 1.1),
     });
+    expect(moreReviewers(163)).toBe(179);
+    expect(moreReviewers(291)).toBe(320);
+    expect(moreReviewers(358)).toBe(394);
+    expect(moreReviewers(4)).toBe(5);
+    expect(moreReviewers(1)).toBe(2);
+    expect(PRESETS['agents-40-more-reviewers'].label).toBe('Agents write 40% of PRs, plus 10% more reviewers');
   });
 
   it('each preset passes validation and runs', () => {

@@ -27,6 +27,16 @@ export function controlProblem(spec: ParameterSpec, value: number): string | nul
   return null;
 }
 
+/**
+ * The range one slider offers for one repository. REVIEWERS runs from half to twice the calibrated headcount (rounded,
+ * kept within the lever's own range); every other lever keeps the parameter list's range.
+ */
+export function leverRange(spec: ParameterSpec, calibrated: Controls): { readonly min: number; readonly max: number } {
+  const value = calibrated[spec.name];
+  if (spec.name !== 'REVIEWERS' || value === undefined) return { min: spec.min, max: spec.max };
+  return { min: Math.max(spec.min, Math.round(value * 0.5)), max: Math.min(spec.max, Math.round(value * 2)) };
+}
+
 /** True when the calibrated value is itself outside what the lever accepts (a team with more reviewers than the range). */
 export function calibratedOutsideRange(spec: ParameterSpec, calibrated: Controls): boolean {
   const value = calibrated[spec.name];

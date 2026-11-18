@@ -9,6 +9,7 @@ import {
   controlProblem,
   formatControl,
   isSwitch,
+  leverRange,
   matchesPreset,
 } from './controls.ts';
 
@@ -38,7 +39,8 @@ describe('controls (criteria 3.1, 3.2)', () => {
     expect(controlProblem(spec('AGSHR'), 1.5)).toContain('between 0 and 1');
     expect(controlProblem(spec('AGSHR'), -0.1)).not.toBeNull();
     expect(controlProblem(spec('REVIEWERS'), 2.5)).toContain('whole number');
-    expect(controlProblem(spec('REVIEWERS'), 51)).toContain('REVIEWERS');
+    expect(controlProblem(spec('REVIEWERS'), 1001)).toContain('REVIEWERS');
+    expect(controlProblem(spec('REVIEWERS'), 1000)).toBeNull();
     expect(controlProblem(spec('TESTGATE'), 0.5)).not.toBeNull();
     expect(controlProblem(spec('PRCAP'), Number.NaN)).toContain('not a number');
     expect(controlProblem(spec('AGSHR'), 0.4)).toBeNull();
@@ -72,6 +74,14 @@ describe('controls (criteria 3.1, 3.2)', () => {
 
   it('knows when the calibrated value is outside what a lever accepts', () => {
     expect(calibratedOutsideRange(spec('REVIEWERS'), calibrated)).toBe(false);
-    expect(calibratedOutsideRange(spec('REVIEWERS'), { ...calibrated, REVIEWERS: 358 })).toBe(true);
+    expect(calibratedOutsideRange(spec('REVIEWERS'), { ...calibrated, REVIEWERS: 1500 })).toBe(true);
+    expect(calibratedOutsideRange(spec('REVIEWERS'), { ...calibrated, REVIEWERS: 358 })).toBe(false);
+  });
+
+  it('offers REVIEWERS from half to twice the calibrated headcount, within 1 to 1000, and every other lever its own range', () => {
+    expect(leverRange(spec('REVIEWERS'), { ...calibrated, REVIEWERS: 163 })).toEqual({ min: 82, max: 326 });
+    expect(leverRange(spec('REVIEWERS'), { ...calibrated, REVIEWERS: 1 })).toEqual({ min: 1, max: 2 });
+    expect(leverRange(spec('REVIEWERS'), { ...calibrated, REVIEWERS: 1500 })).toEqual({ min: 750, max: 1000 });
+    expect(leverRange(spec('AGSHR'), calibrated)).toEqual({ min: 0, max: 1 });
   });
 });

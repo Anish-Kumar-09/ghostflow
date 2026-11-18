@@ -6,6 +6,7 @@ import {
   controlProblem,
   formatControl,
   isSwitch,
+  leverRange,
   matchesPreset,
   type Controls,
 } from '../twin/controls.ts';
@@ -28,18 +29,22 @@ interface ControlRowProps {
   readonly spec: ParameterSpec;
   readonly value: number;
   readonly calibrated: number | undefined;
+  /** The range this team's slider offers (see `leverRange`). */
+  readonly range: { readonly min: number; readonly max: number };
   readonly outside: boolean;
   readonly onChange: (name: string, value: number) => void;
   readonly onProblem: (message: string) => void;
 }
 
-function ControlRow({ spec, value, calibrated, outside, onChange, onProblem }: ControlRowProps) {
+function ControlRow({ spec, value, calibrated, range, outside, onChange, onProblem }: ControlRowProps) {
   const id = useId();
   const hintId = `${id}-hint`;
+  const listId = `${id}-calibrated`;
   const accept = (raw: number) => {
     const reason = controlProblem(spec, raw);
-    if (reason === null) onChange(spec.name, raw);
-    else onProblem(reason);
+    if (reason !== null) onProblem(reason);
+    else if (raw < range.min || raw > range.max) onProblem(`${spec.label} (${spec.name}) must be between ${range.min} and ${range.max} for this team`);
+    else onChange(spec.name, raw);
   };
   return (
     <div className="control">
@@ -62,22 +67,30 @@ function ControlRow({ spec, value, calibrated, outside, onChange, onProblem }: C
           <span>{value === 1 ? 'On' : 'Off'}</span>
         </label>
       ) : (
-        <input
-          id={id}
-          type="range"
-          min={spec.min}
-          max={spec.max}
-          step={spec.step}
-          value={outside ? spec.min : value}
-          disabled={outside}
-          onChange={(event) => accept(Number(event.target.value))}
-          aria-valuetext={formatControl(spec, value)}
-          aria-describedby={hintId}
-        />
+        <>
+          <input
+            id={id}
+            type="range"
+            min={range.min}
+            max={range.max}
+            step={spec.step}
+            list={calibrated === undefined ? undefined : listId}
+            value={outside ? range.min : value}
+            disabled={outside}
+            onChange={(event) => accept(Number(event.target.value))}
+            aria-valuetext={formatControl(spec, value)}
+            aria-describedby={hintId}
+          />
+          {calibrated === undefined ? null : (
+            <datalist id={listId}>
+              <option value={calibrated} label="calibrated" />
+            </datalist>
+          )}
+        </>
       )}
       <p id={hintId} className="small muted">
         {calibrated === undefined ? '' : `Calibrated: ${formatControl(spec, calibrated)}. `}
-        Range {spec.min} to {spec.max}
+        Range {range.min} to {range.max}
         {spec.integer ? ', whole numbers' : ''}.
         {outside ? ' The calibrated value is outside this range, so this lever is fixed for this team.' : ''}
       </p>
@@ -109,6 +122,7 @@ export function ScenarioLab({ parameters, presets, controls, calibrated, problem
             spec={spec}
             value={controls[spec.name] ?? spec.min}
             calibrated={calibrated[spec.name]}
+            range={leverRange(spec, calibrated)}
             outside={calibratedOutsideRange(spec, calibrated)}
             onChange={onChange}
             onProblem={onProblem}

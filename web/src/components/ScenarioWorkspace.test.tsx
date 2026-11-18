@@ -4,7 +4,7 @@ import { PARAMETERS, parameterNamed } from '@reality-twin/api/shared/parameters'
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fixtureData, fixtureModel, fixtureTwin } from '../app.testutil.ts';
 import type { TwinRepo } from '../data/types.ts';
-import { formatControl } from '../twin/controls.ts';
+import { formatControl, leverRange } from '../twin/controls.ts';
 import { runScenario } from '../twin/run-scenario.ts';
 import { ScenarioLab } from './ScenarioLab.tsx';
 import { ScenarioWorkspace } from './ScenarioWorkspace.tsx';
@@ -51,7 +51,8 @@ describe('Scenario lab (criteria 3.1, 3.2, 3.3)', () => {
     for (const spec of PARAMETERS) {
       const row = control(spec.name);
       expect(row.textContent).toContain(`Calibrated: ${formatControl(spec, twin.calibration.constants[spec.name] ?? (spec.name === 'PRCAP' ? 1 : 0))}`);
-      expect(row.textContent).toContain(`Range ${spec.min} to ${spec.max}`);
+      const range = leverRange(spec, twin.calibration.constants as Record<string, number>);
+      expect(row.textContent).toContain(`Range ${range.min} to ${range.max}`);
     }
   });
 
@@ -85,10 +86,11 @@ describe('Scenario lab (criteria 3.1, 3.2, 3.3)', () => {
     renderWorkspace();
     for (const spec of PARAMETERS.filter((parameter) => !(parameter.integer && parameter.max === 1))) {
       const input = screen.getByLabelText(spec.label) as HTMLInputElement;
+      const range = leverRange(spec, twin.calibration.constants as Record<string, number>);
       expect(input.type).toBe('range');
-      expect([input.min, input.max, input.step]).toEqual([String(spec.min), String(spec.max), String(spec.step)]);
-      fireEvent.change(input, { target: { value: String(spec.max + 10) } });
-      expect(Number(input.value)).toBeLessThanOrEqual(spec.max);
+      expect([input.min, input.max, input.step]).toEqual([String(range.min), String(range.max), String(spec.step)]);
+      fireEvent.change(input, { target: { value: String(range.max + 10) } });
+      expect(Number(input.value)).toBeLessThanOrEqual(range.max);
     }
     const gate = screen.getByLabelText(/Test gate before merge/) as HTMLInputElement;
     expect(gate.type).toBe('checkbox');
@@ -115,7 +117,7 @@ describe('Scenario lab (criteria 3.1, 3.2, 3.3)', () => {
     );
     fireEvent.change(screen.getByLabelText('People who review'), { target: { value: '99' } });
     fireEvent.change(screen.getByLabelText('People who review'), { target: { value: '12' } });
-    for (const [, value] of onChange.mock.calls as [string, number][]) expect(value).toBeLessThanOrEqual(50);
+    for (const [, value] of onChange.mock.calls as [string, number][]) expect(value).toBeLessThanOrEqual(12);
     expect(onChange).toHaveBeenLastCalledWith('REVIEWERS', 12);
   });
 
@@ -131,11 +133,11 @@ describe('Scenario lab (criteria 3.1, 3.2, 3.3)', () => {
 
   it('keeps the control and names the constant when a preset needs a value the lever does not accept', () => {
     offline();
-    const big = 358;
+    const big = 1500;
     const real: TwinRepo = {
       ...twin,
       calibration: { ...twin.calibration, constants: { ...twin.calibration.constants, REVIEWERS: big } },
-      presets: twin.presets.map((preset) => (preset.id === 'agents-40-one-more-reviewer' ? { ...preset, overrides: { AGSHR: 0.4, REVIEWERS: big + 1 } } : preset)),
+      presets: twin.presets.map((preset) => (preset.id === 'agents-40-more-reviewers' ? { ...preset, overrides: { AGSHR: 0.4, REVIEWERS: big + 1 } } : preset)),
     };
     renderWorkspace(real);
     expect((screen.getByLabelText('People who review') as HTMLInputElement).disabled).toBe(true);

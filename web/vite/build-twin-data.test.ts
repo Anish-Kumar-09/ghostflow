@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { ENGINE_SEMANTICS_VERSION } from '@reality-twin/engine';
 import { readCalibrationFile, readSnapshotFile } from '@reality-twin/ingest';
 import { PARAMETERS } from '@reality-twin/api/shared/parameters';
+import { moreReviewers } from '@reality-twin/ingest';
 import { buildTwinData } from './build-twin-data.ts';
 
 const FIXTURE_DIR = fileURLToPath(new URL('../test-data/repos/', import.meta.url));
@@ -46,17 +47,17 @@ describe('buildTwinData on the recorded fixture (criteria 1.1, 6.4)', () => {
     expect(JSON.stringify(data)).not.toContain('"records"');
   });
 
-  it('resolves the four presets for the repository, the reviewer preset with one more reviewer', () => {
+  it('resolves the four presets for the repository, the reviewer preset with 10% more reviewers', () => {
     const [repo] = buildTwinData(fixtureCopy(), MODEL).repos;
     expect(repo?.presets.map((preset) => preset.id)).toEqual([
       'agents-40',
       'agents-40-test-gate',
-      'agents-40-one-more-reviewer',
+      'agents-40-more-reviewers',
       'cap-pr-size',
     ]);
     const calibrated = readCalibrationFile(join(FIXTURE_DIR, 'twin-app__fixture.calibration.json'));
-    const reviewers = repo?.presets.find((preset) => preset.id === 'agents-40-one-more-reviewer');
-    expect(reviewers?.overrides).toEqual({ AGSHR: 0.4, REVIEWERS: (calibrated.constants.REVIEWERS ?? 0) + 1 });
+    const reviewers = repo?.presets.find((preset) => preset.id === 'agents-40-more-reviewers');
+    expect(reviewers?.overrides).toEqual({ AGSHR: 0.4, REVIEWERS: moreReviewers(calibrated.constants.REVIEWERS ?? 0) });
   });
 });
 

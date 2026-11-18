@@ -12,7 +12,7 @@ export interface ParameterSpec {
 /** The four Scenario_Constants of twin-core requirement 5.2, with the ranges that `validateOverrides` enforces. */
 export const PARAMETERS: readonly ParameterSpec[] = [
   { name: 'AGSHR', label: 'Share of PRs written by agents', min: 0, max: 1, step: 0.05, integer: false },
-  { name: 'REVIEWERS', label: 'People who review', min: 1, max: 50, step: 1, integer: true },
+  { name: 'REVIEWERS', label: 'People who review', min: 1, max: 1000, step: 1, integer: true },
   { name: 'PRCAP', label: 'Largest agent PR, as a share of its uncapped size', min: 0.1, max: 1, step: 0.05, integer: false },
   { name: 'TESTGATE', label: 'Test gate before merge (0 = none, 1 = gate)', min: 0, max: 1, step: 1, integer: true },
 ];

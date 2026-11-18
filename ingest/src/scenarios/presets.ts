@@ -19,7 +19,7 @@ export interface ConstantRange {
 export const SCENARIO_RANGES: Readonly<Record<ScenarioConstant, ConstantRange>> = {
   AGSHR: { min: 0, max: 1, text: 'between 0 and 1' },
   PRCAP: { min: 0.1, max: 1, text: 'between 0.1 and 1' },
-  REVIEWERS: { min: 1, max: 50, text: 'between 1 and 50' },
+  REVIEWERS: { min: 1, max: 1000, text: 'between 1 and 1000' },
   TESTGATE: { values: [0, 1], text: '0 or 1' },
 };
 
@@ -48,7 +48,15 @@ export function validateOverrides(overrides: Overrides): Overrides {
   return checked;
 }
 
-export const PRESET_IDS = ['agents-40', 'agents-40-test-gate', 'agents-40-one-more-reviewer', 'cap-pr-size'] as const;
+export const PRESET_IDS = ['agents-40', 'agents-40-test-gate', 'agents-40-more-reviewers', 'cap-pr-size'] as const;
+
+/**
+ * The reviewer count of the reviewers preset: the calibrated headcount plus 10%, rounded, and at least one more person.
+ * A 10% rise on a headcount of 163 is 16 people; a plain "+1" would be invisible in the results.
+ */
+export function moreReviewers(calibrated: number): number {
+  return Math.max(calibrated + 1, Math.round(calibrated * 1.1));
+}
 export type PresetId = (typeof PRESET_IDS)[number];
 
 export interface Preset {
@@ -66,10 +74,10 @@ export const PRESETS: Readonly<Record<PresetId, Preset>> = {
     label: 'Agents write 40% of PRs, plus a test gate',
     overrides: () => ({ AGSHR: 0.4, TESTGATE: 1 }),
   },
-  'agents-40-one-more-reviewer': {
-    id: 'agents-40-one-more-reviewer',
-    label: 'Agents write 40% of PRs, plus one more reviewer',
-    overrides: (calibration) => ({ AGSHR: 0.4, REVIEWERS: (calibration.constants.REVIEWERS ?? 0) + 1 }),
+  'agents-40-more-reviewers': {
+    id: 'agents-40-more-reviewers',
+    label: 'Agents write 40% of PRs, plus 10% more reviewers',
+    overrides: (calibration) => ({ AGSHR: 0.4, REVIEWERS: moreReviewers(calibration.constants.REVIEWERS ?? 0) }),
   },
   'cap-pr-size': { id: 'cap-pr-size', label: 'Cap PR size', overrides: () => ({ PRCAP: 0.5 }) },
 };

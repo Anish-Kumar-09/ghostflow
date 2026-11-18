@@ -20,6 +20,6 @@ export { simulate, simulateRepo, baselineOverrides, DEFAULT_SIMULATION_WEEKS, MA
 export type { SimulationResult } from './scenarios/simulate.ts';
 export { compare, valueAtWeek, COMPARE_OUTPUTS, COMPARE_WEEKS } from './scenarios/compare.ts';
 export type { Comparison, Delta } from './scenarios/compare.ts';
-export { PRESET_IDS, PRESETS, presetById, validateOverrides, SCENARIO_CONSTANTS } from './scenarios/presets.ts';
+export { PRESET_IDS, PRESETS, presetById, validateOverrides, SCENARIO_CONSTANTS, moreReviewers } from './scenarios/presets.ts';
 export type { Overrides, Preset, PresetId } from './scenarios/presets.ts';
 export type { Snapshot } from './snapshot.ts';

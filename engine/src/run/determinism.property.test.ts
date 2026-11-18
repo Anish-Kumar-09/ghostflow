@@ -44,5 +44,6 @@ describe('Run properties', () => {
     );
     // Some of the runs that were repeated drew NOISE values, so the Seed's generator was tested too.
     expect(noisy).toBeGreaterThan(0);
-  });
+    // 100 runs take about 1 s alone and over 5 s when the whole suite runs in parallel, so the 5 s default is too tight.
+  }, 30_000);
 });

@@ -2,6 +2,7 @@ export { check } from './check/check.ts';
 export { listGivenConstants } from './check/given-constants.ts';
 export { prettyPrint } from './format/pretty-print.ts';
 export { parse } from './parse/parse.ts';
+export { linePrint } from './plot/line-printer.ts';
 export { run } from './run/run.ts';
 export { ENGINE_SEMANTICS_VERSION } from './version.ts';
 

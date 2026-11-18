@@ -211,14 +211,14 @@ Agents never run the Fixture_Generator (`npm run fixture:reference -w engine`) a
     - Extend `run/output.test.ts`: plotted values from 100 to 140.87 give LOW 100 and HIGH 180; all-equal values 0, 5 and -250; a negative range; one case for each M of 1, 2, 2.5 and 5; LOW and HIGH equal to the doubles nearest n × d and (n + 4) × d.
     - _Requirements: 10.8, 10.9_
 
-- [ ] 10. Implement the Line_Printer
+- [x] 10. Implement the Line_Printer
   - Design: "Line_Printer (`plot/`)".
   - _Requirements: 1.3, 1.4, 1.5, 11.1, 11.2, 11.3, 11.4, 11.5, 11.6_
-  - [ ] 10.1 Implement the number format in `plot/plot-number.ts`
+  - [x] 10.1 Implement the number format in `plot/plot-number.ts`
     - The design's "Number format" for scale values and TIME labels.
     - `plot/plot-number.test.ts`: the examples of criterion 11.6 (`0.25`, `-7.5`, `999.99`, `2.5T`, `-123.46M`, `999.99B`, `1.5E-4`, `-2.5E13`); 0 and -0 as `0`; halves rounded away from zero; values at and next to 0.001, 1000, 10^6, 10^9 and 10^12; no result longer than 9 characters.
     - _Requirements: 11.6_
-  - [ ] 10.2 Implement `linePrint` in `plot/line-printer.ts`
+  - [x] 10.2 Implement `linePrint` in `plot/line-printer.ts`
     - The design's column map: title line, legend wrapping, scale lines, rows with TIME labels, grid marks, plot positions, and superposition and off-scale notes; `''` when PLTPER is 0, and `RangeError` for an invalid index otherwise. Export `linePrint`.
     - `plot/line-printer.test.ts`: on every output, lines of at most 132 characters, none ending in a blank, each ended by `\n`; `''` for any index when PLTPER is 0; a title cut to 67 characters, and the Run_ID alone without a title; a legend longer than 132 characters wrapped after a comma; scale values ending in columns 11, 36, 61, 86 and 111; positions at LOW, at HIGH and at a half; a shared position; values below and above the scale with their notes; TIME labels every 10 rows; the Run_Result unchanged under `deepEqual`. Extend `index.test.ts` to check every named export that criterion 1.3 lists.
     - Checkpoint: ensure all tests pass, ask the user if questions arise.

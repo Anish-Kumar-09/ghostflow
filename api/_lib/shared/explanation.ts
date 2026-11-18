@@ -201,7 +201,11 @@ function errorPhrase(label: string, facts: readonly Fact[], own: string, naive: 
   return `its ${label} error was ${figure(holdout)}${against}`;
 }
 
-function closingSentence(facts: readonly Fact[], context: TemplateContext): string {
+/**
+ * The closing sentence of every explanation (requirement 5.6): the holdout error with the naive forecast beside it, and the
+ * backtest verdict, whatever it is. A model text gets this sentence from the template, not from the model.
+ */
+export function renderClosing(facts: readonly Fact[], context: TemplateContext): string {
   const merges = errorPhrase('merges per week', facts, CALIBRATION_VARIABLES.holdoutMerges, CALIBRATION_VARIABLES.naiveMerges);
   const wip = errorPhrase('open PRs', facts, CALIBRATION_VARIABLES.holdoutWip, CALIBRATION_VARIABLES.naiveWip);
   const verdict =
@@ -223,6 +227,21 @@ export function renderTemplate(facts: readonly Fact[], context: TemplateContext)
     headlineSentence('the review queue', facts, 'REVQ'),
     headlineSentence('merges per week', facts, 'MERGWK'),
     ghostSentence(facts),
-    closingSentence(facts, context),
+    renderClosing(facts, context),
   ].join(' ');
+}
+
+/** The first `count` sentences of a text, with their own punctuation and single spaces between them. */
+export function leadingSentences(text: string, count: number): string {
+  const flat = text.replace(/\s+/g, ' ').trim();
+  const kept: string[] = [];
+  let from = 0;
+  for (const match of flat.matchAll(/[.!?]+(?=\s|$)/g)) {
+    if (kept.length >= count) break;
+    const end = (match.index ?? 0) + match[0].length;
+    const sentence = flat.slice(from, end).trim();
+    if (sentence.replace(/[.!?]+/g, '').trim() !== '') kept.push(sentence);
+    from = end;
+  }
+  return kept.join(' ');
 }

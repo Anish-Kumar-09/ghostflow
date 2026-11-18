@@ -52,6 +52,11 @@ describe('buildFacts (criterion 5.2)', () => {
     }
   });
 
+  it('fits in a request body of 4 KB with its horizon and verdict (criterion 6.3)', () => {
+    const body = JSON.stringify({ facts, horizon: FACT_WEEK, verdict: twin.calibration.verdict });
+    expect(new TextEncoder().encode(body).byteLength).toBeLessThan(4096);
+  });
+
   it('shows one decimal for weeks, PRs and PRs/week and a whole percent for the rework share', () => {
     for (const fact of facts.filter((entry) => entry.role !== 'calibration')) {
       const shown = fact.variable === 'RWSHR' ? Math.abs(fact.value * 100) : Math.abs(fact.value);

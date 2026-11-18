@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CALIBRATION_VARIABLES,
   expandCitations,
+  leadingSentences,
   renderTemplate,
   validateExplanation,
   type Fact,
@@ -81,6 +82,13 @@ describe('validateExplanation (criteria 5.4, 5.5)', () => {
 
   it('accepts a question mark and an exclamation mark as sentence ends', () => {
     expect(validateExplanation('Is it 3.6 weeks {F2}? Yes! Treat it as a comparison.', facts, 13)).toEqual({ ok: true });
+  });
+});
+
+describe('leadingSentences', () => {
+  it('keeps the first sentences and does not split a decimal point', () => {
+    expect(leadingSentences('It is 3.6 weeks {F2}.  Next\nsentence! Third? Fourth.', 2)).toBe('It is 3.6 weeks {F2}. Next sentence!');
+    expect(leadingSentences('One. Two.', 5)).toBe('One. Two.');
   });
 });
 

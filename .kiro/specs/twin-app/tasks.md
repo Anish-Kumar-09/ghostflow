@@ -53,13 +53,13 @@ These tasks build the app in `web/` and the two functions in `api/` as design.md
     - `validateExplanation` with the four rules of the design. Examples: a right number with a wrong marker, a number with no marker, a marker for a missing fact, `week 8` and `13 weeks` as allowed structural numbers, "double" and "two" rejected, 2 and 6 sentences rejected, a decimal point not counted as a sentence end. Write Property 1 and Property 2.
     - _Requirements: 5.4, 5.5_
 
-- [ ] 4. Implement `api/interpret` and `api/explain` [routine]
+- [x] 4. Implement `api/interpret` and `api/explain` [routine]
   - Design: "`api/explain`", "`api/interpret`", Property 3, "Error Handling".
   - _Requirements: 1.4, 5.3, 5.4, 6.1, 6.2, 6.3, 6.4_
-  - [ ] 4.1 Implement the LLM client and `interpret`
+  - [x] 4.1 Implement the LLM client and `interpret`
     - `api/_lib/llm.ts` (one chat-completions POST, 8 s timeout, injected HTTP function and environment), `api/_lib/interpret.ts` and `api/interpret.ts` (`GET` and `POST`). Tests: unconfigured gives `{ ai: false }` and `unavailable`; a timeout, an error status and a reply with no JSON give `unavailable` or `unparseable` with status 200; a valid reply gives overrides and a handler-built `understood`; an unknown name, `AGSHR=1.5` and `TESTGATE=0.5` are rejected with the reason; a text of 301 characters and a body over 4 KB are refused. Write Property 3.
     - _Requirements: 6.1, 6.2, 6.3, 6.4_
-  - [ ] 4.2 Implement `explain`
+  - [x] 4.2 Implement `explain`
     - `api/_lib/explain.ts` and `api/explain.ts`: prompt from facts only, `validateExplanation` on the reply, template fallback with `source` and `reason`. Tests: unconfigured, timeout, error, non-text reply, a reply with an invented number, a reply with a right number and a wrong marker and a valid reply give the expected `source`; no response or log line contains the key string.
     - _Requirements: 1.4, 5.3, 5.4, 6.3_
 

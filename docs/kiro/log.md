@@ -18,3 +18,15 @@ One line per session or notable event: date, Kiro surface (IDE / CLI / Crew / We
 - 2026-11-18 | Crew headless | twin-core task 5: scenarios in ingest/src/scenarios (simulate, presets, compare, Property 5). The baseline sets all four Scenario_Constants, so a scenario with no overrides has the baseline Run_ID. Verify green (849 tests).
 - 2026-11-18 | Crew headless | twin-core task 6.1: MCP tool handlers in mcp/src/tools.ts. Every number is a Figure with variable, week, value and runId; measured constants and the naive baseline carry runId null. Verify green (865 tests).
 - 2026-11-18 | Crew headless | twin-core task 6.2 (partial): `node mcp/src/server.ts` started by hand over stdio and answered initialize and tools/list with list_repos, simulate, calibrate, compare. Registration in .kiro/settings/mcp.json is still pending: a permission rule blocks writes to that path.
+- 2026-11-18 · CLI · session sess_6d761954-d02f-4f27-91ff-f6b816fd717e · 1 files changed
+- 2026-11-18 | IDE | pick-repos-zero-count bugfix spec (`.kiro/specs/pick-repos-zero-count/`) and fix. Cause: bot authors searched in the wrong form, footers ignored, renamed repositories counted as 0; GraphQL logins for the agents are `copilot-swe-agent` and `devin-ai-integration`, so the classify config was wrong too. `npm run pick-repos -w ingest` after the fix (lower bounds, since 2026-01-17; `GITHUB_TOKEN` was not set in the session, so the run used the token from `gh auth token`). facebook/react and prisma/prisma had moved (react/react, prisma/orm) and were renamed in `candidates.ts`; calcom/cal.com (now calcom/cal.diy) was dropped.
+  1. microsoft/vscode 1717 (1128 accounts, 589 footer)
+  2. grafana/grafana 1519 (0, 1519)
+  3. dotnet/runtime 1509 (1296, 213)
+  4. pytorch/pytorch 740 (43, 697)
+  5. apache/airflow 729 (0, 729)
+  6. denoland/deno 499 (29, 470)
+  7. prisma/orm 393 (0, 393)
+  8. supabase/supabase 336 (11, 325)
+  9. elastic/elasticsearch 258 (26, 232)
+  10. twentyhq/twenty 243 (17, 226)

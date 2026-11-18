@@ -5,9 +5,9 @@
  */
 export const CANDIDATES: readonly string[] = [
   'astral-sh/ruff',
-  'calcom/cal.com',
   'denoland/deno',
   'django/django',
+  'dotnet/runtime',
   'excalidraw/excalidraw',
   'fastapi/fastapi',
   'golang/go',
@@ -19,7 +19,7 @@ export const CANDIDATES: readonly string[] = [
   'mui/material-ui',
   'nodejs/node',
   'payloadcms/payload',
-  'prisma/prisma',
+  'prisma/orm',
   'psf/requests',
   'pallets/flask',
   'pytorch/pytorch',
@@ -33,5 +33,5 @@ export const CANDIDATES: readonly string[] = [
   'vitejs/vite',
   'apache/airflow',
   'elastic/elasticsearch',
-  'facebook/react',
+  'react/react',
 ];

@@ -257,20 +257,20 @@ Agents never run the Fixture_Generator (`npm run fixture:reference -w engine`) a
     - Checkpoint: ensure all tests pass, ask the user if questions arise.
     - _Requirements: 10.4, 12.8, 12.9_
 
-- [ ] 13. HUMAN STEP, performed by a human and not by an agent: create the Reference_Run
+- [x] 13. HUMAN STEP, performed by a human and not by an agent: create the Reference_Run
   - An agent that reaches this task stops and asks the human to perform it. The agent does not run the Fixture_Generator, does not write, stage or commit anything under `engine/fixtures/`, and does not mark this task complete.
   - It comes after tasks 1 to 12, which create and change the Engine and the Reference_Model, and before the Regression_Test of task 14.
   - _Requirements: 12.6, 12.7_
-  - [ ] 13.1 HUMAN: run the Fixture_Generator, review the output and commit the Reference_Run
+  - [x] 13.1 HUMAN: run the Fixture_Generator, review the output and commit the Reference_Run
     - With tasks 1 to 12 complete and `npm run verify` passing, run in PowerShell at the repository root: `npm run fixture:reference -w engine`.
     - Review the printed plot and Run_ID against design.md, "Reference_Model", expected behaviour: flat lines (equilibrium) until the STEP at week 10, an inventory dip (`INV` near 218 around week 23.6) and a workforce rise (`WF` peaking near 71.5 around week 34.5 and ending near 63.0). If the output differs, do not commit it; investigate first.
     - Commit only the fixture, with a message that explains why it was created, for example `git add engine/fixtures/workforce-inventory.run.json` and then `git commit -m "Add the first Reference_Run of workforce-inventory.dyn (engine semantics version 1), reviewed against the expected equilibrium, inventory dip and workforce rise" -- engine/fixtures/workforce-inventory.run.json`.
     - _Requirements: 12.6, 12.7_
 
-- [ ] 14. Add the Regression_Test
+- [x] 14. Add the Regression_Test
   - This is the last task: it needs the Reference_Run from task 13 and fails without it.
   - _Requirements: 10.4, 12.8, 12.9, 12.10_
-  - [ ] 14.1 Write `engine/src/regression.test.ts`
+  - [x] 14.1 Write `engine/src/regression.test.ts`
     - As the design's "Regression_Test": read `engine/fixtures/workforce-inventory.run.json` relative to the test file (read only), report file problems with the messages of subtask 12.2, re-run the current Reference_Model with the recorded Override_Set, Run_Settings and Seed, and compare every field with `compare-run.testutil.ts`.
     - If the test fails, leave the fixture alone. With a fixture just written by the same engine, the cause is nondeterminism or a comparison bug: fix it, and ask the human whether the Reference_Run must be regenerated.
     - _Requirements: 10.4, 12.8, 12.9, 12.10_

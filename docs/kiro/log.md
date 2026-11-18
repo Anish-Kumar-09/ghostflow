@@ -10,3 +10,4 @@ One line per session or notable event: date, Kiro surface (IDE / CLI / Crew / We
 - 2026-11-17 · IDE · session sess_43f7b0ec-f98d-46e6-a999-ba89dd5401c4 · 1 files changed
 - 2026-11-17 · IDE · session sess_43f7b0ec-f98d-46e6-a999-ba89dd5401c4 · 12 files changed
 - 2026-11-18 · IDE · session sess_43f7b0ec-f98d-46e6-a999-ba89dd5401c4 · 1 files changed
+- 2026-11-18 · CLI · session sess_1ec126ca-4e24-4ce9-b770-74108f76e3da · 1 files changed

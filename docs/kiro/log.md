@@ -30,3 +30,6 @@ One line per session or notable event: date, Kiro surface (IDE / CLI / Crew / We
   8. supabase/supabase 336 (11, 325)
   9. elastic/elasticsearch 258 (26, 232)
   10. twentyhq/twenty 243 (17, 226)
+- 2026-11-18 · CLI · session sess_9d64f5de-c989-4ca8-9756-e728f0871ac8 · 0 files changed
+- 2026-11-18 | IDE | twin-core task 6.2: the human created `.kiro/settings/mcp.json` registering `reality-twin` (`node mcp/src/server.ts`). Server test passes (4 tools, `list_repos` through an MCP client). Real server started by hand over stdio answered `initialize` and `tools/list` with list_repos, simulate, calibrate, compare. Tasks 6 and 6.2 marked done.
+- 2026-11-18 | IDE | twin-core task 7.1: repositories chosen by the human from the `pick-repos` top 10: **twentyhq/twenty**, **supabase/supabase**, **grafana/grafana**. Reasons: twenty is a small product team closest to the demo persona; supabase is mid-size with steady agent use; grafana is large with high agent volume, so the agent multipliers are measured, not pooled.

@@ -88,13 +88,13 @@ These tasks build `ingest/`, `mcp/` and `engine/models/delivery.dyn` as design.m
     - `scenarios/compare.ts`. Tests: deltas at weeks 4, 8 and 13 equal scenario minus baseline read straight from the two Run_Results, and both Run_IDs are returned. Write Property 5.
     - _Requirements: 5.3, 5.4_
 
-- [ ] 6. Implement the MCP server [routine]
+- [x] 6. Implement the MCP server [routine]
   - Design: "MCP server (`mcp/`)".
   - _Requirements: 6.1, 6.2, 6.3_
   - [x] 6.1 Write the tool handlers
     - Add `@modelcontextprotocol/sdk` and `zod` to `mcp/package.json` (confirm the version first, per the design). `mcp/src/tools.ts`: `list_repos`, `simulate`, `calibrate`, `compare`. Tests: every number in an output is an object with `variable`, `week`, `value` and `runId`; `calibrate` writes no file and makes no network request; `list_repos` lists the Snapshots in a temporary directory.
     - _Requirements: 6.1, 6.2_
-  - [ ] 6.2 Add the stdio server and register it
+  - [x] 6.2 Add the stdio server and register it
     - `mcp/src/server.ts` and the entry in `.kiro/settings/mcp.json`. Test: an SDK client connected through the in-memory transport lists the four tools and calls `list_repos`. Start the real server once by hand with `node mcp/src/server.ts` and note the result in `docs/kiro/log.md`.
     - _Requirements: 6.1, 6.3_
 

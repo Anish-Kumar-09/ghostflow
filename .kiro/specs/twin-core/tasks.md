@@ -61,20 +61,20 @@ These tasks build `ingest/`, `mcp/` and `engine/models/delivery.dyn` as design.m
     - Ask the `model-reviewer` agent to review `engine/models/delivery.dyn` and `ingest/src/model/delivery.ts`. Fix every blocker and should-fix finding, rerun the checks, and ask again until the verdict is APPROVE. Record the final verdict in `docs/kiro/log.md`.
     - _Requirements: 3.1, 3.2, 3.3, 3.6, 3.7_
 
-- [ ] 4. Calibrate and backtest [hard]
+- [x] 4. Calibrate and backtest [hard]
   - Design: "Calibration (`calibrate/`)", Properties 3 and 4. Follow the `calibrate-repo` skill's rules: never tune on the holdout.
   - _Requirements: 4.1, 4.2, 4.3, 4.4, 4.5, 4.6, 4.7_
-  - [ ] 4.1 Measure constants behind `trainingView`
+  - [x] 4.1 Measure constants behind `trainingView`
     - `calibrate/calibrate.ts` skeleton with `trainingView(snapshot, split)`, `calibrate/measure.ts` (the measured constants of criterion 4.2 and the start state) and `calibrate/pooled.ts` (criterion 4.3). Tests with a small recorded Snapshot: each measured value against a hand-computed one; fewer than 20 agent PRs gives pooled and flagged multipliers.
     - _Requirements: 4.2, 4.3, 4.5_
-  - [ ] 4.2 Fit the review constants
+  - [x] 4.2 Fit the review constants
     - `calibrate/search.ts`: the coordinate search of the design, with a `grid` option for tests. Test: a synthetic Snapshot made by running `delivery.dyn` with known `REVRATE`, `REVDLY` and `REWTIM` is recovered within 10%.
     - _Requirements: 4.2_
-  - [ ] 4.3 Backtest, verdict and `npm run calibrate`
+  - [x] 4.3 Backtest, verdict and `npm run calibrate`
     - `calibrate/backtest.ts`, the Calibration_File writer and `cli/calibrate.ts`; add `"calibrate"` to `ingest/package.json`. Tests: the baseline is the mean of training weeks 22 to 25; the verdict is `beats-baseline` only when both MAPEs are lower; weeks with an actual of 0 are left out and counted; the command makes no network call.
     - Write Property 3 (replace holdout values and records, constants unchanged, over random split points) and Property 4 (two calibrations deeply equal, Run_IDs included).
     - _Requirements: 4.1, 4.4, 4.5, 4.6, 4.7_
-  - [ ] 4.4 Review with the `model-reviewer` agent
+  - [x] 4.4 Review with the `model-reviewer` agent
     - Ask the `model-reviewer` agent to review the `calibrate/` code, its tests and the backtest verdict logic against simulation-contract rule 6 and the `calibrate-repo` skill. Fix every blocker and should-fix finding until the verdict is APPROVE. Record it in `docs/kiro/log.md`.
     - _Requirements: 4.1, 4.2, 4.4, 4.5, 4.6_
 

@@ -115,7 +115,7 @@ Simplifications, stated in the model header: one set of Levels, with the agent s
 
 ### Calibration (`calibrate/`)
 
-`calibrate(snapshot, options)` takes a `trainWeeks` split (default 26). All access to window data goes through `trainingView(snapshot, split)`, a function that returns a copy holding only weeks and records before the split. Nothing else in `calibrate/` receives the Snapshot, so the holdout cannot be read by accident (4.5). `holdoutView` is called once, by `backtest.ts`, after the constants are fixed.
+`calibrate(snapshot, options)` takes a `trainWeeks` split (default 26). All access to window data goes through `trainingView(snapshot, split)`, a function that returns a copy holding only weeks and records before the split. Only three places in `calibrate/` receive a whole Snapshot: `pooled.ts` (other Snapshots, each read through its own `trainingView`), `backtest.ts` (the holdout, once, after the constants are fixed) and `forecast.ts` (the whole Window, after the backtest, feeding no fit). Every measurement and fit step receives a `TrainingView`, so the holdout cannot be read by accident (4.5).
 
 1. **Measure** on the training view: `ARRATE` is the mean New_Work per week; `AGSHR` the agent share of opened PRs; `REVIEWERS` the distinct authors of merged PRs; `DEFH` the human Rework_PRs opened per human PR merged; `AGDEF` the agent value of the same ratio divided by `DEFH`; `AGSIZE` and `AGREV` the ratios of agent to human median size and median hours to merge; the start state from the PRs open at the start of week 0 (those without a first review go to `BKLG0`, the rest to `REV0`). Rework attribution is by the week the Rework_PR was created, so a training-week original whose fix arrives after the split is not counted, which biases `DEFH` down a little and leaks nothing.
 2. **Fit** `REVRATE`, `REVDLY` and `REWTIM` by coordinate search: fixed grids (`REVRATE` 0.5 to 8 PRs/week per reviewer, `REVDLY` 0.1 to 4 weeks, `REWTIM` 0.5 to 6 weeks), start from the grid midpoints, sweep each coordinate to its best grid value in a fixed order, stop when a full sweep changes nothing or after 10 sweeps. The loss is `0.5*MAPE(merges/week) + 0.5*MAPE(open WIP)` over the training weeks, where each evaluation runs `delivery.dyn` with `USEARR=1` and the training `ARRTAB`. Ties go to the lower grid index.
@@ -161,15 +161,23 @@ interface Snapshot {
 
 interface Calibration {
   repo: string; snapshotHash: string; engineVersion: number;
-  settings: { trainWeeks: 26; holdoutWeeks: 13 };
+  settings: { trainWeeks: number; holdoutWeeks: number };
   constants: Record<string, number>;
-  pooled: string[];
-  forecast: { ARRATE: number; BKLG0: number; REV0: number; GHOST0: number };
-  trainingError: { mergesMape: number; wipMape: number; weeksUsed: number };
-  holdoutError:  { mergesMape: number; wipMape: number; weeksUsed: number };
-  baselineError: { mergesMape: number; wipMape: number };
+  pooled: string[];             // names taken from the pool; non-empty with pooledFrom 0 means the neutral value 1
+  pooledFrom: number;           // Snapshots the pooled mean was taken over
+  start: { training: StartConstants; holdout: StartConstants };   // BKLG0, REV0, GHOST0 of the two backtest runs
+  forecast: StartConstants & { ARRATE: number };
+  trainingError: ErrorReport;
+  holdoutError:  ErrorReport;
+  baselineError: ErrorReport;
   verdict: 'beats-baseline' | 'does-not';
   runIds: { training: string; holdout: string };
+}
+
+// A MAPE is null when no week had a non-zero actual. Weeks used are counted per output.
+interface ErrorReport {
+  mergesMape: number | null; wipMape: number | null;
+  mergesWeeksUsed: number; wipWeeksUsed: number; weeks: number;
 }
 
 interface SimulationResult {

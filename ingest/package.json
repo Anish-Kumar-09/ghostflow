@@ -10,6 +10,7 @@
   "scripts": {
     "test": "vitest run",
     "fetch": "node src/cli/fetch.ts",
+    "calibrate": "node src/cli/calibrate.ts",
     "pick-repos": "node src/cli/pick-repos.ts"
   }
 }

@@ -33,13 +33,13 @@ These tasks build the app in `web/` and the two functions in `api/` as design.md
     - A test reads `vercel.json` and asserts the rewrite and the output directory. Do not run the full build here, since `data/repos/` is generated in twin-core task 7; task 9 does.
     - _Requirements: 8.5_
 
-- [ ] 2. Run scenarios in the browser [routine]
+- [x] 2. Run scenarios in the browser [routine]
   - Design: "Browser simulation", Property 5.
   - _Requirements: 3.3, 3.4_
-  - [ ] 2.1 Implement `runScenario` and `readAt`
+  - [x] 2.1 Implement `runScenario` and `readAt`
     - `twin/run-scenario.ts` and `twin/read-run.ts` as the design states: constants from the Calibration_File, the forecast start state, `USEARR=0`, overrides checked against `PARAMETERS` before any run, `length` set to the weeks. Tests: a Baseline and a Scenario each with a Run_ID; `AGSHR=0.4` differs from the Baseline; an unknown name, `AGSHR=1.5` and `TESTGATE=0.5` throw naming the constant; `readAt` throws for a missing variable and a week that is not a step.
     - _Requirements: 3.3_
-  - [ ] 2.2 Prove it matches twin-core and write Property 5
+  - [x] 2.2 Prove it matches twin-core and write Property 5
     - `run-scenario.parity.test.ts`: for the four presets and for no overrides on the recorded repository, `runScenario` and twin-core's `simulate` give the same Run_IDs and equal Run_Results, and the delta rows equal those of `compare`. Write Property 5 (equal Run_IDs on repeat; no overrides, or every constant at its calibrated value, equals the Baseline).
     - _Requirements: 3.3, 3.4_
 

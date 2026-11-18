@@ -1,6 +1,8 @@
 /**
  * One closed or merged pull request, reduced to the fields that calibration uses. The record holds
- * no title or body: the body is read once at parse time for the footer and the links (requirement 2.6).
+ * no title or body and no other free text (requirement 2.6). The body is read once at parse time
+ * for the footer and the links; titles are kept only as SHA-256 hashes, so a revert can be matched
+ * to its original.
  */
 export interface PrRecord {
   readonly number: number;
@@ -21,6 +23,8 @@ export interface PrRecord {
   readonly footerMatch: boolean;
   /** PR numbers the body names with `fixes #N` or `follow-up to #N`, sorted ascending and unique. */
   readonly refs: readonly number[];
-  /** The quoted title of a `Revert "..."` PR, or null. */
-  readonly revertsTitle: string | null;
+  /** SHA-256 (hex) of the exact title of this PR. */
+  readonly titleHash: string;
+  /** SHA-256 (hex) of the quoted title of a `Revert "..."` PR, or null. */
+  readonly revertsTitleHash: string | null;
 }

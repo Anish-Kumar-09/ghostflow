@@ -28,21 +28,21 @@ These tasks build `ingest/`, `mcp/` and `engine/models/delivery.dyn` as design.m
     - Tests: the record has exactly the fields of criterion 1.1 and no body; a second call with the same arguments makes no request; a 429 with `retry-after: 7` sleeps 7 seconds, retries, and a sixth consecutive 429 fails with a message that names the rate limit; a missing token fails without printing a token.
     - _Requirements: 1.1, 1.2, 1.3, 1.4_
 
-- [ ] 2. Classify, build weekly series, write snapshots, add `pick-repos` [routine]
+- [x] 2. Classify, build weekly series, write snapshots, add `pick-repos` [routine]
   - Design: "Classification", "Weekly series and Snapshot", Properties 1 and 2.
   - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5, 2.6, 2.7, 7.1_
-  - [ ] 2.1 Implement classification
+  - [x] 2.1 Implement classification
     - `classify.ts`: `isAgentPr` and `findRework`, as the design states. Tests: an agent account, a footer match, neither; a rework PR 29 days and one 31 days after the original; `Revert "..."`; `fixes #N` where `N` is not a merged PR in the records is not rework.
     - _Requirements: 2.1, 2.2_
-  - [ ] 2.2 Implement the weekly series
+  - [x] 2.2 Implement the weekly series
     - `weeks.ts` and `series.ts` as the design states, with the agent/human split and New_Work. Tests: Sunday 23:59:59 and Monday 00:00 UTC land in different weeks; a median of no PRs is `null`; `agent + human = all` in every field.
     - Add `ingest/src/testing/records.testutil.ts` (a PR-record generator) and write Property 2 (series conservation).
     - _Requirements: 2.3, 2.5_
-  - [ ] 2.3 Implement the Snapshot and `npm run fetch`
+  - [x] 2.3 Implement the Snapshot and `npm run fetch`
     - `snapshot.ts`, `repo-files.ts` (sorted keys, `\n`, records sorted by number) and `cli/fetch.ts`; add `"fetch": "node src/cli/fetch.ts"` to `ingest/package.json`. The CLI passes today's date as `asOf`.
     - Tests: a recorded-data Snapshot has no `title` or `body` key and states that the agent count is a lower bound; write Property 1 (determinism, with shuffled and deep-copied input).
     - _Requirements: 2.1, 2.4, 2.6, 7.1_
-  - [ ] 2.4 Implement `npm run pick-repos`
+  - [x] 2.4 Implement `npm run pick-repos`
     - `candidates.ts` (a hand-maintained list of about 30 public repositories that are known to use coding agents) and `cli/pick-repos.ts`: for each candidate and each agent account, one GitHub search call (`repo:o/n is:pr author:<login> created:>=<date>`), summed, ranked by count with `owner/name` as the tie-break, top 10 printed. Add `"pick-repos"` to `ingest/package.json`. The test uses an injected HTTP function and checks order, tie-break and the cut at 10.
     - _Requirements: 2.7, 7.1_
 

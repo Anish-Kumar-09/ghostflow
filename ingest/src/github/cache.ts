@@ -1,10 +1,10 @@
-import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { sha256Hex } from '../hash.ts';
 
 /** The cache file name for a request: the SHA-256 of its exact body (requirement 1.2). */
 export function cacheKey(requestBody: string): string {
-  return createHash('sha256').update(requestBody, 'utf8').digest('hex');
+  return sha256Hex(requestBody);
 }
 
 /** The cached JSON for a key, or `undefined` when none is stored. */

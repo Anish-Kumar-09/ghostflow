@@ -1,4 +1,5 @@
 import type { IngestConfig } from '../config.ts';
+import { sha256Hex } from '../hash.ts';
 import type { PrRecord } from '../types.ts';
 
 /** One `pullRequests` node as GraphQL returns it for the query in `fetch-repo.ts`. */
@@ -22,12 +23,13 @@ const REVERT_TITLE = /^Revert "(.*)"$/;
 
 /**
  * Turns one raw node into a PR record. The body is read here for the footer and the links, and then
- * dropped; the title is read only for a revert's quoted title.
+ * dropped. The title is kept only as a hash, and a revert's quoted title is kept only as a hash too.
  */
 export function parsePr(raw: RawPr, config: Pick<IngestConfig, 'agentFooters'>): PrRecord {
   const body = raw.body ?? '';
   const lowered = body.toLowerCase();
   const refs = [...new Set([...body.matchAll(FIX_REFERENCE)].map((match) => Number(match[1])))].sort((a, b) => a - b);
+  const quoted = REVERT_TITLE.exec(raw.title)?.[1];
   return {
     number: raw.number,
     createdAt: raw.createdAt,
@@ -42,6 +44,7 @@ export function parsePr(raw: RawPr, config: Pick<IngestConfig, 'agentFooters'>):
     labels: raw.labels.nodes.map((label) => label.name),
     footerMatch: config.agentFooters.some((footer) => lowered.includes(footer.toLowerCase())),
     refs,
-    revertsTitle: REVERT_TITLE.exec(raw.title)?.[1] ?? null,
+    titleHash: sha256Hex(raw.title),
+    revertsTitleHash: quoted === undefined ? null : sha256Hex(quoted),
   };
 }

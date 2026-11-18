@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CONFIG } from '../config.ts';
+import { sha256Hex } from '../hash.ts';
 import { parsePr, type RawPr } from './parse-pr.ts';
 
 function raw(overrides: Partial<RawPr> = {}): RawPr {
@@ -38,7 +39,8 @@ describe('parsePr', () => {
         'mergedAt',
         'number',
         'refs',
-        'revertsTitle',
+        'revertsTitleHash',
+        'titleHash',
       ].sort(),
     );
     expect(JSON.stringify(record)).not.toContain('some text');
@@ -54,9 +56,10 @@ describe('parsePr', () => {
     expect(record.refs).toEqual([7, 12]);
   });
 
-  it('reads the quoted title of a revert', () => {
-    expect(parsePr(raw({ title: 'Revert "Add retry"' }), DEFAULT_CONFIG).revertsTitle).toBe('Add retry');
-    expect(parsePr(raw({ title: 'Add retry' }), DEFAULT_CONFIG).revertsTitle).toBeNull();
+  it('reads the quoted title of a revert as a hash, and hashes every title', () => {
+    expect(parsePr(raw({ title: 'Revert "Add retry"' }), DEFAULT_CONFIG).revertsTitleHash).toBe(sha256Hex('Add retry'));
+    expect(parsePr(raw({ title: 'Add retry' }), DEFAULT_CONFIG).revertsTitleHash).toBeNull();
+    expect(parsePr(raw({ title: 'Add retry' }), DEFAULT_CONFIG).titleHash).toBe(sha256Hex('Add retry'));
   });
 
   it('takes the first review time and labels in order', () => {

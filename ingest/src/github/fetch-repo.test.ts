@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_CONFIG, type IngestConfig } from '../config.ts';
+import { sha256Hex } from '../hash.ts';
 import { pagedHttp } from '../testing/fake-http.testutil.ts';
 import { windowStartFor, fetchRepo } from './fetch-repo.ts';
 
@@ -28,7 +29,7 @@ describe('fetchRepo', () => {
     const records = await fetchRepo('acme', 'widgets', 9, AS_OF, { token: 't', http, config: configWithCache() });
     expect(records.map((r) => r.number)).toEqual([30, 29, 28, 20]);
     expect(records.every((r) => !('title' in r) && !('body' in r))).toBe(true);
-    expect(records[1]?.revertsTitle).toBe('Add retry to client');
+    expect(records[1]?.revertsTitleHash).toBe(sha256Hex('Add retry to client'));
     expect(records[0]?.footerMatch).toBe(true);
     expect(records[2]?.refs).toEqual([17, 20]);
   });

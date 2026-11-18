@@ -8,6 +8,8 @@
     "@reality-twin/engine": "*"
   },
   "scripts": {
-    "test": "vitest run"
+    "test": "vitest run",
+    "fetch": "node src/cli/fetch.ts",
+    "pick-repos": "node src/cli/pick-repos.ts"
   }
 }

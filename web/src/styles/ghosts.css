@@ -24,6 +24,7 @@
 }
 
 .ghost-lane {
+  container: ghost-lane / inline-size;
   display: grid;
   gap: 0.35rem;
   min-width: 0;
@@ -73,10 +74,27 @@
   opacity: 0.6;
 }
 
-/* The lane scales with its box, so on a phone the glyph is drawn larger to stay a ghost and not a dot. */
-@media (max-width: 560px) {
+/* The lane scales with its box, so a narrow lane draws its glyph larger to stay a ghost and not a dot. */
+@container ghost-lane (max-width: 520px) {
   .ghost-glyph {
-    transform: scale(1.9);
+    transform: scale(1.5);
+  }
+}
+
+@container ghost-lane (max-width: 340px) {
+  .ghost-glyph {
+    transform: scale(2.1);
+  }
+}
+
+/* Two or three runs sit side by side on a wide screen, so that the whole comparison is in view at once. */
+@media (min-width: 900px) {
+  .ghost-lanes[data-lanes='2'] {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .ghost-lanes[data-lanes='3'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 

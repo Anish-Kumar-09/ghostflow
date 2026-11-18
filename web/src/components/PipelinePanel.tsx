@@ -1,0 +1,51 @@
+import { useId, useMemo, useState } from 'react';
+import type { CheckedModel } from '@reality-twin/engine';
+import type { TwinRepo } from '../data/types.ts';
+import { PIPELINE_LAST_WEEK, runScenario } from '../twin/run-scenario.ts';
+import { PipelineDiagram } from './PipelineDiagram.tsx';
+import { RunId } from './SourceTag.tsx';
+
+/**
+ * The pipeline today: the calibrated baseline as stocks and flows at a week the reader chooses. It has `id="pipeline"` and
+ * `tabIndex={-1}` so that judge mode can move focus to it.
+ */
+export function PipelinePanel({ twin, model }: { readonly twin: TwinRepo; readonly model: CheckedModel }) {
+  const [week, setWeek] = useState(0);
+  const weekId = useId();
+  const { baseline } = useMemo(() => runScenario(twin, model, {}), [twin, model]);
+  return (
+    <section id="pipeline" tabIndex={-1} className="panel" aria-labelledby="pipeline-title">
+      <header className="panel-head">
+        <h2 id="pipeline-title">The pipeline today</h2>
+      </header>
+      <p className="muted">
+        The calibrated twin with no scenario applied (the baseline). Move the week to see how the stocks and flows change
+        without any change of policy. Week 0 is the state at the snapshot date. A box is the count at the start of the
+        week; an arrow is the average flow during that week.
+      </p>
+      <p className="small muted">
+        Week 0 holds every PR still open at the snapshot, including old ones, so the first weeks can merge faster or slower
+        than the recent weekly rate. A PR counts as reviewed at its first review of any kind, from a person or a bot.
+      </p>
+      <div className="week-picker">
+        <label htmlFor={weekId}>Week</label>
+        <input
+          id={weekId}
+          type="range"
+          min={0}
+          max={PIPELINE_LAST_WEEK}
+          step={1}
+          value={week}
+          onChange={(event) => setWeek(Number(event.target.value))}
+          aria-valuetext={`Week ${week} of ${PIPELINE_LAST_WEEK}`}
+        />
+        <output htmlFor={weekId}>{week}</output>
+      </div>
+      <PipelineDiagram baseline={baseline} week={week} />
+      <p className="small muted">
+        Every number here is from the baseline run <RunId runId={baseline.runId} />. Hover or focus a number for its variable
+        and week.
+      </p>
+    </section>
+  );
+}

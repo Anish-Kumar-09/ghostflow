@@ -1,0 +1,133 @@
+/* The guided 60-second path. The guide stays at the top while the page scrolls under it. */
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.judge {
+  display: block;
+}
+
+.judge-guide {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  display: grid;
+  gap: 0.45rem;
+  margin-bottom: 1.5rem;
+  padding: 0.9rem 1.1rem 1rem;
+  border: 1px solid var(--line-strong);
+  border-top: 4px solid var(--accent);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+}
+
+.judge-guide h2 {
+  font-size: clamp(1.15rem, 1rem + 0.7vw, 1.45rem);
+}
+
+.judge-text {
+  max-width: 75ch;
+}
+
+.judge-progress {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+}
+
+.judge-progress .eyebrow {
+  margin: 0;
+}
+
+.judge-dots {
+  display: flex;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.judge-dots li {
+  width: 1.6rem;
+  height: 0.35rem;
+  border-radius: 999px;
+  background: var(--line);
+}
+
+.judge-dots li.done,
+.judge-dots li.current {
+  background: var(--accent);
+}
+
+.judge-dots li.done {
+  opacity: 0.55;
+}
+
+.judge-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.25rem;
+}
+
+.judge-exit {
+  margin-left: auto;
+  border-color: transparent;
+  color: var(--muted);
+}
+
+/* A section that a step moves focus to must not end up under the guide. */
+.judge-content [tabindex='-1'] {
+  scroll-margin-top: 12rem;
+}
+
+/* On a wide screen the controls sit beside the text, so the guide stays short and leaves the page in view. */
+@media (min-width: 900px) {
+  .judge-guide {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 2rem;
+    align-items: center;
+    gap: 0.3rem 2rem;
+  }
+
+  .judge-progress,
+  .judge-guide h2,
+  .judge-text {
+    grid-column: 1;
+  }
+
+  .judge-nav {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    flex-wrap: nowrap;
+    margin: 0;
+  }
+
+  .judge-exit {
+    margin-left: 0.5rem;
+  }
+}
+
+@media (max-width: 560px) {
+  .judge-guide {
+    padding: 0.7rem 0.85rem 0.8rem;
+  }
+
+  .judge-text {
+    font-size: 0.9rem;
+    line-height: 1.45;
+  }
+
+  .judge-nav .button {
+    min-height: 44px;
+    padding-inline: 0.9rem;
+  }
+
+  .judge-content [tabindex='-1'] {
+    scroll-margin-top: 17rem;
+  }
+}

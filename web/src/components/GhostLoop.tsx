@@ -77,7 +77,7 @@ export function GhostLoop({ lanes }: GhostLoopProps) {
   const titleId = useId();
   const moving = playing && !reduced;
   return (
-    <section className="ghost-loop-view" aria-labelledby={titleId}>
+    <section id="ghost-work" tabIndex={-1} className="ghost-loop-view" aria-labelledby={titleId}>
       <h3 id={titleId}>
         <span aria-hidden="true">👻 </span>Ghost work moving back to the Backlog
       </h3>
@@ -108,7 +108,7 @@ export function GhostLoop({ lanes }: GhostLoopProps) {
           </button>
         )}
       </div>
-      <ul className="ghost-lanes" aria-label="Ghost work, one lane for each run">
+      <ul className="ghost-lanes" data-lanes={lanes.length} aria-label="Ghost work, one lane for each run">
         {lanes.map((lane) => (
           <Lane key={lane.key} lane={lane} week={week} moving={moving} />
         ))}

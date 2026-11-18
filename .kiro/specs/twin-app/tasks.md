@@ -93,13 +93,13 @@ These tasks build the app in `web/` and the two functions in `api/` as design.md
     - `components/GhostLoop.tsx`: one lane for each run (1 to 3) at one scale, ghosts drifting from Merged back to Backlog along the path, play and pause, a week selector, and the text of week, `REWK` value (with its Source_Tag) and count. Wire it into the results. Tests: the lane count follows the runs; the count at each week equals `ghostPlan`; pause stops the animation class; with `prefers-reduced-motion` mocked no animation class is set and the week selector still changes the ghosts; the controls have accessible names and work from the keyboard. Look at the animation in the dev server once, at 1280 px and 375 px, and note it in `docs/kiro/log.md`.
     - _Requirements: 4.4, 4.5, 8.3_
 
-- [ ] 8. Add judge mode [hard]
+- [x] 8. Add judge mode [hard]
   - Design: "Judge mode".
   - _Requirements: 7.1, 7.2, 7.3_
-  - [ ] 8.1 Implement the guided path
+  - [x] 8.1 Implement the guided path
     - `judge/steps.ts` and `JudgeGuide.tsx`: four steps with a title and at most two sentences each, `Back` and `Next`, the step indicator, `step` in the URL by `replaceState`, `repo=` honored and the first repository in code-unit order as the default, an exit control. Step 2 opens the calibration card; step 3 applies the first preset; step 4 applies the second and shows the three-lane ghost comparison.
     - _Requirements: 7.1, 7.2_
-  - [ ] 8.2 Test the path with AI off
+  - [x] 8.2 Test the path with AI off
     - Component tests with `fetch` replaced by a function that fails the test if it is called for anything but a static file: `Next` four times moves through the four steps, applies the two presets, ends on three ghost lanes and shows the verdict at step 2 for a `beats-baseline` repository and for a `does-not` one; a step number in the URL opens that step; exit returns to the normal flow.
     - _Requirements: 7.1, 7.2, 7.3_
 

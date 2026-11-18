@@ -36,7 +36,7 @@ const CHARTS = [
 export function ResultsPanel({ twin, model, runs, comparison, overrides, error, weeks, ghostLanes }: ResultsPanelProps) {
   const same = runs.baseline.runId === runs.scenario.runId;
   return (
-    <section className="panel" aria-labelledby="results-title">
+    <section id="results" tabIndex={-1} className="panel" aria-labelledby="results-title">
       <header className="panel-head">
         <h2 id="results-title">Baseline compared with the scenario</h2>
       </header>

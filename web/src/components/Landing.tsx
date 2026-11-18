@@ -17,6 +17,9 @@ function plainClick(event: MouseEvent): boolean {
   return event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey;
 }
 
+/** The guided 60-second path, from its first step. */
+const TOUR: AppLocation = { screen: 'judge', repo: null, step: 1 };
+
 function agentShareText(repo: TwinRepo): string {
   return `at least ${wholePercent(repo.agentShare)} of PRs are by agents`;
 }
@@ -40,9 +43,14 @@ export function Landing({ repos, navigate, hero = null }: LandingProps) {
             pull requests today.
           </p>
           {first === undefined ? null : (
-            <button type="button" className="button primary" onClick={() => navigate({ screen: 'twin', repo: first.repo })}>
-              Try the twin
-            </button>
+            <div className="hero-actions">
+              <button type="button" className="button primary" onClick={() => navigate({ screen: 'twin', repo: first.repo })}>
+                Try the twin
+              </button>
+              <a className="button" href={hrefOf(TOUR)} onClick={go(TOUR)}>
+                Take the 60-second tour
+              </a>
+            </div>
           )}
         </div>
         {hero === null ? null : (

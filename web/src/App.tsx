@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Landing } from './components/Landing.tsx';
+import { JudgeMode } from './components/JudgeMode.tsx';
 import { TwinView } from './components/TwinView.tsx';
 import type { TwinData, TwinRepo } from './data/types.ts';
 import { hrefOf, parseLocation, type AppLocation } from './router.ts';
@@ -53,6 +54,13 @@ export function App({ data }: { readonly data: TwinData }) {
     if (moved.current) mainRef.current?.focus();
   }, [location.screen]);
 
+  // The judge step is part of the address (criterion 7.1). It is written in place, so that a step is not a history entry.
+  useEffect(() => {
+    if (location.screen !== 'judge') return;
+    const href = hrefOf(location);
+    if (window.location.pathname + window.location.search !== href) window.history.replaceState(null, '', href);
+  }, [location]);
+
   const navigate = useCallback((next: AppLocation) => {
     window.history.pushState(null, '', hrefOf(next));
     moved.current = true;
@@ -60,9 +68,29 @@ export function App({ data }: { readonly data: TwinData }) {
   }, []);
 
   const home = () => navigate({ screen: 'landing' });
+  const setStep = useCallback((step: number) => {
+    // A step is not a page: the address is rewritten in place (see the effect above), so Back leaves the tour.
+    setLocation((previous) => ({ screen: 'judge', repo: previous.screen === 'judge' ? previous.repo : null, step }));
+  }, []);
   let screen;
   if (location.screen === 'landing') {
     screen = <Landing repos={data.repos} navigate={navigate} hero={data.hero} />;
+  } else if (location.screen === 'judge') {
+    const twin = repoFor(data.repos, location.repo);
+    screen =
+      twin === undefined ? (
+        <NotFound name={location.repo ?? ''} onBack={home} />
+      ) : (
+        <JudgeMode
+          key={twin.repo}
+          twin={twin}
+          model={model}
+          parameters={data.parameters}
+          step={location.step}
+          onStep={setStep}
+          onExit={() => navigate({ screen: 'twin', repo: twin.repo })}
+        />
+      );
   } else {
     const twin = repoFor(data.repos, location.repo);
     screen =

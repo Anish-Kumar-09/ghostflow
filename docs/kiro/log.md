@@ -51,3 +51,4 @@ One line per session or notable event: date, Kiro surface (IDE / CLI / Crew / We
 
   None of the three beats the naive baseline on both outputs. Per the calibrate-repo skill the repos stay, the UI must show the verdict as is, and no setting was changed after seeing a holdout error. twenty's WIP error (867%) and the two grafana merge errors above 100% say the model's open-PR and throughput levels are far from the measured series on these repos; this needs a model review before the demo makes forecast claims.
 - 2026-11-18 | IDE | twin-core task 7: `npm run verify` failed four times in a row with the three real snapshots in `data/repos/` (engine Property 10 timed out at 5 s under full-suite load; alone it takes 1 s, and the engine project passes with or without `data/`). Cause not isolated further. The test now has a 30 s timeout; verify is green (896 tests).
+- 2026-11-18 · CLI · session sess_a6b66fa0-0e37-4af2-b07e-deaebde3c286 · 0 files changed

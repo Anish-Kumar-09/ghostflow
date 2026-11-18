@@ -1,49 +1,81 @@
 {
+  "abandonment": {
+    "agent": {
+      "closed": 417,
+      "closedUnmerged": 120,
+      "medianCloseWeeks": 0.028008432539682538,
+      "share": 0.28776978417266186
+    },
+    "all": {
+      "closed": 5209,
+      "closedUnmerged": 1030,
+      "medianCloseWeeks": 0.03948330026455026,
+      "share": 0.19773468995968516
+    },
+    "human": {
+      "closed": 4792,
+      "closedUnmerged": 910,
+      "medianCloseWeeks": 0.04240823412698413,
+      "share": 0.1898998330550918
+    }
+  },
   "baselineError": {
     "mergesMape": 0.3887326097985684,
     "mergesWeeksUsed": 13,
     "weeks": 13,
-    "wipMape": 0.30889873889262337,
+    "wipMape": 0.26031549230741297,
     "wipWeeksUsed": 13
   },
   "constants": {
+    "ABSHR": 0.19773468995968516,
+    "ABTIM": 0.5,
     "AGDEF": 4.423931623931624,
     "AGREV": 1.5756222080408424,
     "AGSHR": 0.08063286313381623,
     "AGSIZE": 0.91005291005291,
     "ARRATE": 198.42307692307693,
     "DEFH": 0.016743946419371457,
-    "REVDLY": 0.1398,
+    "REVDLY": 0.1654,
     "REVIEWERS": 163,
     "REVRATE": 2,
     "REWTIM": 6
   },
   "engineVersion": 1,
   "forecast": {
-    "ARRATE": 409.46153846153845,
+    "ARRATE": 410.7692307692308,
     "BKLG0": 0,
     "GHOST0": 132,
-    "REV0": 34
+    "REV0": 51
   },
+  "history": [
+    {
+      "commit": "cbfac4e",
+      "holdoutMergesMape": 0.18801183883557904,
+      "holdoutWipMape": 8.665977160372837,
+      "verdict": "does-not",
+      "version": 1
+    }
+  ],
+  "historyNote": "The holdout window was seen once in v1, so v2 is not a fresh out-of-sample test; the v2 changes were limited to three defects: open PRs were missing from the fetch, the model had no outflow for PRs closed without merging, and the file had no version or history.",
   "holdoutError": {
-    "mergesMape": 0.18801183883557904,
+    "mergesMape": 0.18402329107392051,
     "mergesWeeksUsed": 13,
     "weeks": 13,
-    "wipMape": 8.665977160372837,
+    "wipMape": 2.57898654530116,
     "wipWeeksUsed": 13
   },
   "pooled": [],
   "pooledFrom": 0,
   "repo": "twentyhq/twenty",
   "runIds": {
-    "holdout": "72a51f3e745d1d9f46aef3fc58b7b1cbd746cfba97032499c958f3ebfd359e13",
-    "training": "99b0d77ea988f29c6f7d6b57fa49e4849f8c9c261cd8ef40afd1990d853ecf43"
+    "holdout": "bc24624732915418849ffed563281110065afbd0110f57be3bcf11fd307d6ca3",
+    "training": "2a11b1f345634728759233a64285a35b51fde315bce95494bd0fcb0597fb0bd5"
   },
   "settings": {
     "holdoutWeeks": 13,
     "trainWeeks": 26
   },
-  "snapshotHash": "0cf49f2cf06f646db0181b7a2fda21d19ab633cc23ebdccaa231dbefc8d108e7",
+  "snapshotHash": "8c7c8772fa7048fe19835b8d91a90a1e87bcaab8cba63b9d8c5a4b55bb86e7f4",
   "start": {
     "holdout": {
       "BKLG0": 9,
@@ -57,11 +89,12 @@
     }
   },
   "trainingError": {
-    "mergesMape": 0.29258719391217325,
+    "mergesMape": 0.20272300360249138,
     "mergesWeeksUsed": 26,
     "weeks": 26,
-    "wipMape": 0.34722294084605526,
+    "wipMape": 0.34980828358518357,
     "wipWeeksUsed": 26
   },
-  "verdict": "does-not"
+  "verdict": "does-not",
+  "version": 2
 }

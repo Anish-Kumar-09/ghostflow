@@ -19,7 +19,7 @@
 - [x] 5. Verify, review and commit the fix
   - `npm run verify` passes. The model-reviewer reviews the model and code change. Log the defects in `docs/kiro/log.md`. Commit `Fix backtest defects: open PRs, abandon outflow, training error (bugfix spec)`.
 
-- [ ] 6. Recalibrate the three demo repositories once
+- [x] 6. Recalibrate the three demo repositories once
   - Use the `calibrate-repo` skill. Refetch twentyhq/twenty, supabase/supabase and grafana/grafana (token from `gh auth token`, never printed). One `npm run calibrate` per repo. No search grid, window, weight or other setting changes. Keep the verdicts.
   - _Requirements: 3.1, 3.2_
 

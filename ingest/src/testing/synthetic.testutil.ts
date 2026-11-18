@@ -66,6 +66,7 @@ export function syntheticSnapshot(truth: SyntheticTruth, repo = 'o/synthetic'): 
       pltper: 0,
       overrides: {
         AGSHR: 0,
+        ABSHR: 0,
         REVIEWERS: truth.REVIEWERS,
         REVRATE: truth.REVRATE,
         REVDLY: truth.REVDLY,
@@ -130,10 +131,12 @@ export function syntheticSnapshot(truth: SyntheticTruth, repo = 'o/synthetic'): 
       opened: human(newWork + reworkArrivals * scale),
       newWork: human(newWork),
       merged: human((merged[to] ?? 0) - (merged[from] ?? 0)),
+      closedUnmerged: human(0),
       openAtEnd: human((backlog[to] ?? 0) + (review[to] ?? 0)),
       reworkOpened: human(reworkArrivals * scale),
       medianFirstReviewHours: noMedian,
       medianMergeHours: noMedian,
+      medianCloseHours: noMedian,
       medianSize: noMedian,
       agentShare: 0,
     });

@@ -14,7 +14,7 @@ export const PAGE_SIZES: readonly number[] = [50, 25, 12, 6];
 
 export const PULL_REQUESTS_QUERY = `query PullRequests($owner: String!, $name: String!, $after: String, $first: Int!) {
   repository(owner: $owner, name: $name) {
-    pullRequests(first: $first, after: $after, states: [MERGED, CLOSED], orderBy: {field: CREATED_AT, direction: DESC}) {
+    pullRequests(first: $first, after: $after, states: [MERGED, CLOSED, OPEN], orderBy: {field: CREATED_AT, direction: DESC}) {
       pageInfo { hasNextPage endCursor }
       nodes {
         number
@@ -48,9 +48,9 @@ export function windowStartFor(asOf: string, sinceMonths: number): string {
 }
 
 /**
- * Fetches the closed or merged PRs of a public repository created from 30 days before the Window start
+ * Fetches the merged, closed and open PRs of a public repository created from 30 days before the Window start
  * up to and including `asOf`. Pages stop at the first PR older than the cut-off, because the list is
- * ordered newest first. Each page is cached, so a repeated call with the same arguments sends no request.
+ * ordered newest first. A PR that is still open has mergedAt and closedAt null. Each page is cached, so a repeated call with the same arguments sends no request.
  */
 export async function fetchRepo(
   owner: string,

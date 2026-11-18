@@ -13,6 +13,34 @@ export const RATIO_MAX = 10;
 /** Rework PRs per merged PR must stay below 1, or every merge makes more than one rework PR and the pipeline cannot settle. */
 export const DEFH_MAX = 0.9;
 
+/**
+ * Shortest `ABTIM` the model gets, in weeks. A median close time below it is raised to it, so the abandon rate
+ * `ABSHR / ABTIM` stays near or below 0.6 a week for the shares seen in the demo repositories (0.2 to 0.3), the range where
+ * halving DT keeps every output within 1% (tested in `delivery.abandon.test.ts`; the error is 1.2% at 1 a week).
+ */
+export const ABTIM_MIN = 0.5;
+/** `ABTIM` when no PR was closed without merging in the training weeks (the value is unused: `ABSHR` is 0 then). */
+export const ABTIM_NEUTRAL = 1;
+const WEEK_HOURS = 168;
+
+/** Closures without merge in the training weeks, for all PRs or for one side (agent or human). */
+export interface AbandonSide {
+  /** PRs closed in the training weeks, merged or not. */
+  readonly closed: number;
+  /** PRs closed in the training weeks without a merge. */
+  readonly closedUnmerged: number;
+  /** `closedUnmerged / closed`, or null when no PR closed. */
+  readonly share: number | null;
+  /** Median weeks from creation to close of the PRs closed unmerged, as measured (before the `ABTIM_MIN` floor); null when none. */
+  readonly medianCloseWeeks: number | null;
+}
+
+export interface Abandonment {
+  readonly all: AbandonSide;
+  readonly agent: AbandonSide;
+  readonly human: AbandonSide;
+}
+
 export interface Measured {
   readonly ARRATE: number;
   readonly AGSHR: number;
@@ -21,6 +49,12 @@ export interface Measured {
   readonly AGSIZE: number;
   readonly AGREV: number;
   readonly AGDEF: number;
+  /** Share of the PRs closed in the training weeks that closed without merging. 0 when none closed. */
+  readonly ABSHR: number;
+  /** Median weeks from creation to close of those PRs, at least ABTIM_MIN; ABTIM_NEUTRAL when there are none. */
+  readonly ABTIM: number;
+  /** The same measure for all, agent and human PRs (written to the Calibration_File). */
+  readonly abandonment: Abandonment;
   /** Agent PRs opened in the training weeks. Fewer than 20 sends the three agent multipliers to the pool. */
   readonly agentPrs: number;
 }
@@ -46,6 +80,23 @@ function ratioOfMedians(agent: readonly number[], human: readonly number[]): num
   const bottom = median(human);
   if (top === null || bottom === null || bottom <= 0) return 1;
   return clamp(top / bottom, RATIO_MIN, RATIO_MAX);
+}
+
+function abandonSide(
+  series: TrainingView['series'],
+  pick: (week: TrainingView['series'][number]) => number,
+  mergedOf: (week: TrainingView['series'][number]) => number,
+  closeHours: readonly number[],
+): AbandonSide {
+  const closedUnmerged = sum(series.map(pick));
+  const closed = closedUnmerged + sum(series.map(mergedOf));
+  const medianHours = median(closeHours);
+  return {
+    closed,
+    closedUnmerged,
+    share: closed === 0 ? null : closedUnmerged / closed,
+    medianCloseWeeks: medianHours === null ? null : medianHours / WEEK_HOURS,
+  };
 }
 
 function hoursToMerge(record: ClassifiedPr): number {
@@ -79,6 +130,20 @@ export function measureConstants(view: TrainingView): Measured {
     (record) => record.mergedAt !== null && Date.parse(record.mergedAt) >= windowStartMs,
   );
 
+  // PRs closed without a merge in the training weeks (the view hides closes at or after the split), and how long they took.
+  const unmerged = view.records.filter(
+    (record) => record.mergedAt === null && record.closedAt !== null && Date.parse(record.closedAt) >= windowStartMs,
+  );
+  const closeHours = (records: readonly ClassifiedPr[]): number[] =>
+    records.map((record) => (Date.parse(record.closedAt ?? record.createdAt) - Date.parse(record.createdAt)) / HOUR_MS);
+  const abandonment: Abandonment = {
+    all: abandonSide(series, (w) => w.closedUnmerged.all, (w) => w.merged.all, closeHours(unmerged)),
+    agent: abandonSide(series, (w) => w.closedUnmerged.agent, (w) => w.merged.agent, closeHours(unmerged.filter((r) => r.isAgent))),
+    human: abandonSide(series, (w) => w.closedUnmerged.human, (w) => w.merged.human, closeHours(unmerged.filter((r) => !r.isAgent))),
+  };
+  const ABTIM =
+    abandonment.all.medianCloseWeeks === null ? ABTIM_NEUTRAL : Math.max(abandonment.all.medianCloseWeeks, ABTIM_MIN);
+
   return {
     ARRATE: weeks === 0 ? 0 : sum(series.map((w) => w.newWork.all)) / weeks,
     AGSHR: openedAll === 0 ? 0 : openedAgent / openedAll,
@@ -90,6 +155,9 @@ export function measureConstants(view: TrainingView): Measured {
       mergedInWindow.filter((r) => !r.isAgent).map(hoursToMerge),
     ),
     AGDEF,
+    ABSHR: abandonment.all.share ?? 0,
+    ABTIM,
+    abandonment,
     agentPrs: openedAgent,
   };
 }

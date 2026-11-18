@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { limited, ok, scriptedHttp, serverError } from '../testing/fake-http.testutil.ts';
-import { GitHubServerError, MAX_RETRIES, postGraphQL, type GithubDeps } from './graphql.ts';
+import { GitHubServerError, MAX_RETRIES, NO_ANSWER, postGraphQL, type GithubDeps } from './graphql.ts';
 
 function depsWith(http: GithubDeps['http'], sleeps: number[]): GithubDeps {
   return {
@@ -115,5 +115,39 @@ describe('postGraphQL server errors', () => {
     const { http } = scriptedHttp([serverError(502), limited('1'), serverError(503), limited('1'), serverError(502), ok({ data: {} })]);
     await postGraphQL(QUERY, {}, depsWith(http, sleeps));
     expect(sleeps).toEqual([2, 1, 4, 1, 8]);
+  });
+});
+
+describe('postGraphQL answers that are not usable (backtest-v2 refetch)', () => {
+  const noBody = { status: 200, retryAfter: null, json: null } as const;
+  const noConnection = { status: NO_ANSWER, retryAfter: null, json: null } as const;
+
+  it('retries a 200 without a JSON body and does not cache it', async () => {
+    const sleeps: number[] = [];
+    const deps = depsWith(scriptedHttp([noBody, ok({ data: { value: 2 } })]).http, sleeps);
+    expect(await postGraphQL(QUERY, {}, deps)).toEqual({ data: { value: 2 } });
+    expect(sleeps).toEqual([2]);
+    // The cache holds the good answer, not the null: a second call makes no request.
+    const again = scriptedHttp([]);
+    expect(await postGraphQL(QUERY, {}, { ...deps, http: again.http })).toEqual({ data: { value: 2 } });
+    expect(again.requests).toHaveLength(0);
+  });
+
+  it('retries a failed connection on the 2, 4 and 8 second schedule, then throws a GitHubServerError that says so', async () => {
+    const sleeps: number[] = [];
+    const { http, requests } = scriptedHttp([noConnection, noConnection, noConnection, noConnection]);
+    const error = await postGraphQL(QUERY, {}, depsWith(http, sleeps)).catch((e: unknown) => e);
+    expect(error).toBeInstanceOf(GitHubServerError);
+    expect((error as Error).message).toMatch(/no usable answer after 4 attempts/);
+    expect(sleeps).toEqual([2, 4, 8]);
+    expect(requests).toHaveLength(4);
+  });
+
+  it('never caches a null answer', async () => {
+    const deps = depsWith(scriptedHttp([noBody, noBody, noBody, noBody]).http, []);
+    await postGraphQL(QUERY, {}, deps).catch(() => undefined);
+    const next = scriptedHttp([ok({ data: { value: 3 } })]);
+    expect(await postGraphQL(QUERY, {}, { ...deps, http: next.http })).toEqual({ data: { value: 3 } });
+    expect(next.requests).toHaveLength(1);
   });
 });

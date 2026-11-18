@@ -61,6 +61,45 @@ describe('fetchRepo', () => {
   });
 });
 
+describe('fetchRepo with open PRs (backtest-v2 2.1)', () => {
+  const openPages = {
+    first: JSON.parse(readFileSync(join(TEST_DATA, 'pulls-open-page.json'), 'utf8')) as unknown,
+  };
+
+  it('asks for merged, closed and open PRs', () => {
+    expect(PULL_REQUESTS_QUERY).toContain('states: [MERGED, CLOSED, OPEN]');
+  });
+
+  it('returns a PR still open with mergedAt and closedAt null, next to merged and closed PRs, each once', async () => {
+    const { http, requests } = pagedHttp(openPages);
+    const records = await fetchRepo('acme', 'widgets', 9, AS_OF, { token: 't', http, config: configWithCache() });
+    expect(requests).toHaveLength(1);
+    expect(records.map((r) => r.number)).toEqual([40, 39, 38, 37]);
+    const open = records.filter((r) => r.mergedAt === null && r.closedAt === null);
+    expect(open.map((r) => r.number)).toEqual([40, 39]);
+    expect(records.find((r) => r.number === 38)?.closedAt).toBe('2026-11-14T09:00:00Z');
+    expect(records.find((r) => r.number === 40)?.firstReviewAt).toBe('2026-11-17T09:00:00Z');
+    expect(records.every((r) => !('title' in r) && !('body' in r))).toBe(true);
+  });
+
+  it('puts the open PRs in the open WIP of every week from their creation to the last week of the Snapshot', async () => {
+    const { http } = pagedHttp(openPages);
+    const records = await fetchRepo('acme', 'widgets', 9, AS_OF, { token: 't', http, config: configWithCache() });
+    const snapshot = buildSnapshot({ repo: 'acme/widgets', asOf: AS_OF, config: DEFAULT_CONFIG, records });
+    const last = snapshot.series[snapshot.series.length - 1];
+    // The last week of the Window (week 38) ends on 2026-11-16, so #40 (created that day) is outside it, and #39 is the open PR it counts.
+    const weekOf = (iso: string): number => Math.floor((Date.parse(iso) - Date.parse(`${snapshot.windowStart}T00:00:00Z`)) / (7 * 86_400_000));
+    const created39 = weekOf('2026-11-12T09:00:00Z');
+    expect(snapshot.series[created39 - 1]?.openAtEnd.all).toBe(0);
+    expect(snapshot.series[created39]?.openAtEnd.all).toBeGreaterThanOrEqual(1);
+    expect(last?.openAtEnd.all).toBeGreaterThanOrEqual(1);
+    // #38 closes unmerged in its own week and is counted there, #37 is merged and is not.
+    const closedWeek = weekOf('2026-11-14T09:00:00Z');
+    expect(snapshot.series[closedWeek]?.closedUnmerged.all).toBe(1);
+    expect(snapshot.series.reduce((total, week) => total + week.closedUnmerged.all, 0)).toBe(1);
+  });
+});
+
 /** `count` PR nodes, numbered `count` down to 1, created one per day back from 2026-11-10 (all inside the lead-in window). */
 function syntheticNodes(count: number): unknown[] {
   return Array.from({ length: count }, (_, i) => {

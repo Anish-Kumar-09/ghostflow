@@ -31,8 +31,10 @@ export const GRAPHQL_URL = 'https://api.github.com/graphql';
 export const MAX_RETRIES = 5;
 /** Used when a 403 or 429 comes without etry-after. */
 export const DEFAULT_RETRY_AFTER_SECONDS = 60;
-/** Statuses GitHub's gateway answers when a query is too expensive to finish in time. They are transient. */
-export const RETRYABLE_SERVER_STATUSES: readonly number[] = [502, 503, 504];
+/** The status of a request that got no usable answer: the connection failed or timed out, or a 200 had no JSON body. */
+export const NO_ANSWER = 0;
+/** Statuses GitHub's gateway answers when a query is too expensive to finish in time, and NO_ANSWER. They are transient. */
+export const RETRYABLE_SERVER_STATUSES: readonly number[] = [502, 503, 504, NO_ANSWER];
 /** Requests sent for one query when the gateway keeps answering 502, 503 or 504. */
 export const SERVER_ERROR_ATTEMPTS = 4;
 /** Seconds waited before attempts 2, 3 and 4. */
@@ -42,7 +44,7 @@ export const SERVER_BACKOFF_SECONDS: readonly number[] = [2, 4, 8];
 export class GitHubServerError extends Error {
   readonly status: number;
   constructor(status: number, attempts: number) {
-    super(`GitHub responded with HTTP ${status} after ${attempts} attempts.`);
+    super(status === NO_ANSWER ? `GitHub gave no usable answer after ${attempts} attempts.` : `GitHub responded with HTTP ${status} after ${attempts} attempts.`);
     this.name = 'GitHubServerError';
     this.status = status;
   }
@@ -51,7 +53,7 @@ export class GitHubServerError extends Error {
 /**
  * POSTs one GraphQL query. A cached response returns with no request and no token check.
  * A 403 or 429 waits `retry-after` seconds and retries; the sixth consecutive limited response fails.
- * A 502, 503 or 504 waits 2, 4 and 8 seconds and retries; the fourth one throws `GitHubServerError`.
+ * A 502, 503 or 504, a failed connection or a 200 without a JSON body waits 2, 4 and 8 seconds and retries; the fourth one throws `GitHubServerError`.
  * The two kinds are counted apart. Only a complete 200 without GraphQL errors is cached.
  */
 export async function postGraphQL(query: string, variables: Readonly<Record<string, unknown>>, deps: GithubDeps): Promise<unknown> {
@@ -72,7 +74,9 @@ export async function postGraphQL(query: string, variables: Readonly<Record<stri
   let limited = 0;
   let serverErrors = 0;
   for (;;) {
-    const response = await deps.http({ url: GRAPHQL_URL, headers, body });
+    const answer = await deps.http({ url: GRAPHQL_URL, headers, body });
+    // A 200 whose body is not a JSON object is a cut-off answer: it is retried and never cached.
+    const response = answer.status === 200 && (typeof answer.json !== 'object' || answer.json === null) ? { ...answer, status: NO_ANSWER } : answer;
     if (response.status === 403 || response.status === 429) {
       if (limited >= MAX_RETRIES) {
         throw new Error(
@@ -115,9 +119,13 @@ function graphqlError(json: unknown): string | null {
 
 /** The HTTP function used in production: Node's global `fetch`. */
 export const defaultHttp: HttpFn = async (request) => {
-  const response = await fetch(request.url, { method: 'POST', headers: { ...request.headers }, body: request.body });
-  const json: unknown = await response.json().catch(() => null);
-  return { status: response.status, retryAfter: response.headers.get('retry-after'), json };
+  try {
+    const response = await fetch(request.url, { method: 'POST', headers: { ...request.headers }, body: request.body });
+    const json: unknown = await response.json().catch(() => null);
+    return { status: response.status, retryAfter: response.headers.get('retry-after'), json };
+  } catch {
+    return { status: NO_ANSWER, retryAfter: null, json: null };
+  }
 };
 
 export const defaultSleep = (seconds: number): Promise<void> =>

@@ -6,10 +6,11 @@ import { WEEKS } from '../weeks.ts';
 import { baselineLevels, runBacktest, verdictOf } from './backtest.ts';
 import { fitReviewConstants, fixedConstants } from './fit.ts';
 import { forecastInputs } from './forecast.ts';
+import { FIRST_NOTE, HISTORY_NOTE } from './history.ts';
 import { endOfTraining, ghostStart, measureConstants } from './measure.ts';
 import { resolveMultipliers } from './pooled.ts';
 import type { Grids } from './search.ts';
-import type { Calibration } from './types.ts';
+import type { HistoryEntry, Calibration } from './types.ts';
 import { trainingView } from './views.ts';
 
 /**
@@ -22,6 +23,9 @@ export type { TrainingView, HoldoutView } from './views.ts';
 /** Weeks of the Training_Window by default (criterion 4.1): weeks 0 to 25, with weeks 26 to 38 held out. */
 export const DEFAULT_TRAIN_WEEKS = 26;
 
+/** The version of the Calibration_File. 1 was the first backtest; 2 fetches open PRs and models abandoned PRs. */
+export const CALIBRATION_VERSION = 2;
+
 export interface CalibrateOptions {
   readonly trainWeeks?: number;
   /** Other Snapshots, for the pooled agent multipliers when this one has fewer than 20 agent PRs. */
@@ -30,6 +34,8 @@ export interface CalibrateOptions {
   readonly grid?: Grids;
   /** Replaces the DT of the model file. Only tests set it, to run faster. */
   readonly dt?: number;
+  /** The earlier calibrations of this repository (`historyFrom` of its old file). The calibration only copies them into its file. */
+  readonly history?: readonly HistoryEntry[];
 }
 
 /**
@@ -39,6 +45,7 @@ export interface CalibrateOptions {
  */
 export function calibrate(snapshot: Snapshot, options: CalibrateOptions = {}): Calibration {
   const split = options.trainWeeks ?? DEFAULT_TRAIN_WEEKS;
+  const history = options.history ?? [];
   const view = trainingView(snapshot, split);
 
   const measured = measureConstants(view);
@@ -57,10 +64,14 @@ export function calibrate(snapshot: Snapshot, options: CalibrateOptions = {}): C
 
   return {
     repo: snapshot.repo,
+    version: CALIBRATION_VERSION,
+    history,
+    historyNote: history.length === 0 ? FIRST_NOTE : HISTORY_NOTE,
     snapshotHash: sha256Hex(serializeSnapshot(snapshot)),
     engineVersion: ENGINE_SEMANTICS_VERSION,
     settings: { trainWeeks: split, holdoutWeeks: WEEKS - split },
     constants,
+    abandonment: measured.abandonment,
     pooled: multipliers.pooled,
     pooledFrom: multipliers.pooledFrom,
     start: { training: fit.start, holdout: holdoutStart },

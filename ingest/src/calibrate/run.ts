@@ -1,6 +1,7 @@
-import { existsSync } from 'node:fs';
-import { readAllSnapshots, readSnapshotFile, snapshotPath, writeCalibrationFile } from '../repo-files.ts';
+import { existsSync, readFileSync } from 'node:fs';
+import { calibrationPath, readAllSnapshots, readSnapshotFile, snapshotPath, writeCalibrationFile } from '../repo-files.ts';
 import { calibrate, type CalibrateOptions } from './calibrate.ts';
+import { historyFrom, type PreviousCalibration } from './history.ts';
 import type { ErrorReport } from './metrics.ts';
 import type { Calibration } from './types.ts';
 
@@ -19,7 +20,9 @@ export function calibrateRepo(dir: string, repo: string, options: Omit<Calibrate
   if (!existsSync(path)) throw new Error(`Run npm run fetch -w ingest -- ${repo} first (no Snapshot at ${path}).`);
   const snapshot = readSnapshotFile(path);
   const pool = readAllSnapshots(dir).filter((other) => other.repo !== snapshot.repo);
-  const calibration = calibrate(snapshot, { ...options, pool });
+  const previousPath = calibrationPath(dir, repo);
+  const previous = existsSync(previousPath) ? (JSON.parse(readFileSync(previousPath, 'utf8')) as PreviousCalibration) : undefined;
+  const calibration = calibrate(snapshot, { history: historyFrom(previous), ...options, pool });
   return { calibration, path: writeCalibrationFile(dir, calibration) };
 }
 
@@ -37,6 +40,7 @@ export function describeCalibration(calibration: Calibration): string {
   const lines = [
     `${calibration.repo}: fitted on weeks 0 to ${settings.trainWeeks - 1}, scored on the next ${settings.holdoutWeeks} weeks.`,
     'Mean absolute percentage error on the holdout weeks (lower is better):',
+    errorLine('training', calibration.trainingError),
     errorLine('model   ', calibration.holdoutError),
     errorLine('baseline', calibration.baselineError),
     pooled.length === 0

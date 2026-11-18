@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, rmSync, existsSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, existsSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -8,6 +8,7 @@ import { calibrationPath, readCalibrationFile, snapshotPath, writeSnapshotFile }
 import { agentHeavySnapshot } from '../testing/hand-records.testutil.ts';
 import { burstyArrivals, humanCount, syntheticSnapshot, withWeeks, type SyntheticTruth } from '../testing/synthetic.testutil.ts';
 import { calibrate, serializeCalibration } from './calibrate.ts';
+import { historyFrom } from './history.ts';
 import { calibrateRepo, describeCalibration } from './run.ts';
 import { DEFAULT_GRIDS as G } from './search.ts';
 
@@ -51,8 +52,10 @@ describe('calibrate on a synthetic Snapshot (criteria 4.1, 4.4, 4.6)', () => {
 
   it('holds the measured and fitted constants and the pooled flags', () => {
     expect(Object.keys(result.constants).sort()).toEqual(
-      ['AGDEF', 'AGREV', 'AGSHR', 'AGSIZE', 'ARRATE', 'DEFH', 'REVDLY', 'REVIEWERS', 'REVRATE', 'REWTIM'],
+      ['ABSHR', 'ABTIM', 'AGDEF', 'AGREV', 'AGSHR', 'AGSIZE', 'ARRATE', 'DEFH', 'REVDLY', 'REVIEWERS', 'REVRATE', 'REWTIM'],
     );
+    expect(result.constants.ABSHR).toBe(0);
+    expect(result.constants.ABTIM).toBe(1);
     expect(result.constants.REVRATE).toBeCloseTo(TRUTH.REVRATE, 6);
     expect(result.pooled).toEqual(['AGSIZE', 'AGREV', 'AGDEF']);
     expect(result.pooledFrom).toBe(0);
@@ -125,6 +128,65 @@ describe('the Calibration_File', () => {
     expect(serializeCalibration(structuredClone(result))).toBe(text);
     const keys = Object.keys(JSON.parse(text) as Record<string, unknown>);
     expect(keys).toEqual([...keys].sort((a, b) => (a < b ? -1 : a > b ? 1 : 0)));
+  });
+
+  it('has version 2, the training error next to the holdout and baseline errors, the abandonment measure and the history note (backtest-v2 2.4, 2.5)', () => {
+    const parsed = JSON.parse(serializeCalibration(result)) as Record<string, unknown>;
+    expect(parsed.version).toBe(2);
+    for (const key of ['trainingError', 'holdoutError', 'baselineError'] as const) {
+      const report = parsed[key] as { mergesMape: number | null; wipMape: number | null; weeks: number };
+      expect(report, key).toBeDefined();
+      expect(typeof report.mergesMape, key).toBe('number');
+      expect(typeof report.wipMape, key).toBe('number');
+    }
+    expect((parsed.trainingError as { weeks: number }).weeks).toBe(26);
+    expect(parsed.abandonment).toMatchObject({ all: { closedUnmerged: 0 }, agent: expect.anything(), human: expect.anything() });
+    expect(parsed.history).toEqual([]);
+    expect(parsed.historyNote).toMatch(/No earlier calibration/);
+  });
+
+  it('copies the history from an earlier calibration and says the holdout window was seen before', () => {
+    const v1 = historyFrom({ verdict: 'does-not', holdoutError: { mergesMape: 0.188, wipMape: 8.666 } });
+    expect(v1).toEqual([{ version: 1, commit: 'cbfac4e', verdict: 'does-not', holdoutWipMape: 8.666, holdoutMergesMape: 0.188 }]);
+    const again = calibrate(syntheticSnapshot(TRUTH), { history: v1, grid: { REVRATE: [2], REVDLY: [0.5], REWTIM: [1.5] } });
+    expect(again.history).toEqual(v1);
+    expect(again.historyNote).toMatch(/holdout window was seen once in v1/);
+    expect(again.historyNote).toMatch(/limited to three defects/);
+  });
+
+  it('historyFrom: nothing before, a v1 file becomes an entry, a versioned file is added to its own history', () => {
+    expect(historyFrom(undefined)).toEqual([]);
+    const entry = { version: 1, commit: 'cbfac4e', verdict: 'does-not' as const, holdoutWipMape: 1, holdoutMergesMape: 2 };
+    expect(historyFrom({ version: 2, history: [entry], verdict: 'beats-baseline', holdoutError: { mergesMape: 0.1, wipMape: 0.2 } })).toEqual([
+      entry,
+      { version: 2, commit: 'unknown', verdict: 'beats-baseline', holdoutWipMape: 0.2, holdoutMergesMape: 0.1 },
+    ]);
+  });
+});
+
+describe('calibrateRepo history', () => {
+  it('reads the v1 file it replaces, copies its holdout errors into history, and records the replaced v2 file on a rerun', () => {
+    const dir = tempDir();
+    writeSnapshotFile(dir, syntheticSnapshot(TRUTH, 'acme/widgets'));
+    const v1 = { repo: 'acme/widgets', verdict: 'does-not', holdoutError: { mergesMape: 0.188, wipMape: 8.666, weeks: 13 } };
+    writeFileSync(calibrationPath(dir, 'acme/widgets'), `${JSON.stringify(v1)}\n`, 'utf8');
+    const grid = { REVRATE: [2], REVDLY: [0.5], REWTIM: [1.5] };
+    const first = calibrateRepo(dir, 'acme/widgets', { grid }).calibration;
+    expect(first.version).toBe(2);
+    expect(first.history).toEqual([{ version: 1, commit: 'cbfac4e', verdict: 'does-not', holdoutWipMape: 8.666, holdoutMergesMape: 0.188 }]);
+    expect(readCalibrationFile(calibrationPath(dir, 'acme/widgets')).history).toEqual(first.history);
+    const second = calibrateRepo(dir, 'acme/widgets', { grid }).calibration;
+    expect(second.history).toHaveLength(2);
+    expect(second.history[0]).toEqual(first.history[0]);
+    expect(second.history[1]).toMatchObject({ version: 2, commit: 'unknown', verdict: first.verdict, holdoutWipMape: first.holdoutError.wipMape });
+  });
+});
+
+describe('describeCalibration shows the training error', () => {
+  it('has a training line next to the model and baseline lines', () => {
+    const text = describeCalibration(calibrate(syntheticSnapshot(TRUTH), { grid: { REVRATE: [2], REVDLY: [0.5], REWTIM: [1.5] } }));
+    expect(text).toMatch(/training: merges per week/);
+    expect(text).toMatch(/model {3}: merges per week/);
   });
 });
 

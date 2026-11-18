@@ -1,0 +1,83 @@
+*REALITY TWIN DELIVERY PIPELINE
+NOTE Pull requests (PRs) flow from opened, through review, to merged, and some merged PRs come back as rework (ghost work).
+NOTE Structure after the production-and-inventory pipelines of J. W. Forrester, Industrial Dynamics, MIT Press, 1961.
+NOTE Time is in weeks. The default constants are placeholders for a team of about 10 people; calibration replaces them.
+NOTE
+NOTE Simplifications
+NOTE 1. One set of Levels. The agent share of PRs in the pipeline equals AGSHR, the agent share of arrivals.
+NOTE 2. Rework PRs are PRs: they re-enter BACKLOG and they merge. The model is fed new work only, so it makes its own rework.
+NOTE 3. TABHL joins the weekly arrival values by straight lines.
+NOTE 4. LEADTM is Little's law, PRs in the pipeline divided by merges per week.
+NOTE 5. PRCAP shortens agent PRs and so the review capacity each PR uses. It does not split a PR into several PRs.
+NOTE 6. REVIEWERS counts the people who review, taken from the distinct authors of merged PRs as a proxy.
+NOTE 7. GHOST0 is the ghost work in the rework delay at the start. GENG starts at GHOST0 divided by REWTIM, so the delay
+NOTE    starts holding GHOST0 and the Level GHOST equals the content of the delay at every step. A start that is out of
+NOTE    balance with the other flows shows as a transient, never as a mismatch between GHOST and the delay.
+NOTE
+NOTE Why each scenario moves the outputs the way it does
+NOTE TESTGATE=1: a test gate catches defects before merge, so TGCUT lowers the defect fraction and less ghost work is made;
+NOTE it also adds TGDLY weeks to every review, so the review time REVTIM is longer.
+NOTE One more reviewer: review capacity REVIEWERS*REVRATE rises, PRs leave the backlog sooner and the review queue REVQ is smaller.
+NOTE Larger AGSHR: agent PRs are bigger (AGSIZE), slower to review (AGREV) and carry more defects (AGDEF), so capacity falls,
+NOTE the review time rises and more ghost work is made.
+NOTE PRCAP below 1: smaller agent PRs take less reviewer time, so capacity rises and the review queue is smaller.
+NOTE
+NOTE New work arriving
+A     ARRIVE.K=CLIP(TABHL(ARRTAB,TIME.K,0,38,1),ARRATE,USEARR,1) new work opened (UNITS: prs/week)
+T     ARRTAB=16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16/16 weekly new work, replaced from the Snapshot (UNITS: prs/week)
+C     ARRATE=16 new work per week when USEARR is 0 (UNITS: prs/week)
+C     USEARR=0 1 reads ARRTAB, 0 reads ARRATE (UNITS: dimensionless)
+R     OPENH.KL=ARRIVE.K*(1-AGSHR) human PRs opened (UNITS: prs/week)
+R     OPENA.KL=ARRIVE.K*AGSHR agent PRs opened (UNITS: prs/week)
+C     AGSHR=0.1 agent share of new PRs, 0 to 1 (UNITS: dimensionless)
+NOTE
+NOTE Waiting for review
+L     BACKLOG.K=BACKLOG.J+(DT)(OPENH.JK+OPENA.JK+REWK.JK-START.JK) PRs opened and not yet in review (UNITS: prs)
+N     BACKLOG=BKLG0 start state (UNITS: prs)
+C     BKLG0=20 PRs waiting at the start (UNITS: prs)
+R     START.KL=MIN(BACKLOG.K/DT,CAPAC.K) PRs that reach a reviewer, never more than the backlog holds (UNITS: prs/week)
+A     CAPAC.K=REVIEWERS*REVRATE/SIZEMX.K review capacity (UNITS: prs/week)
+C     REVIEWERS=10 people who review (UNITS: people)
+C     REVRATE=1.8 PRs of normal size one reviewer starts per week (UNITS: prs/people/week)
+A     SIZEMX.K=(1-AGSHR)+AGSHR*AGSIZE*PRCAP size of an average PR relative to a human PR (UNITS: dimensionless)
+C     AGSIZE=1.4 agent PR size relative to a human PR (UNITS: dimensionless)
+C     PRCAP=1 largest agent PR size allowed, as a fraction of the uncapped size (UNITS: dimensionless)
+NOTE
+NOTE In review and merged
+L     REVIEW.K=REVIEW.J+(DT)(START.JK-MERGE.JK) PRs in review (UNITS: prs)
+N     REVIEW=REV0 start state (UNITS: prs)
+C     REV0=9 PRs in review at the start (UNITS: prs)
+A     MRGFLO.K=MIN(REVIEW.K/DT,REVIEW.K/REVTIM.K) merge flow, never more than review holds (UNITS: prs/week)
+R     MERGE.KL=MRGFLO.K PRs merged (UNITS: prs/week)
+A     REVTIM.K=REVDLY*((1-AGSHR)+AGSHR*AGREV)+TESTGATE*TGDLY time from first review to merge (UNITS: week)
+C     REVDLY=0.5 human time from first review to merge (UNITS: week)
+C     AGREV=1.5 agent review time relative to human (UNITS: dimensionless)
+C     TESTGATE=0 1 adds a test gate before merge, 0 has none (UNITS: dimensionless)
+C     TGDLY=0.25 review time a test gate adds (UNITS: week)
+L     MERGED.K=MERGED.J+(DT)(MERGE.JK) PRs merged since the start (UNITS: prs)
+N     MERGED=0 nothing merged yet (UNITS: prs)
+NOTE
+NOTE Ghost work: defects found after merge come back as rework PRs
+A     DEFRAC.K=((1-AGSHR)+AGSHR*AGDEF)*DEFH*(1-TESTGATE*TGCUT) rework PRs made per PR merged (UNITS: dimensionless)
+C     DEFH=0.15 rework PRs made per merged human PR (UNITS: dimensionless)
+C     AGDEF=1.5 agent defect fraction relative to human (UNITS: dimensionless)
+C     TGCUT=0.4 share of defects a test gate removes (UNITS: dimensionless)
+R     GENG.KL=MRGFLO.K*DEFRAC.K rework PRs generated (UNITS: prs/week)
+N     GENG=GHOST0/REWTIM start state, so the delay starts holding GHOST0 (UNITS: prs/week)
+R     REWK.KL=DELAY3(GENG.JK,REWTIM) rework PRs that re-enter the backlog (UNITS: prs/week)
+C     REWTIM=2 time from merge to its rework PR (UNITS: week)
+L     GHOST.K=GHOST.J+(DT)(GENG.JK-REWK.JK) ghost work, rework generated and not yet reopened (UNITS: prs)
+N     GHOST=GHOST0 start state, the same as the content of the delay (UNITS: prs)
+C     GHOST0=5.4 ghost work at the start (UNITS: prs)
+NOTE
+NOTE Outputs
+A     MERGWK.K=MRGFLO.K merges per week (UNITS: prs/week)
+A     LEADTM.K=(BACKLOG.K+REVIEW.K)/MAX(MRGFLO.K,MINTP) lead time by Little's law (UNITS: week)
+A     REVQ.K=BACKLOG.K review queue, PRs waiting for a reviewer (UNITS: prs)
+A     RWSHR.K=REWK.JK/MAX(OPENH.JK+OPENA.JK+REWK.JK,MINTP) rework share of PRs entering the backlog (UNITS: dimensionless)
+C     MINTP=0.1 smallest throughput used as a divisor (UNITS: prs/week)
+NOTE
+NOTE Run control
+SPEC  DT=0.025/LENGTH=38/PRTPER=1/PLTPER=1 (UNITS: week)
+PRINT LEADTM,REVQ,MERGWK,GHOST,RWSHR
+PLOT  LEADTM=L/REVQ=Q/MERGWK=M/GHOST=G/RWSHR=R

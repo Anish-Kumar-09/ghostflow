@@ -1,0 +1,67 @@
+{
+  "data": {
+    "repository": {
+      "pullRequests": {
+        "pageInfo": { "hasNextPage": false, "endCursor": null },
+        "nodes": [
+          {
+            "number": 40,
+            "title": "Cache the weekly series",
+            "body": "Still in review.",
+            "createdAt": "2026-11-16T09:00:00Z",
+            "mergedAt": null,
+            "closedAt": null,
+            "additions": 60,
+            "deletions": 5,
+            "changedFiles": 2,
+            "author": { "login": "alice", "__typename": "User" },
+            "labels": { "nodes": [] },
+            "reviews": { "nodes": [{ "submittedAt": "2026-11-17T09:00:00Z" }] }
+          },
+          {
+            "number": 39,
+            "title": "Draft: try a new layout",
+            "body": "Nobody has looked at it yet.",
+            "createdAt": "2026-11-12T09:00:00Z",
+            "mergedAt": null,
+            "closedAt": null,
+            "additions": 300,
+            "deletions": 40,
+            "changedFiles": 9,
+            "author": { "login": "bob", "__typename": "User" },
+            "labels": { "nodes": [{ "name": "draft" }] },
+            "reviews": { "nodes": [] }
+          },
+          {
+            "number": 38,
+            "title": "Superseded by 40",
+            "body": "Closed without merging.",
+            "createdAt": "2026-11-10T09:00:00Z",
+            "mergedAt": null,
+            "closedAt": "2026-11-14T09:00:00Z",
+            "additions": 20,
+            "deletions": 2,
+            "changedFiles": 1,
+            "author": { "login": "alice", "__typename": "User" },
+            "labels": { "nodes": [] },
+            "reviews": { "nodes": [] }
+          },
+          {
+            "number": 37,
+            "title": "Fix the parser",
+            "body": "Merged.",
+            "createdAt": "2026-11-09T09:00:00Z",
+            "mergedAt": "2026-11-11T09:00:00Z",
+            "closedAt": "2026-11-11T09:00:00Z",
+            "additions": 10,
+            "deletions": 10,
+            "changedFiles": 1,
+            "author": { "login": "carol", "__typename": "User" },
+            "labels": { "nodes": [] },
+            "reviews": { "nodes": [{ "submittedAt": "2026-11-10T09:00:00Z" }] }
+          }
+        ]
+      }
+    }
+  }
+}

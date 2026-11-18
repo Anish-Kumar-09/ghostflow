@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { agentHeavySnapshot as pooledSource, at, hand, handSnapshot, HAND_WINDOW_START } from '../testing/hand-records.testutil.ts';
 import type { Snapshot } from '../snapshot.ts';
-import { endOfTraining, ghostStart, measureConstants, observeOpenState, startOfWindow } from './measure.ts';
+import { ABTIM_MIN, ABTIM_NEUTRAL, endOfTraining, ghostStart, measureConstants, observeOpenState, startOfWindow } from './measure.ts';
 import { MIN_AGENT_PRS, pooledMultipliers, resolveMultipliers } from './pooled.ts';
 import { holdoutView, trainingView } from './views.ts';
 
@@ -200,5 +200,79 @@ describe('pooled multipliers (criterion 4.3)', () => {
   it('a pool Snapshot is read through its training view: agent PRs after the split do not qualify it', () => {
     // All 24 agent PRs are opened in weeks 0 and 1, so a split of 4 weeks keeps them; a pool at split 4 is not empty.
     expect(pooledMultipliers([pooledSource('o/big')], 4).from).toBe(1);
+  });
+});
+
+describe('ABSHR and ABTIM: PRs closed without merging (backtest-v2 2.4)', () => {
+  /**
+   * Split 4. In the training weeks, closed without merge: human #1 (72 h), #2 (168 h), #3 (336 h) and agent #4 (24 h).
+   * Merged: human #5, #6, #8, #9 and agent #7. So 9 PRs closed; 4 of them unmerged.
+   * ABSHR = 4/9 (human 3/7, agent 1/2). Medians: all (72 + 168) / 2 = 120 h, human 168 h, agent 24 h.
+   * Not counted: #10 (closed unmerged in week 5, after the split), #11 (created after the split), #12 (still open).
+   */
+  function abandonSnapshot(): Snapshot {
+    return handSnapshot('o/abandon', [
+      hand({ number: 1, author: 'alice', created: at(0, 0), closed: at(0, 3) }),
+      hand({ number: 2, author: 'alice', created: at(0, 1), closed: at(1, 1) }),
+      hand({ number: 3, author: 'bob', created: at(1, 0), closed: at(3, 0) }),
+      hand({ number: 4, author: 'Copilot', created: at(1, 0), closed: at(1, 1) }),
+      hand({ number: 5, author: 'alice', created: at(1, 0), merged: at(1, 2) }),
+      hand({ number: 6, author: 'bob', created: at(1, 1), merged: at(2, 0) }),
+      hand({ number: 7, author: 'Copilot', created: at(2, 0), merged: at(2, 1) }),
+      hand({ number: 8, author: 'carol', created: at(2, 1), merged: at(3, 1) }),
+      hand({ number: 9, author: 'carol', created: at(3, 0), merged: at(3, 2) }),
+      hand({ number: 10, author: 'dave', created: at(2, 0), closed: at(5, 0) }),
+      hand({ number: 11, author: 'dave', created: at(5, 0), closed: at(5, 1) }),
+      hand({ number: 12, author: 'dave', created: at(0, 0) }),
+    ]);
+  }
+
+  it('measures the share of closed PRs that closed unmerged and the median weeks to close, split agent and human', () => {
+    const measured = measureConstants(trainingView(abandonSnapshot(), 4));
+    expect(measured.ABSHR).toBeCloseTo(4 / 9, 12);
+    expect(measured.ABTIM).toBeCloseTo(120 / 168, 12);
+    const { all, agent, human } = measured.abandonment;
+    expect([all.closed, all.closedUnmerged]).toEqual([9, 4]);
+    expect([agent.closed, agent.closedUnmerged, agent.share]).toEqual([2, 1, 0.5]);
+    expect([human.closed, human.closedUnmerged]).toEqual([7, 3]);
+    expect(human.share).toBeCloseTo(3 / 7, 12);
+    expect(all.medianCloseWeeks).toBeCloseTo(120 / 168, 12);
+    expect(human.medianCloseWeeks).toBeCloseTo(1, 12);
+    expect(agent.medianCloseWeeks).toBeCloseTo(24 / 168, 12);
+  });
+
+  it('reads the training weeks only: what happens after the split changes neither constant', () => {
+    const base = abandonSnapshot();
+    const changed = handSnapshot('o/abandon', [
+      ...base.records
+        .filter((r) => r.number !== 10 && r.number !== 11)
+        .map((r) => hand({ number: r.number, author: r.authorLogin, created: r.createdAt, merged: r.mergedAt, closed: r.closedAt })),
+      hand({ number: 10, author: 'dave', created: at(2, 0), closed: at(4, 0) }),
+      hand({ number: 11, author: 'dave', created: at(6, 0), closed: at(6, 1) }),
+      hand({ number: 13, author: 'dave', created: at(7, 0), closed: at(9, 0) }),
+    ]);
+    const a = measureConstants(trainingView(base, 4));
+    const b = measureConstants(trainingView(changed, 4));
+    expect([b.ABSHR, b.ABTIM, b.abandonment]).toEqual([a.ABSHR, a.ABTIM, a.abandonment]);
+  });
+
+  it('raises a median close time below ABTIM_MIN to ABTIM_MIN and reports the measured value', () => {
+    const snapshot = handSnapshot('o/fast', [
+      hand({ number: 1, author: 'alice', created: at(0, 0), closed: at(0, 1) }),
+      hand({ number: 2, author: 'alice', created: at(0, 0), merged: at(0, 2) }),
+    ]);
+    const measured = measureConstants(trainingView(snapshot, 4));
+    expect(measured.ABSHR).toBe(0.5);
+    expect(measured.ABTIM).toBe(ABTIM_MIN);
+    expect(measured.abandonment.all.medianCloseWeeks).toBeCloseTo(1 / 7, 12);
+  });
+
+  it('is 0 and the neutral time when nothing closed without merging', () => {
+    const snapshot = handSnapshot('o/none', [hand({ number: 1, author: 'alice', created: at(0, 0), merged: at(0, 2) })]);
+    const measured = measureConstants(trainingView(snapshot, 4));
+    expect([measured.ABSHR, measured.ABTIM]).toEqual([0, ABTIM_NEUTRAL]);
+    expect(measured.abandonment.all.medianCloseWeeks).toBeNull();
+    const empty = measureConstants(trainingView(handSnapshot('o/empty', []), 4));
+    expect([empty.ABSHR, empty.ABTIM, empty.abandonment.all.share]).toEqual([0, ABTIM_NEUTRAL, null]);
   });
 });

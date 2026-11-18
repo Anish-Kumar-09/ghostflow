@@ -1,5 +1,5 @@
 /**
- * One closed or merged pull request, reduced to the fields that calibration uses. The record holds
+ * One merged, closed or still-open pull request (mergedAt and closedAt null), reduced to the fields that calibration uses. The record holds
  * no title or body and no other free text (requirement 2.6). The body is read once at parse time
  * for the footer and the links; titles are kept only as SHA-256 hashes, so a revert can be matched
  * to its original.

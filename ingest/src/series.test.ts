@@ -49,6 +49,45 @@ const RECORDS: PrRecord[] = [
   }),
 ];
 
+describe('buildSeries with PRs closed without merging and PRs still open (backtest-v2 2.2)', () => {
+  const records: PrRecord[] = [
+    // Merged in week 0: closedAt equals mergedAt, and it is not "closed unmerged".
+    pr({ number: 1, createdAt: '2026-02-17T00:00:00Z', mergedAt: '2026-02-18T00:00:00Z', closedAt: '2026-02-18T00:00:00Z' }),
+    // Closed unmerged in week 0 after 48 hours (human) and after 12 hours (agent).
+    pr({ number: 2, createdAt: '2026-02-17T00:00:00Z', closedAt: '2026-02-19T00:00:00Z' }),
+    pr({ number: 3, authorLogin: 'Copilot', createdAt: '2026-02-18T00:00:00Z', closedAt: '2026-02-18T12:00:00Z' }),
+    // Closed unmerged in week 4, after 31 days.
+    pr({ number: 4, createdAt: '2026-02-17T00:00:00Z', closedAt: '2026-03-20T00:00:00Z' }),
+    // Still open at asOf: created in week 3, no merge and no close.
+    pr({ number: 5, createdAt: '2026-03-10T00:00:00Z' }),
+  ];
+  const series = buildSeries(classify(records, DEFAULT_CONFIG), WINDOW_START);
+
+  it('counts PRs closed without merging in the week of the close, split agent and human, and not merged PRs', () => {
+    expect(series[0]?.closedUnmerged).toEqual({ all: 2, agent: 1, human: 1 });
+    expect(series[4]?.closedUnmerged).toEqual({ all: 1, agent: 0, human: 1 });
+    expect(series.reduce((total, week) => total + week.closedUnmerged.all, 0)).toBe(3);
+    expect(series[0]?.merged.all).toBe(1);
+  });
+
+  it('takes the median hours from creation to close of the PRs closed unmerged, null when none', () => {
+    expect(series[0]?.medianCloseHours).toEqual({ all: 30, agent: 12, human: 48 });
+    expect(series[4]?.medianCloseHours).toEqual({ all: 744, agent: null, human: 744 });
+    expect(series[1]?.medianCloseHours).toEqual({ all: null, agent: null, human: null });
+  });
+
+  it('counts an open PR in openAtEnd from the week it was created to the last week, and nowhere else', () => {
+    const counts = series.map((week) => week.openAtEnd.all);
+    // #1 merged and #2, #3 closed in week 0, so only #4 is open at its end; #5 joins it in week 3; #4 closes in week 4.
+    expect(counts.slice(0, 3)).toEqual([1, 1, 1]);
+    expect(counts[3]).toBe(2);
+    for (let week = 4; week < 39; week += 1) expect(counts[week], `week ${week}`).toBe(1);
+    expect(series[3]?.opened.all).toBe(1);
+    expect(series.reduce((total, week) => total + week.opened.all, 0)).toBe(5);
+    expect(series.reduce((total, week) => total + week.merged.all, 0)).toBe(1);
+  });
+});
+
 describe('buildSeries', () => {
   const series = buildSeries(classify(RECORDS, DEFAULT_CONFIG), WINDOW_START);
 

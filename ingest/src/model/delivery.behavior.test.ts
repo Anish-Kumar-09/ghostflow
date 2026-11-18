@@ -30,11 +30,11 @@ const LEVELS = ['BACKLOG', 'REVIEW', 'MERGED', 'GHOST'] as const;
 
 describe('Delivery_Model equilibrium (3.6)', () => {
   /**
-   * Human-only PRs, 17 new PRs a week and a defect fraction of 0.15: the flow into review is 17 / (1 - 0.15) = 20 a week.
+   * Without abandonment (ABSHR 0; the equilibrium with abandonment is in delivery.abandon.test.ts). Human-only PRs, 17 new PRs a week and a defect fraction of 0.15: the flow into review is 17 / (1 - 0.15) = 20 a week.
    * Capacity is 10 reviewers x 2 = 20 a week, review takes 0.5 week (REV0 = 20 x 0.5 = 10), and the delay holds
    * 0.15 x 20 x REWTIM 2 = 6 (GHOST0).
    */
-  const BALANCED = { AGSHR: 0, ARRATE: 17, REVRATE: 2, REVIEWERS: 10, BKLG0: 10, REV0: 10, GHOST0: 6, USEARR: 0 };
+  const BALANCED = { AGSHR: 0, ABSHR: 0, ARRATE: 17, REVRATE: 2, REVIEWERS: 10, BKLG0: 10, REV0: 10, GHOST0: 6, USEARR: 0 };
 
   it('keeps every Level flat when the start state balances the flows', () => {
     const result = ok({ overrides: BALANCED });

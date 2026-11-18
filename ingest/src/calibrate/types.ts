@@ -1,20 +1,39 @@
+import type { Abandonment } from './measure.ts';
 import type { ErrorReport } from './metrics.ts';
 import type { StartConstants } from './model-run.ts';
 
 export type Verdict = 'beats-baseline' | 'does-not';
 
+/** One earlier calibration of the same repository, copied from its file (backtest-v2 requirement 2.5). */
+export interface HistoryEntry {
+  readonly version: number;
+  /** The commit that holds that calibration file. */
+  readonly commit: string;
+  readonly verdict: Verdict;
+  readonly holdoutWipMape: number | null;
+  readonly holdoutMergesMape: number | null;
+}
+
 /** The content of `data/repos/<owner>__<name>.calibration.json` (requirement 4.6). */
 export interface Calibration {
   readonly repo: string;
+  /** 2 for the backtest v2 calibration: open PRs fetched, abandon outflow, version and history. */
+  readonly version: number;
+  /** The earlier calibrations of this repository, oldest first. Each of them read the holdout window once. */
+  readonly history: readonly HistoryEntry[];
+  /** A sentence saying that the holdout window was seen before and what changed. */
+  readonly historyNote: string;
   /** SHA-256 of the Snapshot text this calibration was made from. */
   readonly snapshotHash: string;
   readonly engineVersion: number;
   readonly settings: { readonly trainWeeks: number; readonly holdoutWeeks: number };
   /**
    * Measured and fitted constants of the Training_Window: `ARRATE`, `AGSHR`, `REVIEWERS`, `DEFH`, `AGSIZE`,
-   * `AGREV`, `AGDEF` (measured or pooled) and `REVRATE`, `REVDLY`, `REWTIM` (fitted).
+   * `AGREV`, `AGDEF` (measured or pooled), `ABSHR`, `ABTIM` (measured) and `REVRATE`, `REVDLY`, `REWTIM` (fitted).
    */
   readonly constants: Readonly<Record<string, number>>;
+  /** Share and median time of PRs closed without merging in the training weeks, for all, agent and human PRs. `ABSHR` and `ABTIM` in `constants` come from `all`. */
+  readonly abandonment: Abandonment;
   /** The constants that came from the pool of Snapshots, not from this repository. */
   readonly pooled: readonly string[];
   /** How many Snapshots the pooled values were averaged over. 0 with a non-empty `pooled` means the neutral value 1. */

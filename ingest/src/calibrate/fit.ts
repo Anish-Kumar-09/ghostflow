@@ -6,7 +6,7 @@ import type { TrainingView } from './views.ts';
 import type { Multipliers } from './pooled.ts';
 
 /** The measured constants a model run needs, with the agent multipliers resolved (own or pooled). */
-export type FixedConstants = Pick<Measured, 'ARRATE' | 'AGSHR' | 'REVIEWERS' | 'DEFH'> & Multipliers;
+export type FixedConstants = Pick<Measured, 'ARRATE' | 'AGSHR' | 'REVIEWERS' | 'DEFH' | 'ABSHR' | 'ABTIM'> & Multipliers;
 
 export function fixedConstants(measured: Measured, multipliers: Multipliers): FixedConstants {
   return {
@@ -14,6 +14,8 @@ export function fixedConstants(measured: Measured, multipliers: Multipliers): Fi
     AGSHR: measured.AGSHR,
     REVIEWERS: measured.REVIEWERS,
     DEFH: measured.DEFH,
+    ABSHR: measured.ABSHR,
+    ABTIM: measured.ABTIM,
     AGSIZE: multipliers.AGSIZE,
     AGREV: multipliers.AGREV,
     AGDEF: multipliers.AGDEF,

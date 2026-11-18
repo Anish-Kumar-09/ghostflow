@@ -60,7 +60,7 @@ describe('the Delivery_Model file (engine/models/delivery.dyn)', () => {
     const listing = listGivenConstants(checked.model);
     for (const entry of listing) expect(entry.description, entry.name).not.toBe('');
     const names = listing.map((e) => e.name);
-    for (const name of ['AGSHR', 'REVIEWERS', 'PRCAP', 'TESTGATE', 'AGSIZE', 'AGREV', 'AGDEF', 'ARRATE', 'USEARR', 'BKLG0', 'REV0', 'GHOST0']) {
+    for (const name of ['AGSHR', 'REVIEWERS', 'PRCAP', 'TESTGATE', 'AGSIZE', 'AGREV', 'AGDEF', 'ARRATE', 'USEARR', 'BKLG0', 'REV0', 'GHOST0', 'ABSHR', 'ABTIM']) {
       expect(names, name).toContain(name);
     }
   });

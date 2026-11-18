@@ -1,0 +1,58 @@
+import { readFileSync } from 'node:fs';
+import { describe, expect, it } from 'vitest';
+
+const read = (name: string): string => readFileSync(new URL(`./styles/${name}`, import.meta.url), 'utf8');
+const base = read('base.css');
+const results = read('results.css');
+
+/** The value of a custom property in `:root`. */
+function token(name: string): string {
+  const match = new RegExp(`--${name}:\\s*(#[0-9a-fA-F]{6})`).exec(base);
+  if (match?.[1] === undefined) throw new Error(`no token --${name}`);
+  return match[1];
+}
+
+function luminance(hex: string): number {
+  const channel = (offset: number) => {
+    const value = Number.parseInt(hex.slice(offset, offset + 2), 16) / 255;
+    return value <= 0.03928 ? value / 12.92 : ((value + 0.055) / 1.055) ** 2.4;
+  };
+  return 0.2126 * channel(1) + 0.7152 * channel(3) + 0.0722 * channel(5);
+}
+
+function contrast(a: string, b: string): number {
+  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
+  return (light + 0.05) / (dark + 0.05);
+}
+
+describe('theme tokens (criterion 8.2)', () => {
+  const surfaces = ['bg', 'surface', 'surface-2'];
+
+  it('gives text at least 4.5 to 1 on every surface', () => {
+    for (const text of ['text', 'muted', 'accent', 'ghost']) {
+      for (const surface of surfaces) expect(contrast(token(text), token(surface)), `${text} on ${surface}`).toBeGreaterThanOrEqual(4.5);
+    }
+    expect(contrast(token('accent-ink'), token('accent'))).toBeGreaterThanOrEqual(4.5);
+  });
+
+  it('gives control borders and graphics at least 3 to 1 on every surface', () => {
+    for (const surface of surfaces) {
+      expect(contrast(token('line-strong'), token(surface)), `line-strong on ${surface}`).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('gives the line printer text at least 4.5 to 1 on black', () => {
+    const green = /\.printer pre \{[^}]*color:\s*(#[0-9a-fA-F]{6})/.exec(results)?.[1];
+    expect(green).toBeDefined();
+    expect(contrast(green ?? '#000000', '#000000')).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe('chart styles (criterion 4.2)', () => {
+  it('tells the two series apart by line style as well as colour', () => {
+    const baseline = /\.series\.baseline \{([^}]*)\}/.exec(results)?.[1] ?? '';
+    const scenario = /\.series\.scenario \{([^}]*)\}/.exec(results)?.[1] ?? '';
+    expect(baseline).toContain('stroke-dasharray');
+    expect(scenario).not.toContain('stroke-dasharray');
+  });
+});

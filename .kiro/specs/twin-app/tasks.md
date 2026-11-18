@@ -73,13 +73,13 @@ These tasks build the app in `web/` and the two functions in `api/` as design.md
     - `TwinView.tsx`, `PipelineDiagram.tsx` (Backlog, Review, Merged, Ghost work loop, week selector), `SourceTag.tsx`, `describe-calibration.ts`, `CalibrationCard.tsx`. Tests: values at the chosen week equal `readAt` of the Baseline and each has a Source_Tag; the card shows training, holdout and naive errors with weeks scored, a pooled constant by name, "not measurable" for `null`, the three limits of 2.4, and a `does-not` verdict at the same size as a pass.
     - _Requirements: 2.1, 2.2, 2.3, 2.4, 2.5_
 
-- [ ] 6. Build the scenario lab, the results and the explanation panel [routine]
+- [x] 6. Build the scenario lab, the results and the explanation panel [routine]
   - Design: "Components and Interfaces", "Testing Strategy" (components).
   - _Requirements: 2.5, 3.1, 3.2, 3.3, 3.5, 3.6, 4.1, 4.2, 4.3, 4.6, 5.1, 5.3, 5.4_
-  - [ ] 6.1 Scenario lab and the what-if box
+  - [x] 6.1 Scenario lab and the what-if box
     - `ScenarioLab.tsx` (four preset buttons, a control for each constant with calibrated value beside it, reset), `AskBox.tsx`, `api-client.ts`. Tests: each preset sets the controls and runs; a slider outside the range cannot be set; with `fetch` failing the box is replaced by the no-AI notice and the presets still work; with a stubbed `ok` reply the controls change and the understood and rejected parts are shown.
     - _Requirements: 3.1, 3.2, 3.3, 3.5, 3.6_
-  - [ ] 6.2 Results, line printer and the explanation
+  - [x] 6.2 Results, line printer and the explanation
     - `LineChart.tsx`, `ResultsPanel.tsx`, `DeltaTable.tsx`, `LinePrinter.tsx`, `ExplanationPanel.tsx`. Tests: four charts, each with a title, two Run_IDs, dashed versus solid series and a table of its plotted points; the delta table equals `compare`; the toggle shows the `linePrint` text unchanged; the results header repeats a `does-not` verdict; the explanation shows citations, labels templated text, keeps the template when `fetch` fails or when a stubbed reply carries an invented number, and re-checks a valid model reply before it shows it.
     - _Requirements: 2.5, 4.1, 4.2, 4.3, 4.6, 5.1, 5.3, 5.4_
 

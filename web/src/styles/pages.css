@@ -31,7 +31,11 @@
 .site-footer {
   max-width: 1120px;
   margin: 0 auto;
-  padding: 1.5rem clamp(1rem, 4vw, 2.5rem) 3rem;
+  padding: 0 clamp(1rem, 4vw, 2.5rem) 3rem;
+}
+
+.site-footer p {
+  padding-top: 1.5rem;
   border-top: 1px solid var(--line);
 }
 
@@ -66,7 +70,7 @@
 }
 
 .hero h1 {
-  max-width: 20ch;
+  max-width: 24ch;
 }
 
 .eyebrow {
@@ -149,6 +153,7 @@
 
 .verdict-line strong {
   color: var(--text);
+  font-weight: 600;
 }
 
 /* Twin view */

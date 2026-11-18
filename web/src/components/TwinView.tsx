@@ -1,22 +1,26 @@
 import { useId, useMemo, useState } from 'react';
 import type { CheckedModel } from '@reality-twin/engine';
-import type { TwinRepo } from '../data/types.ts';
+import type { ParameterSpec, TwinRepo } from '../data/types.ts';
 import { count, wholePercent } from '../format.ts';
 import { hrefOf, type AppLocation } from '../router.ts';
 import { DEFAULT_WEEKS, runScenario } from '../twin/run-scenario.ts';
 import { CalibrationCard } from './CalibrationCard.tsx';
 import { PipelineDiagram } from './PipelineDiagram.tsx';
+import { ScenarioWorkspace } from './ScenarioWorkspace.tsx';
 import { SourceTag } from './SourceTag.tsx';
 import { VerdictBadge } from './VerdictBadge.tsx';
 
 export interface TwinViewProps {
   readonly twin: TwinRepo;
   readonly model: CheckedModel;
+  readonly parameters: readonly ParameterSpec[];
+  /** False on the judge path, which makes no request to the functions. */
+  readonly aiEnabled?: boolean;
   readonly navigate: (location: AppLocation) => void;
 }
 
-/** One repository: its pipeline with the Baseline values at a chosen week, and its calibration card. */
-export function TwinView({ twin, model, navigate }: TwinViewProps) {
+/** One repository: its pipeline at a chosen week, its calibration card, and the scenario lab with results and explanation. */
+export function TwinView({ twin, model, parameters, aiEnabled = true, navigate }: TwinViewProps) {
   const [week, setWeek] = useState(0);
   const weekId = useId();
   const { baseline } = useMemo(() => runScenario(twin, model, {}), [twin, model]);
@@ -73,6 +77,7 @@ export function TwinView({ twin, model, navigate }: TwinViewProps) {
       </section>
 
       <CalibrationCard calibration={calibration} asOf={twin.asOf} />
+      <ScenarioWorkspace twin={twin} model={model} parameters={parameters} aiEnabled={aiEnabled} />
     </>
   );
 }

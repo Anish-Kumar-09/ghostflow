@@ -69,7 +69,7 @@ export function App({ data }: { readonly data: TwinData }) {
       twin === undefined ? (
         <NotFound name={location.repo ?? ''} onBack={home} />
       ) : (
-        <TwinView key={twin.repo} twin={twin} model={model} navigate={navigate} />
+        <TwinView key={twin.repo} twin={twin} model={model} parameters={data.parameters} navigate={navigate} />
       );
   }
 

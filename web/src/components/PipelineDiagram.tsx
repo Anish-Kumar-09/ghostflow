@@ -34,7 +34,7 @@ export function PipelineDiagram({ baseline, week }: PipelineDiagramProps) {
         <Figure label="In review" variable="REVIEW" unit="PRs" {...at} />
       </div>
       <div className="flow flow-merge">
-        <Figure label="Merged" variable="MERGE" unit="PRs/week" {...at} />
+        <Figure label="Merging" variable="MERGE" unit="PRs/week" {...at} />
         <span className="flow-arrow" aria-hidden="true" />
       </div>
       <div className="stock stock-merged">

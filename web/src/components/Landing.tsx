@@ -2,7 +2,7 @@ import type { MouseEvent } from 'react';
 import type { TwinRepo } from '../data/types.ts';
 import { count, wholePercent } from '../format.ts';
 import { hrefOf, type AppLocation } from '../router.ts';
-import { verdictLabel, verdictWords } from '../twin/verdict.ts';
+import { verdictWords } from '../twin/verdict.ts';
 
 export interface LandingProps {
   readonly repos: readonly TwinRepo[];
@@ -68,7 +68,7 @@ export function Landing({ repos, navigate }: LandingProps) {
                   </div>
                 </dl>
                 <p className={`verdict-line ${repo.calibration.verdict}`}>
-                  <strong>{verdictLabel(repo.calibration)}.</strong> {verdictWords(repo.calibration)}
+                  <strong>{verdictWords(repo.calibration)}</strong>
                 </p>
               </li>
             );

@@ -6,8 +6,22 @@ export type TagSource =
 /** The first characters of a Run_ID: enough to tell two runs apart on screen. */
 export const SHORT_RUN_ID_LENGTH = 8;
 
+/** The short form of a Run_ID. A change cites two runs as `a..b`, and each side is shortened. */
 export function shortRunId(runId: string): string {
-  return runId.slice(0, SHORT_RUN_ID_LENGTH);
+  return runId
+    .split('..')
+    .map((part) => part.slice(0, SHORT_RUN_ID_LENGTH))
+    .join('..');
+}
+
+/** A Run_ID alone, as a short chip with the full ID in its text for a screen reader. */
+export function RunTag({ runId }: { readonly runId: string }) {
+  return (
+    <code className="tag" title={`Run ${runId}`}>
+      {shortRunId(runId)}
+      <span className="visually-hidden"> (full Run_ID {runId})</span>
+    </code>
+  );
 }
 
 /**

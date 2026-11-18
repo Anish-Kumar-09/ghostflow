@@ -45,8 +45,8 @@ export function baselineOverrides(twin: TwinRepo): Record<string, number> {
   return { PRCAP: 1, TESTGATE: 0, ...constants, ...forecast, USEARR: 0 };
 }
 
-function runOnce(model: CheckedModel, weeks: number, overrides: Readonly<Record<string, number>>): RunResult {
-  const outcome = run(model, { seed: 0, length: weeks, prtper: 0, pltper: 0, overrides });
+function runOnce(model: CheckedModel, weeks: number, overrides: Readonly<Record<string, number>>, pltper = 0): RunResult {
+  const outcome = run(model, { seed: 0, length: weeks, prtper: 0, pltper, overrides });
   if (!outcome.ok) throw new Error(`simulation failed: ${outcome.error.code}: ${outcome.error.message}`);
   return outcome.result;
 }
@@ -60,6 +60,7 @@ export function runScenario(
   model: CheckedModel,
   overrides: Readonly<Record<string, number>> = {},
   weeks: number = DEFAULT_WEEKS,
+  pltper = 0,
 ): ScenarioRuns {
   if (!Number.isInteger(weeks) || weeks < 1 || weeks > MAX_WEEKS) {
     throw new Error(`Expected weeks from 1 to ${MAX_WEEKS}, but found ${weeks}.`);
@@ -67,7 +68,23 @@ export function runScenario(
   const checked = checkOverrides(overrides);
   const base = baselineOverrides(twin);
   return {
-    baseline: runOnce(model, weeks, base),
-    scenario: runOnce(model, weeks, { ...base, ...checked }),
+    baseline: runOnce(model, weeks, base, pltper),
+    scenario: runOnce(model, weeks, { ...base, ...checked }, pltper),
   };
+}
+
+/** The line printer needs plot data, which the engine records only when PLTPER is above 0. */
+export const PLOT_PERIOD = 1;
+
+/**
+ * The same two runs as `runScenario` with a plot interval of one week, so that `linePrint` has data. PLTPER is part of a
+ * run's identity, so these runs have Run_IDs of their own; their values at whole weeks equal those of the plain runs.
+ */
+export function runPlotted(
+  twin: TwinRepo,
+  model: CheckedModel,
+  overrides: Readonly<Record<string, number>> = {},
+  weeks: number = DEFAULT_WEEKS,
+): ScenarioRuns {
+  return runScenario(twin, model, overrides, weeks, PLOT_PERIOD);
 }

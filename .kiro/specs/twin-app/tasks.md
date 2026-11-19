@@ -103,16 +103,16 @@ These tasks build the app in `web/` and the two functions in `api/` as design.md
     - Component tests with `fetch` replaced by a function that fails the test if it is called for anything but a static file: `Next` four times moves through the four steps, applies the two presets, ends on three ghost lanes and shows the verdict at step 2 for a `beats-baseline` repository and for a `does-not` one; a step number in the URL opens that step; exit returns to the normal flow.
     - _Requirements: 7.1, 7.2, 7.3_
 
-- [ ] 9. Build, smoke test and accessibility pass [routine]
+- [x] 9. Build, smoke test and accessibility pass [routine]
   - Requires twin-core task 7 (the three repositories in `data/repos/`). If `data/repos/` is empty, stop and report.
   - _Requirements: 1.4, 7.3, 8.1, 8.2, 8.4_
-  - [ ] 9.1 Build
+  - [x] 9.1 Build
     - Run `npm run build` at the repository root and fix what it shows. Check that `web/dist` holds the app, that no file in it contains a PR title, body or key, and that the bundle holds no more than the Twin_Data counts and Calibration_Files. Add `web/dist` to `.gitignore` if it is not there.
     - _Requirements: 1.4, 8.4_
-  - [ ] 9.2 Playwright smoke test of `/?judge=1`
+  - [x] 9.2 Playwright smoke test of `/?judge=1`
     - Add `@playwright/test` and `web/playwright.config.ts` (serves the production build with `vite preview`, with no `LLM_*` variables), the script `"e2e": "playwright test -c web"`, and `web/e2e/judge.spec.ts`: open `/?judge=1`, pass the four steps with `Next`, see the verdict text on step 2 and three ghost lanes at the end, and fail on any request that is not same-origin. Install the browser with `npx playwright install chromium`.
     - _Requirements: 7.3, 8.4_
-  - [ ] 9.3 Accessibility pass and record
+  - [x] 9.3 Accessibility pass and record
     - Add `@axe-core/playwright` and `web/e2e/a11y.spec.ts` with the script `"a11y": "playwright test -c web e2e/a11y.spec.ts"`: the WCAG 2.1 A and AA rules on the landing, twin view, results and each judge step, at 1280 px and 375 px, with no serious or critical violation; plus an assertion that the page has no sideways scroll at 375 px. Fix every violation in the app, not in the test. Run the Lighthouse accessibility category once by hand if Chrome is available. Run `npm run verify`, `npm run e2e` and `npm run a11y`, and append the three results to `docs/kiro/log.md`.
     - _Requirements: 8.1, 8.2_
 

@@ -20,9 +20,11 @@
     "build": "tsc -b && npm run build -w web",
     "typecheck": "tsc -b",
     "verify": "npm run typecheck && npm test",
-    "e2e": "playwright test -c web"
+    "e2e": "playwright test -c web",
+    "a11y": "playwright test -c web e2e/a11y.spec.ts"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
     "@playwright/test": "^1.65.1",
     "@types/node": "^22.20.5",
     "fast-check": "^4.10.2",

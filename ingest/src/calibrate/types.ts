@@ -1,4 +1,4 @@
-import type { Abandonment } from './measure.ts';
+import type { Abandonment, StaleOpenPrs } from './measure.ts';
 import type { ErrorReport } from './metrics.ts';
 import type { StartConstants } from './model-run.ts';
 
@@ -42,6 +42,11 @@ export interface Calibration {
   readonly start: { readonly training: StartConstants; readonly holdout: StartConstants };
   /** Measurements of the present, for `simulate`. They change none of the fitted constants (design, Calibration step 5). */
   readonly forecast: StartConstants & { readonly ARRATE: number };
+  /**
+   * The open PRs left out of forecast.BKLG0 and forecast.REV0 because they were older than the stale cutoff (the 95th percentile
+   * of the time to merge in the training weeks). Null when no PR merged in training. Not an override: forecast alone feeds the runs.
+   */
+  readonly staleOpen: StaleOpenPrs | null;
   readonly trainingError: ErrorReport;
   readonly holdoutError: ErrorReport;
   /** The naive baseline: the mean of the last 4 training weeks repeated for every holdout week. */

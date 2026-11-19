@@ -1,6 +1,7 @@
 import { useId, useMemo, useState } from 'react';
 import type { CheckedModel } from '@reality-twin/engine';
 import type { TwinRepo } from '../data/types.ts';
+import { count, fixed1 } from '../format.ts';
 import { PIPELINE_LAST_WEEK, runScenario } from '../twin/run-scenario.ts';
 import { PipelineDiagram } from './PipelineDiagram.tsx';
 import { RunId } from './SourceTag.tsx';
@@ -24,8 +25,7 @@ export function PipelinePanel({ twin, model }: { readonly twin: TwinRepo; readon
         week; an arrow is the average flow during that week.
       </p>
       <p className="small muted">
-        Week 0 holds every PR still open at the snapshot, including old ones, so the first weeks can merge faster or slower
-        than the recent weekly rate. A PR counts as reviewed at its first review of any kind, from a person or a bot.
+        {staleOpenSentence(twin)} A PR counts as reviewed at its first review of any kind, from a person or a bot.
       </p>
       <div className="week-picker">
         <label htmlFor={weekId}>Week</label>
@@ -48,4 +48,17 @@ export function PipelinePanel({ twin, model }: { readonly twin: TwinRepo; readon
       </p>
     </section>
   );
+}
+
+/**
+ * One line on what the start state left out: the open PRs older than the stale cutoff, which calibration.staleOpen counts
+ * and which are not in BKLG0 or REV0. The cutoff is the 95th percentile of the time to merge in the training weeks.
+ */
+export function staleOpenSentence(twin: TwinRepo): string {
+  const stale = twin.calibration.staleOpen;
+  if (stale === null || stale === undefined) return 'Week 0 holds the PRs open at the snapshot.';
+  const cutoff = `older than ${fixed1(stale.cutoffWeeks)} weeks, the 95th percentile of the time to merge in the training weeks`;
+  if (stale.stale === 0) return `Week 0 holds the ${count(stale.openPrs)} PRs open at the snapshot; none is ${cutoff}.`;
+  const noun = stale.stale === 1 ? 'stale open PR' : 'stale open PRs';
+  return `Week 0 leaves out ${count(stale.stale)} ${noun} (of ${count(stale.openPrs)} open at the snapshot), ${stale.stale === 1 ? 'which is' : 'which are'} ${cutoff}.`;
 }

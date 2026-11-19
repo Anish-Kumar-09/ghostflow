@@ -91,7 +91,7 @@ describe('Twin view (criteria 2.1, 2.2)', () => {
         const trace = value.getAttribute('title') ?? '';
         expect(trace).toContain(baseline.runId);
         expect(trace).toContain(variable);
-        expect(trace).toContain(week +week);
+        expect(trace).toContain(`week ${week}`);
         expect(value.getAttribute('tabindex')).toBe('0');
         expect(value.querySelector('.visually-hidden')?.textContent).toContain(trace);
       }

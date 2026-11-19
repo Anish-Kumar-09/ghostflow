@@ -168,16 +168,96 @@ export function measureConstants(view: TrainingView): Measured {
  * everything that happened after the split, so a state at the split is exactly what was known then.
  */
 export function observeOpenState(view: TrainingView, atMs: number): OpenState {
+  return splitOpenState(view, atMs, Number.POSITIVE_INFINITY).fresh;
+}
+
+/** Share of merged PRs that merge within the stale cutoff: the cutoff is this percentile of the time to merge. */
+export const STALE_PERCENTILE = 0.95;
+
+/**
+ * Open PRs older than the stale cutoff at the moment the start state is taken. They stay in the Calibration_File as a
+ * count, so the twin says what it left out, but they are not counted in `BKLG0` or `REV0`.
+ */
+export interface StaleOpenPrs {
+  /** The percentile of the time to merge that sets the cutoff. */
+  readonly percentile: number;
+  /** The cutoff in weeks: that percentile of the weeks from creation to merge of the PRs merged in the training weeks. */
+  readonly cutoffWeeks: number;
+  /** PRs open at the start state's moment, all ages. */
+  readonly openPrs: number;
+  /** Open PRs older than the cutoff, with and without a first review. */
+  readonly stale: number;
+  readonly staleWaiting: number;
+  readonly staleInReview: number;
+}
+
+/**
+ * The cutoff of a stale open PR, in weeks: the 95th percentile (nearest rank) of the weeks from creation to merge of the
+ * PRs merged in the view. It reads the training view only, so it never sees a merge from the holdout weeks. Null when no
+ * PR merged in the view. A PR created in training and merged only after the split counts as unmerged in the view, so the cutoff is
+ * measured on the PRs that merged inside training and can be a little low; that errs on the side of not reading the holdout.
+ */
+export function staleCutoffWeeks(view: TrainingView): number | null {
+  const weeks = view.records
+    .filter((record) => record.mergedAt !== null)
+    .map((record) => (Date.parse(record.mergedAt ?? record.createdAt) - Date.parse(record.createdAt)) / (WEEK_HOURS * HOUR_MS))
+    .sort((a, b) => a - b);
+  if (weeks.length === 0) return null;
+  const rank = Math.max(1, Math.ceil(STALE_PERCENTILE * weeks.length));
+  return weeks[rank - 1] ?? null;
+}
+
+/**
+ * The open PRs at `atMs`, split into the start state (PRs no older than `maxAgeWeeks`) and the stale ones. A PR as old as
+ * the cutoff counts as fresh; only a PR strictly older is stale. With an infinite cutoff nothing is stale.
+ */
+export function splitOpenState(
+  view: TrainingView,
+  atMs: number,
+  maxAgeWeeks: number,
+): { readonly fresh: OpenState; readonly staleWaiting: number; readonly staleInReview: number } {
+  const maxAgeMs = maxAgeWeeks * WEEK_HOURS * HOUR_MS;
   let waiting = 0;
   let inReview = 0;
+  let staleWaiting = 0;
+  let staleInReview = 0;
   for (const record of view.records) {
     if (Date.parse(record.createdAt) >= atMs) continue;
     if (record.mergedAt !== null && Date.parse(record.mergedAt) < atMs) continue;
     if (record.closedAt !== null && Date.parse(record.closedAt) < atMs) continue;
-    if (record.firstReviewAt !== null && Date.parse(record.firstReviewAt) < atMs) inReview += 1;
+    const reviewed = record.firstReviewAt !== null && Date.parse(record.firstReviewAt) < atMs;
+    if (atMs - Date.parse(record.createdAt) > maxAgeMs) {
+      if (reviewed) staleInReview += 1;
+      else staleWaiting += 1;
+    } else if (reviewed) inReview += 1;
     else waiting += 1;
   }
-  return { BKLG0: waiting, REV0: inReview };
+  return { fresh: { BKLG0: waiting, REV0: inReview }, staleWaiting, staleInReview };
+}
+
+/**
+ * The twin's start state at `atMs`: the open PRs no older than the stale cutoff, and what was left out. The cutoff comes
+ * from the training view; when no PR merged there, nothing is called stale.
+ */
+export function startStateWithoutStale(
+  view: TrainingView,
+  cutoffWeeks: number | null,
+  atMs: number,
+): { readonly state: OpenState; readonly stale: StaleOpenPrs | null } {
+  if (cutoffWeeks === null) return { state: observeOpenState(view, atMs), stale: null };
+  const split = splitOpenState(view, atMs, cutoffWeeks);
+  const stale = split.staleWaiting + split.staleInReview;
+  return {
+    state: split.fresh,
+    stale: {
+      percentile: STALE_PERCENTILE,
+      cutoffWeeks,
+      openPrs: split.fresh.BKLG0 + split.fresh.REV0 + stale,
+      stale,
+      staleWaiting: split.staleWaiting,
+      staleInReview: split.staleInReview,
+    },
+  };
 }
 
 /** Rework PRs opened per week, averaged over the 4 weeks from `fromWeek` (clipped to the view). */

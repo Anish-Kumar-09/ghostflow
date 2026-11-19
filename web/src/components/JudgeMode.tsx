@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import type { CheckedModel } from '@reality-twin/engine';
 import type { ParameterSpec, TwinRepo } from '../data/types.ts';
 import { AGENTS_40, FOCUS_TARGET, judgeStep } from '../judge/steps.ts';
@@ -26,23 +26,44 @@ export interface JudgeModeProps {
 export function JudgeMode({ twin, model, parameters, step, onStep, onExit }: JudgeModeProps) {
   const current = judgeStep(step);
   const first = useRef(true);
+  const root = useRef<HTMLDivElement>(null);
   const agents40 = twin.presets.find((preset) => preset.id === AGENTS_40);
   const earlier = useMemo<readonly EarlierScenario[]>(
     () => (agents40 === undefined ? [] : [{ label: agents40.label, overrides: agents40.overrides }]),
     [agents40],
   );
 
+  // The guide is sticky, so whatever a step scrolls to must stop below it. Its height changes with the width and the step text,
+  // so it is measured and written as --judge-banner-h, which judge.css adds to every scroll-margin-top of the page.
+  useLayoutEffect(() => {
+    const element = root.current;
+    const guide = element?.querySelector<HTMLElement>('.judge-guide');
+    if (element === null || element === undefined || guide === null || guide === undefined) return;
+    const measure = () => element.style.setProperty('--judge-banner-h', `${guide.getBoundingClientRect().height}px`);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(guide);
+    return () => observer.disconnect();
+  }, []);
+
   // A new step moves focus to what it shows, so a keyboard or screen-reader user lands there. The first step on opening stays put.
   useEffect(() => {
     const opening = first.current;
     first.current = false;
     if (opening && step === 1) return;
-    document.getElementById(FOCUS_TARGET[current.focus])?.focus();
+    const target = document.getElementById(FOCUS_TARGET[current.focus]);
+    if (target === null) return;
+    // The browser's own scroll on focus centres a section that is taller than the window, so its top ends up far above the
+    // window and the guide covers what is left. Focus without scrolling, then put the top of the target just below the guide
+    // (the offset is scroll-margin-top in judge.css).
+    target.focus({ preventScroll: true });
+    if (typeof target.scrollIntoView === 'function') target.scrollIntoView({ block: 'start' });
   }, [step, current.focus]);
 
   const preset = current.preset === null ? undefined : twin.presets.find((entry) => entry.id === current.preset);
   return (
-    <div className="judge">
+    <div className="judge" ref={root}>
       <JudgeGuide step={step} onStep={onStep} onExit={onExit} />
       <div className="stack judge-content">
         <TwinHeader twin={twin} />

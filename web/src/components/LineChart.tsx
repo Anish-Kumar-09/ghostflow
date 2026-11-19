@@ -1,4 +1,4 @@
-import { useId } from 'react';
+import { useId, useState } from 'react';
 import type { RunResult } from '@reality-twin/engine';
 import { fixed1 } from '../format.ts';
 import { readAt } from '../twin/read-run.ts';
@@ -11,6 +11,11 @@ export interface LineChartProps {
   readonly baseline: RunResult;
   readonly scenario: RunResult;
   readonly weeks: number;
+  /**
+   * Draws weeks 1 to weeks and not week 0, with a note and a button that brings week 0 back. For an output whose value at the
+   * first step is the start state settling and not a week of the process (merges per week, see the note).
+   */
+  readonly hideWeekZero?: boolean;
 }
 
 const WIDTH = 420;
@@ -26,8 +31,9 @@ export function niceMax(max: number): number {
   return 10 * power;
 }
 
-function series(result: RunResult, variable: string, weeks: number): number[] {
-  return Array.from({ length: weeks + 1 }, (_, week) => readAt(result, variable, week));
+/** The values at whole weeks from to weeks; the array index is the week minus from. */
+function series(result: RunResult, variable: string, from: number, weeks: number): number[] {
+  return Array.from({ length: weeks - from + 1 }, (_, index) => readAt(result, variable, from + index));
 }
 
 /**
@@ -35,16 +41,20 @@ function series(result: RunResult, variable: string, weeks: number): number[] {
  * from the values the engine returned at whole weeks. A table of the plotted values follows for a screen reader. The two
  * series differ by line style and marker as well as colour.
  */
-export function LineChart({ title, variable, unit, baseline, scenario, weeks }: LineChartProps) {
+export function LineChart({ title, variable, unit, baseline, scenario, weeks, hideWeekZero = false }: LineChartProps) {
   const id = useId();
-  const base = series(baseline, variable, weeks);
-  const scen = series(scenario, variable, weeks);
+  const [showZero, setShowZero] = useState(false);
+  const canHide = hideWeekZero && weeks > 1;
+  const first = canHide && !showZero ? 1 : 0;
+  const base = series(baseline, variable, first, weeks);
+  const scen = series(scenario, variable, first, weeks);
   const top = niceMax(Math.max(...base, ...scen));
   const plotW = WIDTH - MARGIN.left - MARGIN.right;
   const plotH = HEIGHT - MARGIN.top - MARGIN.bottom;
-  const x = (week: number) => MARGIN.left + (week / weeks) * plotW;
+  const x = (week: number) => MARGIN.left + ((week - first) / (weeks - first)) * plotW;
   const y = (value: number) => MARGIN.top + plotH - (value / top) * plotH;
-  const path = (values: readonly number[]) => values.map((value, week) => `${week === 0 ? 'M' : 'L'}${x(week).toFixed(1)},${y(value).toFixed(1)}`).join(' ');
+  const path = (values: readonly number[]) => values.map((value, index) => `${index === 0 ? 'M' : 'L'}${x(first + index).toFixed(1)},${y(value).toFixed(1)}`).join(' ');
+  const xTicks = (first === 0 ? X_TICKS : [first, ...X_TICKS.filter((week) => week > first)]).filter((week) => week <= weeks);
   const yTicks = [0, 1, 2, 3, 4].map((index) => (top * index) / 4);
   const tickText = (value: number) => (top >= 10 ? String(Math.round(value)) : top >= 2 ? fixed1(value) : value.toFixed(2));
 
@@ -52,12 +62,14 @@ export function LineChart({ title, variable, unit, baseline, scenario, weeks }: 
     <figure className="chart">
       <figcaption>
         <h3>{title}</h3>
-        <p className="small muted">{unit}, by week 0 to {weeks}</p>
+        <p className="small muted">
+          {unit}, by week {first} to {weeks}
+        </p>
       </figcaption>
       <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} role="img" aria-labelledby={`${id}-t ${id}-d`} className="chart-svg">
         <title id={`${id}-t`}>{title}</title>
         <desc id={`${id}-d`}>
-          Line chart of {title.toLowerCase()} in {unit} for weeks 0 to {weeks}. Baseline dashed, scenario solid. The values are in the table below the chart.
+          Line chart of {title.toLowerCase()} in {unit} for weeks {first} to {weeks}. Baseline dashed, scenario solid. The values are in the table below the chart.
         </desc>
         {yTicks.map((value) => (
           <g key={value}>
@@ -67,7 +79,7 @@ export function LineChart({ title, variable, unit, baseline, scenario, weeks }: 
             </text>
           </g>
         ))}
-        {X_TICKS.filter((week) => week <= weeks).map((week) => (
+        {xTicks.map((week) => (
           <text key={week} x={x(week)} y={HEIGHT - 12} textAnchor="middle" className="axis-text">
             {week}
           </text>
@@ -77,13 +89,23 @@ export function LineChart({ title, variable, unit, baseline, scenario, weeks }: 
         </text>
         <path d={path(base)} className="series baseline" />
         <path d={path(scen)} className="series scenario" />
-        {base.map((value, week) => (
-          <circle key={`b${week}`} cx={x(week)} cy={y(value)} r={3} className="dot baseline" />
+        {base.map((value, index) => (
+          <circle key={`b${index}`} cx={x(first + index)} cy={y(value)} r={3} className="dot baseline" />
         ))}
-        {scen.map((value, week) => (
-          <circle key={`s${week}`} cx={x(week)} cy={y(value)} r={3} className="dot scenario" />
+        {scen.map((value, index) => (
+          <circle key={`s${index}`} cx={x(first + index)} cy={y(value)} r={3} className="dot scenario" />
         ))}
       </svg>
+      {canHide ? (
+        <p className="small muted week-zero-note">
+          {showZero
+            ? 'Week 0 is drawn. It is the first step from the start state, not a week of merging. '
+            : `Week 0 is left out: it is the model's first step from the start state, not a week of merging (baseline ${fixed1(readAt(baseline, variable, 0))} at week 0, ${fixed1(readAt(baseline, variable, 1))} at week 1). `}
+          <button type="button" className="link-button" aria-pressed={showZero} onClick={() => setShowZero((shown) => !shown)}>
+            {showZero ? 'Hide week 0' : 'Show week 0'}
+          </button>
+        </p>
+      ) : null}
       <ul className="legend">
         <li>
           <svg width="34" height="10" aria-hidden="true">
@@ -113,11 +135,11 @@ export function LineChart({ title, variable, unit, baseline, scenario, weeks }: 
               </tr>
             </thead>
             <tbody>
-              {base.map((value, week) => (
-                <tr key={week}>
-                  <th scope="row">{week}</th>
+              {base.map((value, index) => (
+                <tr key={first + index}>
+                  <th scope="row">{first + index}</th>
                   <td>{fixed1(value)}</td>
-                  <td>{fixed1(scen[week] ?? Number.NaN)}</td>
+                  <td>{fixed1(scen[index] ?? Number.NaN)}</td>
                 </tr>
               ))}
             </tbody>

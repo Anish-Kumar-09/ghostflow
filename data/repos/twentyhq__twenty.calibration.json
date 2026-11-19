@@ -45,7 +45,7 @@
     "ARRATE": 410.7692307692308,
     "BKLG0": 0,
     "GHOST0": 132,
-    "REV0": 51
+    "REV0": 46
   },
   "history": [
     {
@@ -76,6 +76,14 @@
     "trainWeeks": 26
   },
   "snapshotHash": "8c7c8772fa7048fe19835b8d91a90a1e87bcaab8cba63b9d8c5a4b55bb86e7f4",
+  "staleOpen": {
+    "cutoffWeeks": 0.6785681216931216,
+    "openPrs": 51,
+    "percentile": 0.95,
+    "stale": 5,
+    "staleInReview": 5,
+    "staleWaiting": 0
+  },
   "start": {
     "holdout": {
       "BKLG0": 9,

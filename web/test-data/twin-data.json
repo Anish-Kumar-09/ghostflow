@@ -89,9 +89,9 @@
         "engineVersion": 1,
         "forecast": {
           "ARRATE": 6,
-          "BKLG0": 5,
+          "BKLG0": 0,
           "GHOST0": 4.1231049098551615,
-          "REV0": 3
+          "REV0": 0
         },
         "history": [],
         "historyNote": "No earlier calibration of this repository was found; the holdout window was read once, for this file.",
@@ -118,6 +118,14 @@
           "trainWeeks": 26
         },
         "snapshotHash": "9290d87bc2048123e52967c1169cdb8ee27ae3f98dad335b608e7df7d0fd44aa",
+        "staleOpen": {
+          "cutoffWeeks": 0.14285714285714285,
+          "openPrs": 8,
+          "percentile": 0.95,
+          "stale": 8,
+          "staleInReview": 3,
+          "staleWaiting": 5
+        },
         "start": {
           "holdout": {
             "BKLG0": 5,
@@ -176,7 +184,7 @@
   ],
   "hero": {
     "repo": "twin-app/fixture",
-    "runId": "d24894e12ba06a958ed14dad694e1b0466938f38f8a97c70c473fe1a550af5f7",
-    "text": "REALITY TWIN DELIVERY PIPELINE d24894e12ba06a958ed14dad694e1b0466938f38f8a97c70c473fe1a550af5f7\nLEADTM=L,REVQ=Q,MERGWK=M,GHOST=G,RWSHR=R\n        0.5                     0.75                        1                     1.25                      1.5 L\n          0                        2                        4                        6                        8 Q\n          4                        6                        8                       10                       12 M\n          4                      4.2                      4.4                      4.6                      4.8 G\n        0.3                     0.31                     0.32                     0.33                     0.34 R\n        0 ---R-----------G----M------------------------------------------Q-----------------------------L-------\n          .  Q L    R              .                        .                        .G                 M     .\n          .  Q  L                  .                        .               M        .     R                G .\n          .  Q  L                  .                        .            M   G   R   .                        .\n          .  Q  L                  .                  RG    .          M             .                        .\n          .  Q  L                  . R     G                .        M               .                        .\n          .  Q  L          R       G                        .        M               .                        .\n          .  Q  L   R         G    .                        .       M                .                        .\n          .  Q  L          G       .                        .       M                .                        . LR\n          .  QR L        G         .                        .      M                 .                        .\n       10 --RQ--L-------G------------------------------------------M-------------------------------------------\n          .R Q  L       G          .                        .      M                 .                        .\n          .R Q  L      G           .                        .      M                 .                        .\n          .R Q  L      G           .                        .      M                 .                        .\n"
+    "runId": "337f14b434da7d9d73be279030fd120079743826fc339e1d92a1c8b798bae4a0",
+    "text": "REALITY TWIN DELIVERY PIPELINE 337f14b434da7d9d73be279030fd120079743826fc339e1d92a1c8b798bae4a0\nLEADTM=L,REVQ=Q,MERGWK=M,GHOST=G,RWSHR=R\n          0                      0.2                      0.4                      0.6                      0.8 L\n          0                      0.1                      0.2                      0.3                      0.4 Q\n          0                      2.5                        5                      7.5                       10 M\n          3                      3.5                        4                      4.5                        5 G\n       0.24                     0.26                     0.28                      0.3                     0.32 R\n        0 L-------------------------------------------------------G-------------------R------------------------ LQM\n          . G                      . R                      .Q                  LM   .                        .\n          .        R      G        .                        Q                   L    .  M                     .\n          .                        .      GR                .Q                  L    .     M                  .\n          .                        .               G        R Q                 L    .       M                .\n          .                        .                    G   .  Q      R         L    .        M               .\n          .                        .                        G  Q            R   L    .         M              .\n          .                        .                        . GQ               RL    .         M              .\n          .                        .                        .  Q                L R  .         M              . QG\n          .                        .                        .  QG               L  R .         M              .\n       10 -----------------------------------------------------QG---------------L---R-----------M--------------\n          .                        .                        .   QG              L   R.          M             .\n          .                        .                        .   QG              L    R          M             .\n          .                        .                        .   QG              L    R          M             .\n"
   }
 }

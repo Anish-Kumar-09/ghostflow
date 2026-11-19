@@ -43,9 +43,9 @@
   "engineVersion": 1,
   "forecast": {
     "ARRATE": 440,
-    "BKLG0": 367,
+    "BKLG0": 189,
     "GHOST0": 61.5,
-    "REV0": 323
+    "REV0": 144
   },
   "history": [
     {
@@ -76,6 +76,14 @@
     "trainWeeks": 26
   },
   "snapshotHash": "04b795d6de8748522ced0a8a44888d0fa18e3e07bb4f69583f5554a3ead55a88",
+  "staleOpen": {
+    "cutoffWeeks": 2.440982142857143,
+    "openPrs": 690,
+    "percentile": 0.95,
+    "stale": 357,
+    "staleInReview": 179,
+    "staleWaiting": 178
+  },
   "start": {
     "holdout": {
       "BKLG0": 293,

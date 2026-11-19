@@ -25,9 +25,9 @@ export interface ResultsPanelProps {
 const CHARTS = [
   { variable: 'LEADTM', title: 'Lead time', unit: 'weeks' },
   { variable: 'REVQ', title: 'Review queue', unit: 'PRs waiting for a reviewer' },
-  { variable: 'MERGWK', title: 'Merges per week', unit: 'PRs per week' },
+  { variable: 'MERGWK', title: 'Merges per week', unit: 'PRs per week', hideWeekZero: true },
   { variable: 'GHOST', title: 'Ghost work', unit: 'rework PRs not yet reopened' },
-] as const;
+] as readonly { variable: string; title: string; unit: string; hideWeekZero?: boolean }[];
 
 /**
  * The Baseline and the Scenario side by side: the backtest verdict again (a scenario is only as good as its twin), four

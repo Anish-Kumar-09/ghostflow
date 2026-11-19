@@ -38,18 +38,63 @@ describe('Results charts (criteria 4.1, 4.2)', () => {
     }
   });
 
-  it('gives each chart a table of its plotted points, equal to the engine values at weeks 0 to 13', () => {
+  it('gives each chart a table of its plotted points, equal to the engine values at weeks 0 to 13 (merges per week: 1 to 13)', () => {
     renderResults();
     const variables = ['LEADTM', 'REVQ', 'MERGWK', 'GHOST'];
     screen.getAllByRole('figure').forEach((figure, index) => {
       const variable = variables[index] ?? '';
+      const first = variable === 'MERGWK' ? 1 : 0;
       const rows = Array.from(figure.querySelectorAll('tbody tr'));
-      expect(rows).toHaveLength(14);
-      rows.forEach((row, week) => {
+      expect(rows).toHaveLength(14 - first);
+      rows.forEach((row, offset) => {
+        const week = first + offset;
+        expect(row.querySelector('th')?.textContent).toBe(String(week));
         const cells = Array.from(row.querySelectorAll('td')).map((cell) => cell.textContent);
         expect(cells).toEqual([fixed1(readAt(runs.baseline, variable, week)), fixed1(readAt(runs.scenario, variable, week))]);
       });
     });
+  });
+
+  it('leaves week 0 out of the merges-per-week chart, says why with the engine values, and brings it back on request', () => {
+    renderResults();
+    const figure = screen.getAllByRole('figure')[2] as HTMLElement;
+    expect(figure.querySelector('h3')?.textContent).toBe('Merges per week');
+    expect(figure.querySelectorAll('circle.dot.baseline')).toHaveLength(13);
+    expect(figure.querySelectorAll('circle.dot.scenario')).toHaveLength(13);
+    const note = figure.querySelector('.week-zero-note') as HTMLElement;
+    expect(note.textContent).toContain('Week 0 is left out');
+    expect(note.textContent).toContain(fixed1(readAt(runs.baseline, 'MERGWK', 0)));
+    expect(note.textContent).toContain(fixed1(readAt(runs.baseline, 'MERGWK', 1)));
+
+    fireEvent.click(within(figure).getByRole('button', { name: 'Show week 0' }));
+    expect(figure.querySelectorAll('circle.dot.baseline')).toHaveLength(14);
+    expect(figure.querySelectorAll('tbody tr')).toHaveLength(14);
+    expect(figure.querySelector('tbody th')?.textContent).toBe('0');
+    expect(within(figure).getByRole('button', { name: 'Hide week 0' }).getAttribute('aria-pressed')).toBe('true');
+
+    fireEvent.click(within(figure).getByRole('button', { name: 'Hide week 0' }));
+    expect(figure.querySelectorAll('circle.dot.baseline')).toHaveLength(13);
+  });
+
+  it('spreads the merges-per-week weeks 1 to 13 over the whole axis and labels it from week 1', () => {
+    renderResults();
+    const figure = screen.getAllByRole('figure')[2] as HTMLElement;
+    const dots = Array.from(figure.querySelectorAll('circle.dot.baseline')).map((dot) => Number(dot.getAttribute('cx')));
+    expect(dots[0]).toBe(46);
+    expect(dots[dots.length - 1]).toBe(406);
+    const ticks = Array.from(figure.querySelectorAll('text.axis-text[text-anchor="middle"]')).map((text) => text.textContent);
+    expect(ticks).toEqual(['1', '4', '8', '13', 'week']);
+    expect(ticks).not.toContain('0');
+    expect(figure.textContent).toContain('by week 1 to 13');
+  });
+
+  it('keeps week 0 on every other chart', () => {
+    renderResults();
+    const figures = screen.getAllByRole('figure');
+    for (const index of [0, 1, 3]) {
+      expect(figures[index]?.querySelector('.week-zero-note')).toBeNull();
+      expect(figures[index]?.querySelectorAll('circle.dot.baseline')).toHaveLength(14);
+    }
   });
 
   it('plots a point at every whole week for both series', () => {

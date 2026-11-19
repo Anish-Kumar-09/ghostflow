@@ -11,6 +11,7 @@
     "test": "vitest run",
     "fetch": "node src/cli/fetch.ts",
     "calibrate": "node src/cli/calibrate.ts",
+    "restate": "node src/cli/restate.ts",
     "pick-repos": "node src/cli/pick-repos.ts"
   }
 }

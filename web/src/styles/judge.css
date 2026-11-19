@@ -80,9 +80,13 @@
   color: var(--muted);
 }
 
-/* A section that a step moves focus to must not end up under the guide. */
-.judge-content [tabindex='-1'] {
-  scroll-margin-top: 12rem;
+/*
+ * Whatever a step scrolls to must not end up under the guide: every focus target and every heading, chart and ghost lane on the
+ * page stops below it. --judge-banner-h is the guide's measured height (set in JudgeMode); the rem value is the fallback
+ * before it is measured.
+ */
+.judge-content :is([tabindex='-1'], h2, h3, figure.chart, .ghost-lane) {
+  scroll-margin-top: calc(var(--judge-banner-h, 9rem) + 1rem);
 }
 
 /* On a wide screen the controls sit beside the text, so the guide stays short and leaves the page in view. */
@@ -127,7 +131,7 @@
     padding-inline: 0.9rem;
   }
 
-  .judge-content [tabindex='-1'] {
-    scroll-margin-top: 17rem;
+  .judge-content :is([tabindex='-1'], h2, h3, figure.chart, .ghost-lane) {
+    scroll-margin-top: calc(var(--judge-banner-h, 15.5rem) + 1rem);
   }
 }

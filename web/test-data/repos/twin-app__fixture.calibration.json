@@ -43,9 +43,9 @@
   "engineVersion": 1,
   "forecast": {
     "ARRATE": 6,
-    "BKLG0": 5,
+    "BKLG0": 0,
     "GHOST0": 4.1231049098551615,
-    "REV0": 3
+    "REV0": 0
   },
   "history": [],
   "historyNote": "No earlier calibration of this repository was found; the holdout window was read once, for this file.",
@@ -72,6 +72,14 @@
     "trainWeeks": 26
   },
   "snapshotHash": "9290d87bc2048123e52967c1169cdb8ee27ae3f98dad335b608e7df7d0fd44aa",
+  "staleOpen": {
+    "cutoffWeeks": 0.14285714285714285,
+    "openPrs": 8,
+    "percentile": 0.95,
+    "stale": 8,
+    "staleInReview": 3,
+    "staleWaiting": 5
+  },
   "start": {
     "holdout": {
       "BKLG0": 5,

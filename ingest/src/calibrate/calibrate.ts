@@ -61,6 +61,7 @@ export function calibrate(snapshot: Snapshot, options: CalibrateOptions = {}): C
   const end = endOfTraining(view);
   const holdoutStart = { BKLG0: end.BKLG0, REV0: end.REV0, GHOST0: ghostStart(end.reworkRate, fit.fitted.REWTIM) };
   const backtest = runBacktest(snapshot, split, constants, holdoutStart, baselineLevels(view), options.dt);
+  const { forecast, staleOpen } = forecastInputs(snapshot, fit.fitted.REWTIM, split);
 
   return {
     repo: snapshot.repo,
@@ -75,7 +76,8 @@ export function calibrate(snapshot: Snapshot, options: CalibrateOptions = {}): C
     pooled: multipliers.pooled,
     pooledFrom: multipliers.pooledFrom,
     start: { training: fit.start, holdout: holdoutStart },
-    forecast: forecastInputs(snapshot, fit.fitted.REWTIM),
+    forecast,
+    staleOpen,
     trainingError: fit.trainingError,
     holdoutError: backtest.holdoutError,
     baselineError: backtest.baselineError,

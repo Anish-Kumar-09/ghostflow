@@ -40,14 +40,14 @@ Order: 1 and 2 are the base. 3 to 8 build the workspace; 9 builds the start scre
     - Tests: Property 4; null, equal, higher and lower cases; the card for the recorded calibration; `verdictOf` is untouched and a test shows the card does not recompute it.
     - _Requirements: 7.4, 7.5, 7.6_
 
-- [ ] 3. Model the program: deck, card map, footnote numbering [routine]
+- [x] 3. Model the program: deck, card map, footnote numbering [routine]
   - Design: "Program deck", "Suggests and footnotes".
   - _Requirements: 4.1, 4.2, 4.7, 4.8, 5.1, 6.5_
-  - [ ] 3.1 `deck.ts` and `card-map.ts`
+  - [x] 3.1 `deck.ts` and `card-map.ts`
     - `deckOf` from the parsed statements and source lines (type letter, equation from column 7, margin note, Lever, `inDeck`), the 72-column continuation of `ARRTAB`, `diffCards`, `ELEMENT_OF_CARD`, `cardOfVariable`, the Deck list.
     - Tests on the real `delivery.dyn` text: the deck has the cards of the file in order with their line numbers and shows no text the file does not hold; `ARRTAB` continues and nothing is cut; every Deck name and every Element id exists in the checked model; `diffCards` for the four Levers; Property 2 (calibrated values give an empty diff and the Baseline Run_ID).
     - _Requirements: 4.1, 4.2, 4.7, 4.8, 5.1_
-  - [ ] 3.2 `footnotes.ts`
+  - [x] 3.2 `footnotes.ts`
     - `numberCitations(parts)` with `cardOfVariable`, as the design states. Tests: Property 3; a calibration Fact names "calibration file"; a repeated Fact repeats its number; text with no citation gives no notes.
     - _Requirements: 6.5_
 

@@ -167,8 +167,8 @@ describe('Judge mode guided path (criteria 7.1, 7.2)', () => {
     expect(window.location.search).toBe('');
     expect(document.querySelector('.judge-guide')).toBeNull();
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe(twin.repo);
-    expect(document.querySelector('#pipeline')).not.toBeNull();
-    expect(document.querySelector('#calibration')).not.toBeNull();
+    expect(document.querySelector('#program-editor')).not.toBeNull();
+    expect(screen.getByRole('tab', { name: 'Trust' })).toBeTruthy();
     expect(screen.getByRole('link', { name: 'All teams' })).toBeTruthy();
   });
 

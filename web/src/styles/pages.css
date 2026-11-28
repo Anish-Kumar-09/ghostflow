@@ -2,10 +2,9 @@
 .site-header {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.25rem 1.5rem;
-  max-width: 1120px;
+  align-items: center;
+  gap: 0.25rem 0.75rem;
+  max-width: 1440px;
   margin: 0 auto;
   padding: 1.25rem clamp(1rem, 4vw, 2.5rem) 0;
 }
@@ -20,6 +19,21 @@
   color: var(--accent);
 }
 
+.header-sub {
+  margin-left: auto;
+}
+
+.era-chip {
+  padding: 0.15rem 0.55rem;
+  border: 1px solid #5a4a22;
+  border-radius: 6px;
+  background: #2a2213;
+  color: var(--type-l);
+  font: 600 0.7rem/1.4 var(--font-mono);
+  letter-spacing: 0.04em;
+  vertical-align: middle;
+}
+
 .page {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -30,7 +44,7 @@
 }
 
 .site-footer {
-  max-width: 1120px;
+  max-width: 1440px;
   margin: 0 auto;
   padding: 0 clamp(1rem, 4vw, 2.5rem) 3rem;
 }

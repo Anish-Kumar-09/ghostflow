@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Landing } from './components/Landing.tsx';
 import { JudgeMode } from './components/JudgeMode.tsx';
-import { TwinView } from './components/TwinView.tsx';
+import { TwinWorkspace } from './workspace/TwinWorkspace.tsx';
 import type { TwinData, TwinRepo } from './data/types.ts';
-import { hrefOf, parseLocation, type AppLocation } from './router.ts';
+import { hrefOf, parseLocation, type AppLocation, type TwinView } from './router.ts';
 import { checkModel } from './twin/model.ts';
 
 function currentLocation(): AppLocation {
@@ -67,6 +67,13 @@ export function App({ data }: { readonly data: TwinData }) {
     setLocation(next);
   }, []);
 
+  // A tab is not a page: the tab is written to the address in place, so Back leaves the twin rather than the tab.
+  const setView = useCallback((repo: string, view: TwinView) => {
+    const next: AppLocation = { screen: 'twin', repo, view };
+    window.history.replaceState(null, '', hrefOf(next));
+    setLocation(next);
+  }, []);
+
   const home = () => navigate({ screen: 'start' });
   const setStep = useCallback((step: number) => {
     // A step is not a page: the address is rewritten in place (see the effect above), so Back leaves the tour.
@@ -97,7 +104,15 @@ export function App({ data }: { readonly data: TwinData }) {
       twin === undefined ? (
         <NotFound name={location.repo ?? ''} onBack={home} />
       ) : (
-        <TwinView key={twin.repo} twin={twin} model={model} parameters={data.parameters} navigate={navigate} />
+        <TwinWorkspace
+          key={twin.repo}
+          twin={twin}
+          model={model}
+          parameters={data.parameters}
+          view={location.view}
+          onView={(view) => setView(twin.repo, view)}
+          onHome={home}
+        />
       );
   }
 
@@ -117,9 +132,10 @@ export function App({ data }: { readonly data: TwinData }) {
         >
           <span aria-hidden="true">▲ </span>Reality Twin
         </a>
-        <span className="muted small">A 1959 simulation engine, pointed at your pull requests</span>
+        <span className="era-chip">DYNAMO · 1959 {'→'} 2026</span>
+        <span className="muted small header-sub">A 1959 simulation engine, pointed at your pull requests</span>
       </header>
-      <main id="main" tabIndex={-1} ref={mainRef} className="page">
+      <main id="main" tabIndex={-1} ref={mainRef} className={`page page-${location.screen}`}>
         {screen}
       </main>
       <footer className="site-footer small muted">

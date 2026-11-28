@@ -417,3 +417,119 @@
     border-left: 0;
   }
 }
+
+/* Twin workspace: the page is wider than the other screens, as in twin-workspace.png. */
+.page.page-twin {
+  max-width: 1440px;
+  padding-top: 1rem;
+}
+
+.twin-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.ws-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.ws-id {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-width: 0;
+  color: var(--muted);
+  font: 0.8rem/1.4 var(--font-mono);
+}
+
+.ws-id a {
+  color: var(--muted);
+}
+
+.ws-title {
+  color: var(--text);
+  font: 600 1rem/1.4 var(--font-mono);
+  letter-spacing: 0;
+  overflow-wrap: anywhere;
+}
+
+.tabs {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.tab {
+  min-height: 44px;
+  margin-bottom: -1px;
+  padding: 0.5rem 1rem;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--muted);
+  font: 600 0.85rem var(--font-body);
+  cursor: pointer;
+}
+
+.tab[aria-selected='true'] {
+  border-bottom-color: var(--type-l);
+  color: var(--text);
+}
+
+.tab:hover {
+  color: var(--text-soft);
+}
+
+.scenario-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+}
+
+.slim-note {
+  max-width: none;
+  padding: 0.7rem 1rem;
+  border: 1px dashed var(--line-strong);
+  border-radius: 10px;
+  color: var(--text-soft);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.slim-note strong {
+  color: var(--text);
+}
+
+.slim-note a {
+  color: var(--type-r);
+}
+
+.ws-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1.5rem;
+  max-width: none;
+  color: var(--muted);
+  font: 0.72rem/1.5 var(--font-mono);
+}
+
+.trust-panel {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.25rem;
+  max-width: 1120px;
+}
+
+.trust-purpose {
+  max-width: 70ch;
+  color: var(--text);
+  font-size: 1.08rem;
+  line-height: 1.65;
+}

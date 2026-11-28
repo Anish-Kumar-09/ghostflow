@@ -85,18 +85,18 @@ Order: 1 and 2 are the base. 3 to 8 build the workspace; 9 builds the start scre
     - Tests: the printer view equals `linePrint` of the two plotted runs; the ghost tile's third run has the other gate value and its own Run_ID; tile values equal `readAt` of the runs; sparkline text names the first and last values; lead time is shown in weeks.
     - _Requirements: 5.4, 5.5, 5.6, 5.7_
 
-- [ ] 7. Write the explanation panel [routine]
+- [x] 7. Write the explanation panel [routine]
   - Design: "Suggests and footnotes".
   - _Requirements: 6.5, 6.6_
-  - [ ] 7.1 `Suggests` with footnotes
+  - [x] 7.1 `Suggests` with footnotes
     - Replace the chip rendering of `ExplanationPanel` by superscript numbers and the footnote column; keep the validator, the template, the AI note and the label of which text it is. Focus or hover of a note highlights its card. Text width at most about 70 characters (`max-inline-size: 70ch`).
     - Tests: the existing `ExplanationPanel` tests, adapted (the template still passes the validator; a model text that fails it is replaced by the template); numbered notes name cards; the text never contains "will happen"; footnote focus sets `Active` to its card.
     - _Requirements: 6.5, 6.6_
 
-- [ ] 8. Put the workspace together [routine]
+- [x] 8. Put the workspace together [routine]
   - Design: "Twin workspace", "Trust".
   - _Requirements: 6.1, 7.1, 7.2, 7.3, 7.4, 8.4_
-  - [ ] 8.1 `TwinWorkspace`, `Tabs`, `TrustPanel`, `SlimNote`
+  - [x] 8.1 `TwinWorkspace`, `Tabs`, `TrustPanel`, `SlimNote`
     - The layout and state of the design, opening on `agents-40-test-gate`, the tabs pattern with `?view=`, the Trust tab with the "what the twin is for" sentence first and the calibration card, the slim note on the Scenario tab, one column below 960 px in the order of the design. `App` renders it for `twin` locations. Remove `TwinView`, `TwinHeader`, `PipelinePanel`, `PipelineDiagram`, `ScenarioWorkspace`, `ScenarioLab`, `AskBox`, `ResultsPanel`, `DeltaTable` and their CSS and tests, once nothing else imports them.
     - Tests: the workspace opens with a non-zero change in the tiles on all recorded repositories; Left/Right/Home/End on the tabs; the verdict text appears only in the slim note and on the Trust tab; the Trust tab starts with the purpose sentence; a chip change updates tiles, probes and explanation together.
     - _Requirements: 6.1, 7.1, 7.2, 7.3, 7.4_

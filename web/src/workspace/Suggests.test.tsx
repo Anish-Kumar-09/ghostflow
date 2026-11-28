@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, render, screen, waitFor } from '@testing-library/react';
+import { useState } from 'react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { compare } from '@reality-twin/ingest/src/scenarios/compare.ts';
 import { renderClosing, renderTemplate, validateExplanation, type Fact } from '@reality-twin/api/shared/explanation';
 import { afterEach, describe, expect, it } from 'vitest';
@@ -7,12 +8,14 @@ import type { FetchFn } from '../api-client.ts';
 import { fixtureModel, fixtureTwin } from '../app.testutil.ts';
 import { buildFacts, FACT_WEEK } from '../twin/facts.ts';
 import { runScenario } from '../twin/run-scenario.ts';
-import { ExplanationPanel } from './ExplanationPanel.tsx';
+import { ActiveContext, type Active } from './active.ts';
+import { Suggests, footnoteText } from './Suggests.tsx';
 
 afterEach(cleanup);
 
 const twin = fixtureTwin();
-const { baseline, scenario } = runScenario(twin, fixtureModel(), { AGSHR: 0.4, TESTGATE: 1 });
+const model = fixtureModel();
+const { baseline, scenario } = runScenario(twin, model, { AGSHR: 0.4, TESTGATE: 1 });
 const facts: Fact[] = buildFacts(baseline, scenario, twin.calibration, compare(baseline, scenario));
 const verdict = twin.calibration.verdict;
 
@@ -39,35 +42,71 @@ function modelText(leadTime: string): string {
 }
 
 function renderPanel(props: { ai: boolean | null; fetchFn?: FetchFn }) {
-  return render(<ExplanationPanel facts={facts} verdict={verdict} horizon={FACT_WEEK} delayMs={0} {...props} />);
+  return render(<Suggests facts={facts} verdict={verdict} model={model} horizon={FACT_WEEK} delayMs={0} {...props} />);
 }
 
-describe('ExplanationPanel (criteria 5.1, 5.3, 5.4, 5.6)', () => {
-  it('shows 3 to 5 sentences with a citation after each number, and labels the text as templated', () => {
+describe('Suggests (criteria 6.5, 6.6)', () => {
+  it('shows numbered notes after the numbers, labels the text as templated, and holds no chip or brace', () => {
     const { container } = renderPanel({ ai: false });
     const text = container.querySelector('.explanation-text') as HTMLElement;
     expect(container.querySelector('.source-label')?.getAttribute('data-source')).toBe('template');
     expect(container.querySelector('.source-label')?.textContent).toContain('Templated');
-    const citations = Array.from(text.querySelectorAll('.tag'));
-    expect(citations.length).toBeGreaterThanOrEqual(5);
+    const refs = Array.from(text.querySelectorAll('sup.fn-ref a'));
+    expect(refs.length).toBeGreaterThanOrEqual(5);
+    expect(text.querySelectorAll('.tag')).toHaveLength(0);
     const lead = fact('LEADTM', 'scenario');
     expect(text.textContent).toContain(lead.display);
-    expect(citations.some((tag) => tag.textContent?.includes(lead.runId) === true && tag.textContent.includes('LEADTM') && tag.textContent.includes(`wk ${FACT_WEEK}`))).toBe(true);
     expect(text.textContent).not.toContain('{F');
+    expect(text.textContent).not.toContain('will happen');
+  });
+
+  it('numbers the notes from 1 in order of first use, one for each Fact, each naming a card or the calibration file, the run and the week', () => {
+    const { container } = renderPanel({ ai: false });
+    const items = Array.from(container.querySelectorAll('.footnote'));
+    expect(items.length).toBeGreaterThanOrEqual(5);
+    expect(items.map((item) => item.querySelector('.fn-n')?.textContent)).toEqual(items.map((_, index) => String(index + 1)));
+    const lead = fact('LEADTM', 'scenario');
+    expect(items.some((item) => item.textContent?.includes('LEADTM card') === true && item.textContent.includes(`week ${FACT_WEEK}`) && item.textContent.includes(lead.runId.slice(0, 8)))).toBe(true);
+    expect(items.some((item) => item.textContent?.includes('calibration file') === true)).toBe(true);
+    const used = new Set(Array.from(container.querySelectorAll('sup.fn-ref a')).map((link) => link.textContent));
+    expect(used.size).toBe(items.length);
+  });
+
+  it('names the card in a note line', () => {
+    expect(footnoteText({ n: 1, factId: 'F1', card: 'REVQ', runId: 'abcdef0123456789', variable: 'REVQ', week: 13 })).toBe('REVQ card · run abcdef01 · week 13');
+    expect(footnoteText({ n: 2, factId: 'F2', card: 'calibration file', runId: 'abcdef0123456789', variable: 'X', week: null })).toBe('calibration file · run abcdef01');
+  });
+
+  it('highlights the card of a note when the note is focused', () => {
+    let seen: Active = null;
+    function Probe() {
+      const [active, setActive] = useState<Active>(null);
+      seen = active;
+      return (
+        <ActiveContext.Provider value={{ active, setActive }}>
+          <Suggests facts={facts} verdict={verdict} model={model} horizon={FACT_WEEK} ai={false} />
+        </ActiveContext.Provider>
+      );
+    }
+    const { container } = render(<Probe />);
+    const note = Array.from(container.querySelectorAll<HTMLElement>('.footnote')).find((item) => item.textContent?.includes('LEADTM card') === true)!;
+    fireEvent.focus(note);
+    expect(seen).toEqual({ kind: 'card', id: 'LEADTM' });
+    fireEvent.blur(note);
+    expect(seen).toBeNull();
   });
 
   it('shows no number that is not the display text of a fact', () => {
     const { container } = renderPanel({ ai: false });
     const clone = container.querySelector('.explanation-text')?.cloneNode(true) as HTMLElement;
-    clone.querySelectorAll('.tag').forEach((tag) => tag.remove());
+    clone.querySelectorAll('sup').forEach((mark) => mark.remove());
     const shown = clone.textContent ?? '';
     const displays = new Set(facts.map((entry) => entry.display));
     for (const token of shown.match(/-?\d+(?:\.\d+)?%?/g) ?? []) expect(displays.has(token) || token === String(FACT_WEEK)).toBe(true);
   });
-
   it('ends on the verdict and the holdout error whatever the verdict is', () => {
     for (const kind of ['beats-baseline', 'does-not'] as const) {
-      const { container } = render(<ExplanationPanel facts={facts} verdict={kind} horizon={FACT_WEEK} ai={false} />);
+      const { container } = render(<Suggests facts={facts} verdict={kind} model={model} horizon={FACT_WEEK} ai={false} />);
       const text = container.querySelector('.explanation-text')?.textContent ?? '';
       expect(text).toContain('On the holdout weeks the twin had not seen');
       expect(text).toContain(kind === 'does-not' ? 'did not beat a naive forecast' : 'beat a naive forecast');

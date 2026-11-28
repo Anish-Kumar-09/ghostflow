@@ -334,3 +334,86 @@
     min-width: 0;
   }
 }
+
+/* What the twin suggests: text in a column of about 70 characters, notes in a second column. */
+.suggests {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 20rem);
+  gap: 2rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.suggests-main {
+  display: grid;
+  align-content: start;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.suggests .explanation-text {
+  max-inline-size: 70ch;
+  color: #d6d3cc;
+  font-size: 1.02rem;
+  line-height: 1.7;
+}
+
+.suggests .source-label {
+  justify-self: start;
+}
+
+.fn-ref a {
+  margin-left: 1px;
+  color: var(--type-l);
+  font: 700 0.68rem var(--font-mono);
+  text-decoration: none;
+}
+
+.fn-ref a:hover {
+  text-decoration: underline;
+}
+
+.suggests-notes {
+  padding-left: 1.5rem;
+  border-left: 1px solid var(--line);
+}
+
+.suggests-notes ol {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0.4rem 0 0;
+  padding: 0;
+  color: var(--muted);
+  font: 0.75rem/1.7 var(--font-mono);
+  list-style: none;
+}
+
+.footnote {
+  padding: 0.05rem 0.3rem;
+  border-radius: 4px;
+}
+
+.footnote .fn-n {
+  color: var(--type-l);
+}
+
+.footnote:hover,
+.footnote:focus-visible {
+  background: color-mix(in srgb, var(--type-l) 10%, transparent);
+  color: var(--text);
+}
+
+@media (max-width: 899px) {
+  .suggests {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1rem;
+  }
+
+  .suggests-notes {
+    padding: 0.75rem 0 0;
+    border-top: 1px solid var(--line);
+    border-left: 0;
+  }
+}

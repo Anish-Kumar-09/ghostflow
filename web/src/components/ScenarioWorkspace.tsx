@@ -9,7 +9,7 @@ import { DEFAULT_WEEKS, runScenario } from '../twin/run-scenario.ts';
 import { useAiAvailable } from '../twin/use-ai-available.ts';
 import { useScenarioRuns } from '../twin/use-scenario-runs.ts';
 import { AskBox } from './AskBox.tsx';
-import { ExplanationPanel } from './ExplanationPanel.tsx';
+import { Suggests } from '../workspace/Suggests.tsx';
 import { ResultsPanel } from './ResultsPanel.tsx';
 import { ScenarioLab } from './ScenarioLab.tsx';
 
@@ -130,7 +130,7 @@ export function ScenarioWorkspace({ twin, model, parameters, aiEnabled = true, i
       ) : (
         <>
           <ResultsPanel twin={twin} model={model} runs={runs} comparison={comparison} overrides={overrides} error={error} weeks={DEFAULT_WEEKS} ghostLanes={lanes} />
-          <ExplanationPanel facts={facts} verdict={twin.calibration.verdict} horizon={FACT_WEEK} ai={ai} />
+          <Suggests facts={facts} verdict={twin.calibration.verdict} model={model} horizon={FACT_WEEK} ai={ai} />
         </>
       )}
     </>

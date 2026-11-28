@@ -246,13 +246,6 @@
   line-height: 1.8;
 }
 
-.explanation-text .tag {
-  margin-inline: 0.1rem;
-  padding: 0 0.3rem;
-  font-size: 0.66rem;
-  vertical-align: 0.15em;
-}
-
 .source-label {
   padding: 0.2rem 0.7rem;
   border: 1px solid var(--line-strong);

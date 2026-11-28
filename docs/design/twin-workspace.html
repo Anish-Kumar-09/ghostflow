@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Reality Twin — Living Program</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#111214;--panel:#17181b;--panel2:#1b1c20;--line:#2a2b30;--tx:#e8e6e1;--mut:#8d8b86;--dim:#5f5e5a;
+--L:#f2b441;--R:#38c8e0;--A:#a98bff;--C:#4fd18b;--N:#7d7d85;--ghost:#ff8a3d;--red:#ff6b6b;
+--mono:'JetBrains Mono',Consolas,monospace;--ui:Inter,'Segoe UI',sans-serif}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--tx);font:13px/1.45 var(--ui);width:1440px;position:relative}
+header{height:56px;display:flex;align-items:center;gap:18px;padding:0 28px;border-bottom:1px solid var(--line)}
+.logo{font-weight:600;font-size:16px;letter-spacing:-.01em}
+.tag{font:500 11px var(--mono);color:var(--L);border:1px solid #4a3a1a;background:#221b0d;padding:3px 8px;border-radius:5px;letter-spacing:.04em}
+.sp{flex:1}
+.pick{font:500 12px var(--mono);background:var(--panel);border:1px solid var(--line);padding:7px 12px;border-radius:7px;display:flex;gap:8px;align-items:center}
+.pick i{color:var(--dim);font-style:normal}
+.paste{font:12px var(--mono);color:var(--dim);border:1px dashed var(--line);padding:7px 12px;border-radius:7px;width:270px}
+main{display:grid;grid-template-columns:604px 1fr;gap:24px;padding:22px 28px 0}
+.lbl{font:600 10.5px var(--ui);letter-spacing:.12em;text-transform:uppercase;color:var(--dim)}
+.ask{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-bottom:14px}
+.ask .q{font-size:14.5px;margin:6px 0 8px;display:flex;align-items:center;gap:8px}
+.ask .q b{font-weight:500}.caret{width:1.5px;height:17px;background:var(--L);display:inline-block}
+.res{font:12px var(--mono);color:var(--mut)}.res em{font-style:normal;color:var(--C)}
+.res .k{color:var(--tx)}
+.ed{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:6px 14px 14px 14px;overflow:hidden}
+.ed:before{content:"";position:absolute;left:0;top:0;width:0;height:0;border-top:22px solid var(--bg);border-right:22px solid transparent;z-index:3}
+.tab{display:flex;align-items:center;gap:10px;padding:9px 14px 9px 30px;border-bottom:1px solid var(--line);background:var(--panel2);font:12px var(--mono)}
+.tab b{font-weight:500}.tab span{color:var(--dim)}.tab .live{margin-left:auto;color:var(--C);font:500 10.5px var(--ui);letter-spacing:.08em;display:flex;align-items:center;gap:6px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--C);box-shadow:0 0 8px var(--C)}
+.ruler{margin-left:52px;padding:5px 0 4px 14px;font:9px var(--mono);color:#46454a;white-space:pre;border-bottom:1px dotted #26272b;overflow:hidden}
+.code{padding:6px 0 10px}
+.ln{display:flex;align-items:center;height:30px;font:12px var(--mono);position:relative;white-space:nowrap}
+.ln .g{width:52px;display:flex;align-items:center;justify-content:flex-end;padding-right:12px;color:#4a4a50;font-size:12px;flex:none}
+.bd{width:19px;height:19px;border-radius:4px;display:grid;place-items:center;font:700 11px var(--mono);color:#111}
+.bL{background:var(--L)}.bR{background:var(--R)}.bA{background:var(--A)}.bC{background:var(--C)}.bN{background:var(--N)}
+.src{padding-left:14px;border-left:1px solid #26272b;height:100%;display:flex;align-items:center}
+.nm{color:#c9c6bf}.fn{color:var(--A)}
+.cm{color:#5d5c58;font:11px var(--ui);margin-left:12px;font-style:italic}
+.chip{font-weight:700;color:var(--C);background:rgba(79,209,139,.1);border-bottom:1.5px dotted var(--C);padding:1px 6px 0;border-radius:4px 4px 0 0;cursor:ew-resize}
+.chip small{font-size:9px;color:#35915f;margin-left:3px;font-weight:400}
+.ln.diffold{background:rgba(255,107,107,.06);height:24px}
+.ln.diffold .src{color:var(--red);text-decoration:line-through;text-decoration-color:rgba(255,107,107,.6);opacity:.75}
+.ln.diffold .g{color:var(--red)}
+.ln.diffnew{background:rgba(79,209,139,.07);box-shadow:inset 2px 0 var(--C)}
+.note{position:absolute;right:12px;font:500 10.5px var(--ui);color:var(--C)}
+.ln.hot{background:rgba(242,180,65,.09);box-shadow:inset 2px 0 var(--L)}
+.ln.hot .src{color:#fff}
+.tipx{position:absolute;right:12px;font:500 10.5px var(--ui);color:var(--L);background:#2a2110;border:1px solid #5a4416;padding:2px 8px;border-radius:5px}
+.gh{color:var(--ghost)}
+.ln.ghl .cm{color:var(--ghost);font-style:normal;font-weight:500}
+.sep{height:6px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:14px}
+.ch{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.ch .sub{font:11px var(--mono);color:var(--dim)}
+.tog{margin-left:auto;display:flex;background:#0f1012;border:1px solid var(--line);border-radius:7px;padding:2px;font:500 11px var(--ui)}
+.tog span{padding:3px 10px;border-radius:5px;color:var(--mut)}.tog .on{background:#2a2b30;color:var(--tx)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:14px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.tile .v{font:700 27px var(--mono);letter-spacing:-.02em;margin:5px 0 2px}
+.tile .d{font-size:12px;color:var(--mut)}.tile code{font:10.5px var(--mono);color:var(--dim)}
+.tile.g{border-color:#4a2f1a;background:linear-gradient(180deg,#1d1713,var(--panel))}
+.tile.g .v{color:var(--ghost)}.tile.g .v s{color:#8a5a37;font-size:19px;font-weight:500;text-decoration:none}
+.pr{display:flex;align-items:center;gap:10px;height:30px;font:12px var(--mono);border-top:1px solid #222327}.pr b{width:84px;font-weight:700;color:#c9c6bf}.pr i{flex:1;font:11.5px var(--ui);color:var(--mut);font-style:normal}.pr em{font-style:normal;color:var(--mut)}.pr em.n{color:var(--tx);font-weight:700}.pr u{text-decoration:none;color:var(--dim)}.cdnote{font-size:11.5px;color:var(--dim);margin-top:8px}
+.bot{padding:10px 28px 0}
+.sug{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px 20px;display:grid;grid-template-columns:1fr 330px;gap:36px}
+.sug p{font-size:14.5px;line-height:1.65;color:#d6d3cc;margin-top:8px;max-width:820px}
+.fn1{font:700 9.5px var(--mono);color:var(--L);vertical-align:super;margin-left:1px}
+.sug .refs{font:11.5px var(--mono);color:var(--mut);border-left:1px solid var(--line);padding-left:24px;line-height:1.9}
+.refs b{color:var(--L);font-weight:700}.refs i{font-style:normal;color:var(--tx)}
+.polic{margin:12px 28px 0;font-size:12px;color:var(--mut);border:1px dashed var(--line);border-radius:8px;padding:8px 14px}
+.polic b{color:var(--tx);font-weight:500}.polic u{text-decoration:none;color:var(--R)}
+footer{padding:16px 28px 22px;font:11px var(--mono);color:var(--dim);display:flex;gap:16px}
+footer .sp{flex:1}
+svg text{font-family:var(--mono)}
+#ov{position:absolute;left:0;top:0;pointer-events:none;z-index:5}
+</style></head><body>
+<header>
+ <div class="logo">Reality Twin</div><div class="tag">DYNAMO · 1959 → 2026</div><div class="sp"></div>
+ <div class="pick"><i>repo</i> grafana/grafana <i>▾</i></div>
+ <div class="paste">Paste any public repo (org/repo)</div>
+</header>
+<main>
+<section id="left">
+ <div class="ask"><div class="lbl">Ask the twin in plain English</div>
+  <div class="q"><b>What if agents write 40% of PRs and we add a test gate?</b><span class="caret"></span></div>
+  <div class="res">→ rewrote 2 cards: <span class="k">AGSHR</span> <em>0.1→0.4</em>, <span class="k">TESTGATE</span> <em>0→1</em></div></div>
+ <div class="ed" id="ed">
+  <div class="tab"><b>delivery.dyn</b><span>— calibrated from grafana/grafana</span><div class="live"><i class="dot"></i>LIVE · RE-RUNS ON EDIT</div></div>
+  <div class="ruler">1234567890123456789012345678901234567890123456789012345678901234567890 12</div>
+  <div class="code">
+   <div class="ln diffold"><div class="g">−</div><div class="src"><span class="nm">C&nbsp;&nbsp;AGSHR=0.1</span></div></div>
+   <div class="ln diffnew"><div class="g"><span class="bd bC">C</span></div><div class="src"><span class="nm">&nbsp;&nbsp;AGSHR=</span><span class="chip">0.4<small>↔</small></span><span class="cm">agent share of new PRs</span></div><div class="note">◂ you changed this</div></div>
+   <div class="ln"><div class="g"><span class="bd bR">R</span></div><div class="src"><span class="nm">&nbsp;&nbsp;OPENA.KL=ARRIVE.K*AGSHR</span><span class="cm">agent PRs opened</span></div></div>
+   <div class="sep"></div>
+   <div class="ln" id="lnB"><div class="g"><span class="bd bL">L</span></div><div class="src"><span class="nm">&nbsp;&nbsp;BACKLOG.K=BACKLOG.J+(DT)(OPENH.JK+OPENA.JK+REWK.JK-START.JK-ABANDB.JK)</span></div></div>
+   <div class="ln"><div class="g"><span class="bd bR">R</span></div><div class="src"><span class="nm">&nbsp;&nbsp;START.KL=<span class="fn">MIN</span>(BACKLOG.K/DT-ABDB.K,CAPAC.K)</span></div></div>
+   <div class="ln"><div class="g"><span class="bd bA">A</span></div><div class="src"><span class="nm">&nbsp;&nbsp;CAPAC.K=REVIEWERS*REVRATE/SIZEMX.K</span></div></div>
+   <div class="ln"><div class="g"><span class="bd bC">C</span></div><div class="src"><span class="nm">&nbsp;&nbsp;REVIEWERS=</span><span class="chip">209<small>↔</small></span><span class="cm">reviewers on staff</span></div></div>
+   <div class="sep"></div>
+   <div class="ln hot" id="lnR"><div class="g"><span class="bd bL">L</span></div><div class="src"><span class="nm">&nbsp;&nbsp;REVIEW.K=REVIEW.J+(DT)(START.JK-MERGE.JK-ABANDR.JK)</span></div><div class="tipx">REVIEW · 186 → 257</div></div>
+   <div class="ln"><div class="g"><span class="bd bA">A</span></div><div class="src"><span class="nm">&nbsp;&nbsp;REVTIM.K=REVDLY*((1-AGSHR)+AGSHR*AGREV)+TESTGATE*TGDLY</span></div></div>
+   <div class="ln"><div class="g"><span class="bd bC">C</span></div><div class="src"><span class="nm">&nbsp;&nbsp;TESTGATE=</span><span class="chip">1<small>↔</small></span><span class="cm">test gate on</span></div><div class="note">◂ was 0</div></div>
+   <div class="sep"></div>
+   <div class="ln ghl"><div class="g"><span class="bd bL">L</span></div><div class="src"><span class="nm gh">&nbsp;&nbsp;GHOST.K=GHOST.J+(DT)(GENG.JK-REWK.JK)</span><span class="cm">ghost work</span></div></div>
+   <div class="ln"><div class="g"><span class="bd bN">N</span></div><div class="src"><span class="nm" style="color:#6b6a66">&nbsp;&nbsp;REVIEW=186</span><span class="cm">initial value · grafana/grafana, wk 0</span></div></div>
+  </div>
+ </div>
+<div class="card" style="margin:14px 0 0"><div class="ch"><span class="lbl">Live probes · value at week 26</span><span class="sub">baseline → scenario</span></div>
+ <div class="pr"><span class="bd bA">A</span><b>REVTIM.K</b><i>review time / PR</i><em>4.2 d</em><u>→</u><em class="n">7.3 d</em><svg width="70" height="18" viewBox="0 0 70 18"><path d="M0 14L70 13" stroke="#6c6b70" stroke-dasharray="3 2" fill="none"/><path d="M0 14C20 14 30 3 45 4S60 5 70 4" stroke="#f2b441" stroke-width="1.8" fill="none"/></svg></div>
+ <div class="pr"><span class="bd bA">A</span><b>CAPAC.K</b><i>start capacity / wk</i><em>38</em><u>→</u><em class="n">36</em><svg width="70" height="18" viewBox="0 0 70 18"><path d="M0 6L70 6" stroke="#6c6b70" stroke-dasharray="3 2" fill="none"/><path d="M0 6C30 6 40 8 70 9" stroke="#f2b441" stroke-width="1.8" fill="none"/></svg></div>
+ <div class="pr"><span class="bd bR">R</span><b>START.KL</b><i>PRs started / wk</i><em>36</em><u>→</u><em class="n">34</em><svg width="70" height="18" viewBox="0 0 70 18"><path d="M0 7L70 7" stroke="#6c6b70" stroke-dasharray="3 2" fill="none"/><path d="M0 7C30 7 40 9 70 10" stroke="#f2b441" stroke-width="1.8" fill="none"/></svg></div>
+ <div class="pr"><span class="bd bL">L</span><b style="color:var(--ghost)">GHOST.K</b><i>rework accumulated</i><em>412</em><u>→</u><em class="n" style="color:var(--ghost)">515</em><svg width="70" height="18" viewBox="0 0 70 18"><path d="M0 13L70 11" stroke="#6c6b70" stroke-dasharray="3 2" fill="none"/><path d="M0 13C30 12 45 8 70 3" stroke="#ff8a3d" stroke-width="1.8" fill="none"/></svg></div>
+ <div class="cdnote">Every number here is a card evaluated by the engine. Drag a constant above and these re-run.</div></div>
+</section>
+<section id="right">
+ <div class="card" id="dg"><div class="ch"><span class="lbl">Stock &amp; flow · drawn from the cards</span><span class="sub">hover a card, its box lights up</span></div>
+ <svg width="100%" viewBox="0 0 800 292" id="dsvg">
+  <defs><marker id="ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#6c6b70"/></marker>
+  <marker id="arg" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="#ff8a3d"/></marker></defs>
+  <path d="M18 100c-8 0-12-10-5-14 0-9 12-11 16-5 7-3 14 4 11 10 6 4 2 12-5 9z" fill="none" stroke="#45444a" stroke-width="1.5"/>
+  <text x="14" y="128" fill="#8d8b86" font-size="10">ARRIVE</text>
+  <path d="M42 94H86" stroke="#5b5a60" stroke-width="7"/><path d="M42 94H86" stroke="#17181b" stroke-width="3"/>
+  <g transform="translate(64 94)"><path d="M-7-7l7 7l-7 7z M7-7l-7 7l7 7z" fill="#111214" stroke="#38c8e0" stroke-width="1.4"/></g>
+  <text x="14" y="20" fill="#38c8e0" font-size="10" font-weight="700">OPENH + OPENA</text><text x="14" y="33" fill="#8d8b86" font-size="9.5" font-family="Inter">human + agent PRs opened</text>
+  <g id="sBACK"><rect x="88" y="58" width="150" height="72" rx="3" fill="#1d1c17" stroke="#f2b441" stroke-width="1.5"/>
+  <text x="100" y="80" fill="#f2b441" font-size="12" font-weight="700">BACKLOG</text><text x="100" y="97" fill="#c9c6bf" font-size="10.5" font-family="Inter">PRs waiting to start</text>
+  <text x="100" y="119" fill="#e8e6e1" font-size="16" font-weight="700">124 <tspan fill="#f2b441" font-size="12">→ 171</tspan></text></g>
+  <path d="M238 94H328" stroke="#5b5a60" stroke-width="7"/><path d="M238 94H328" stroke="#17181b" stroke-width="3"/><path d="M322 88l8 6-8 6z" fill="#6c6b70"/>
+  <g transform="translate(283 94)"><path d="M-9-9l9 9l-9 9z M9-9l-9 9l9 9z" fill="#111214" stroke="#38c8e0" stroke-width="1.6"/><circle r="2.4" fill="#38c8e0"/></g>
+  <text x="283" y="62" fill="#38c8e0" font-size="11" font-weight="700" text-anchor="middle">START</text><text x="283" y="124" fill="#8d8b86" font-size="9.5" font-family="Inter" text-anchor="middle">started / wk</text>
+  <g id="sREV"><rect x="330" y="58" width="160" height="72" rx="3" fill="#1d1c17" stroke="#f2b441" stroke-width="2.2"/><rect x="326" y="54" width="168" height="80" rx="6" fill="none" stroke="#f2b441" stroke-opacity=".3"/>
+  <text x="342" y="80" fill="#f2b441" font-size="12" font-weight="700">REVIEW</text><text x="342" y="97" fill="#c9c6bf" font-size="10.5" font-family="Inter">PRs in review</text>
+  <text x="342" y="119" fill="#e8e6e1" font-size="16" font-weight="700">186 <tspan fill="#f2b441" font-size="12">→ 257</tspan></text></g>
+  <path d="M490 94H590" stroke="#5b5a60" stroke-width="7"/><path d="M490 94H590" stroke="#17181b" stroke-width="3"/><path d="M584 88l8 6-8 6z" fill="#6c6b70"/>
+  <g transform="translate(540 94)"><path d="M-9-9l9 9l-9 9z M9-9l-9 9l9 9z" fill="#111214" stroke="#38c8e0" stroke-width="1.6"/><circle r="2.4" fill="#38c8e0"/></g>
+  <text x="540" y="62" fill="#38c8e0" font-size="11" font-weight="700" text-anchor="middle">MERGE</text><text x="540" y="124" fill="#8d8b86" font-size="9.5" font-family="Inter" text-anchor="middle">merged / wk</text>
+  <rect x="592" y="58" width="150" height="72" rx="3" fill="#1d1c17" stroke="#f2b441" stroke-width="1.5"/>
+  <text x="604" y="80" fill="#f2b441" font-size="12" font-weight="700">MERGED</text><text x="604" y="97" fill="#c9c6bf" font-size="10.5" font-family="Inter">shipped, cumulative</text>
+  <text x="604" y="119" fill="#e8e6e1" font-size="16" font-weight="700">3,412 <tspan fill="#f2b441" font-size="12">→ 3,498</tspan></text>
+  <path d="M410 134V160" stroke="#45444a" stroke-width="1.5" stroke-dasharray="3 3" marker-end="url(#ar)"/><text x="418" y="156" fill="#6a696e" font-size="9.5">ABANDR</text>
+  <path d="M667 130V218H163V134" fill="none" stroke="#ff8a3d" stroke-width="2" opacity=".85" marker-end="url(#arg)"/>
+  <g transform="translate(415 218)"><path d="M-10-9l10 9l-10 9z M10-9l-10 9l10 9z" fill="#111214" stroke="#ff8a3d" stroke-width="1.6"/><circle r="2.4" fill="#ff8a3d"/></g>
+  <text x="415" y="196" fill="#ff8a3d" font-size="11" font-weight="700" text-anchor="middle">REWK</text><text x="415" y="244" fill="#d08350" font-size="9.5" font-family="Inter" text-anchor="middle">merged PRs coming back as fixes (ghost work)</text>
+  <g fill="#ff8a3d">
+   <path transform="translate(667 176)" d="M-6 6V-3a6 6 0 0112 0V6l-3-2-3 2-3-2-3 2z"/>
+   <path transform="translate(560 218) scale(.9)" d="M-6 6V-3a6 6 0 0112 0V6l-3-2-3 2-3-2-3 2z" opacity=".75"/>
+   <path transform="translate(300 218) scale(.8)" d="M-6 6V-3a6 6 0 0112 0V6l-3-2-3 2-3-2-3 2z" opacity=".55"/>
+   <path transform="translate(163 176) scale(.7)" d="M-6 6V-3a6 6 0 0112 0V6l-3-2-3 2-3-2-3 2z" opacity=".4"/></g>
+  <rect x="38" y="236" width="190" height="46" rx="3" fill="#201712" stroke="#ff8a3d" stroke-width="1.5"/>
+  <text x="48" y="253" fill="#ff8a3d" font-size="11.5" font-weight="700">GHOST</text><text x="100" y="253" fill="#d08350" font-size="10" font-family="Inter">rework accumulated</text>
+  <text x="48" y="272" fill="#e8e6e1" font-size="13" font-weight="700">412 <tspan fill="#ff8a3d" font-size="11">→ 515 (+25%)</tspan></text>
+  <text x="250" y="262" fill="#6a696e" font-size="9.5">GENG feeds GHOST · REWK drains it</text>
+  <g font-size="9" transform="translate(40 -4)"><rect x="690" y="244" width="10" height="7" fill="none" stroke="#f2b441"/><text x="705" y="251" fill="#8d8b86">stock (L)</text><path d="M690 262l4-5 4 5-4 5z" fill="none" stroke="#38c8e0"/><text x="705" y="265" fill="#8d8b86">rate valve (R)</text><circle cx="695" cy="277" r="3" fill="#ff8a3d"/><text x="705" y="280" fill="#8d8b86">ghost work</text></g>
+ </svg></div>
+ <div class="card"><div class="ch"><span class="lbl">REVIEW queue · 26 weeks</span><span class="sub">PRs</span>
+  <div class="tog"><span class="on">Modern</span><span>1959 line printer</span></div></div>
+  <svg width="100%" viewBox="0 0 800 212" id="chart"></svg></div>
+ <div class="tiles">
+  <div class="tile"><div class="lbl">Lead time</div><div class="v">+3.1 d</div><div class="d">vs baseline · <code>REVTIM</code></div></div>
+  <div class="tile"><div class="lbl">Review queue</div><div class="v">+38%</div><div class="d">186 → 257 PRs · <code>REVIEW</code></div></div>
+  <div class="tile g"><div class="lbl" style="color:#b0693a">Ghost work</div><div class="v">+25% <s>→</s> +8%</div><div class="d">with the test gate on · <code>GHOST</code></div></div>
+ </div>
+</section>
+</main>
+<div class="bot"><div class="sug">
+ <div><div class="lbl">What the twin suggests</div>
+ <p>At 40% agent share, review becomes the bottleneck: the queue swells by 38% as reviewers spread thinner<span class="fn1">1</span>, and each PR waits about three days longer<span class="fn1">2</span>. Agent PRs also return as fixes more often, so ghost work climbs 25%. Turning the test gate on slows every PR slightly but catches rework early, pulling the ghost-work increase down to +8%<span class="fn1">3</span>. Hiring reviewers moves the peak; the gate moves the cause.</p></div>
+ <div class="refs"><div class="lbl" style="margin-bottom:4px">Cards cited</div><div><b>1</b> <i>CAPAC</i> card · REVIEWERS*REVRATE</div><div><b>2</b> <i>REVTIM</i> card · AGSHR*AGREV</div><div><b>3</b> <i>TESTGATE</i> card · GHOST loop</div></div>
+</div></div>
+<div class="polic"><b>Policy lab, not a forecaster.</b> Directional answers to “what if”, from equations you can read. Backtest the calibration in <u>Trust</u>.</div>
+<footer><span>Interpreted by a TypeScript DYNAMO engine</span><span>·</span><span>DT=0.25 wk</span><span>·</span><span>run 48523e8d</span><span class="sp"></span><span>card deck: 11 cards · 3 constants</span></footer>
+<svg id="ov"></svg>
+<script>
+(function(){const s=document.getElementById('chart');const W=800,H=212,l=44,r=14,t=12,b=26;
+const mx=w=>l+(W-l-r)*w/26,my=v=>t+(H-t-b)*(1-(v-150)/170);
+const base=w=>186+(w>2?1.5*Math.sin(w/3):0);
+const sc=w=>186+71*(1-Math.exp(-w/3.2))+38*Math.exp(-Math.pow((w-8)/6,2))*(1-Math.exp(-w/2));
+let o='';for(const v of [150,200,250,300])o+=`<line x1="${l}" x2="${W-r}" y1="${my(v)}" y2="${my(v)}" stroke="#25262a"/><text x="${l-8}" y="${my(v)+3}" fill="#5f5e5a" font-size="10" text-anchor="end">${v}</text>`;
+for(const w of [0,4,8,12,16,20,24,26])o+=`<text x="${mx(w)}" y="${H-8}" fill="#5f5e5a" font-size="10" text-anchor="middle">wk ${w}</text>`;
+let pb='',ps='';for(let w=0;w<=26;w+=.25){pb+=(w?'L':'M')+mx(w).toFixed(1)+' '+my(base(w)).toFixed(1);ps+=(w?'L':'M')+mx(w).toFixed(1)+' '+my(sc(w)).toFixed(1)}
+const pa=ps+`L${mx(26)} ${my(150)}L${mx(0)} ${my(150)}Z`;
+o+=`<defs><linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f2b441" stop-opacity=".22"/><stop offset="1" stop-color="#f2b441" stop-opacity="0"/></linearGradient></defs><path d="${pa}" fill="url(#fg)"/>`;
+o+=`<path d="${pb}" fill="none" stroke="#7d7b78" stroke-width="1.6" stroke-dasharray="5 4"/><path d="${ps}" fill="none" stroke="#f2b441" stroke-width="2.4"/>`;
+let pw=8,pk=sc(8);for(let w=0;w<=26;w+=.25)if(sc(w)>pk){pk=sc(w);pw=w}
+o+=`<circle cx="${mx(pw)}" cy="${my(pk)}" r="4" fill="#f2b441"/><text x="${mx(pw)+10}" y="${my(pk)-6}" fill="#f2b441" font-size="11" font-weight="700">peak ${Math.round(pk)} · wk ${Math.round(pw)}</text>`;
+o+=`<circle cx="${mx(26)}" cy="${my(sc(26))}" r="4" fill="#f2b441"/><text x="${mx(26)-8}" y="${my(sc(26))-9}" fill="#e8e6e1" font-size="11" font-weight="700" text-anchor="end">257</text>`;
+o+=`<circle cx="${mx(26)}" cy="${my(base(26))}" r="3" fill="#7d7b78"/><text x="${mx(26)-8}" y="${my(base(26))+16}" fill="#8d8b86" font-size="11" text-anchor="end">baseline 186</text>`;
+o+=`<g font-size="10.5"><path d="M520 20h22" stroke="#7d7b78" stroke-width="1.6" stroke-dasharray="5 4"/><text x="548" y="24" fill="#8d8b86">baseline  AGSHR=0.1</text><path d="M520 38h22" stroke="#f2b441" stroke-width="2.4"/><text x="548" y="42" fill="#e8e6e1">scenario  AGSHR=0.4, TESTGATE=1</text></g>`;
+s.innerHTML=o})();
+function wire(){const ov=document.getElementById('ov');
+ov.setAttribute('width',1440);ov.setAttribute('height',document.documentElement.scrollHeight);
+const a=document.querySelector('#lnR .tipx').getBoundingClientRect();
+const bx=document.getElementById('sREV').getBoundingClientRect();
+const x1=a.right,y1=a.top+a.height/2+scrollY;
+const dg=document.getElementById("dg").getBoundingClientRect();const gx=dg.left-12,x2=bx.left+bx.width*.5,y2=bx.top+scrollY-7,yh=y2-5;
+ov.innerHTML=`<path d="M${x1} ${y1}H${gx-8}Q${gx} ${y1} ${gx} ${y1-8}V${yh+8}Q${gx} ${yh} ${gx+8} ${yh}H${x2-8}Q${x2} ${yh} ${x2} ${yh+8}V${y2}" fill="none" stroke="#f2b441" stroke-width="1.5" stroke-dasharray="4 3"/><circle cx="${x1}" cy="${y1}" r="3" fill="#f2b441"/><circle cx="${x2}" cy="${y2}" r="3.5" fill="#f2b441"/>`}
+document.fonts.ready.then(()=>setTimeout(wire,100));
+</script></body></html>

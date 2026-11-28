@@ -1,0 +1,485 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1440">
+<title>Reality Twin — Then → Now</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0f1419; --panel:#151c24; --panel2:#1a232d; --line:#243140; --line2:#2c3b4c;
+  --text:#e9eef3; --dim:#8c99a8; --dim2:#617082;
+  --teal:#2dd4bf; --tealdeep:#0e8f82; --orange:#ff8a3d;
+  --cream:#e8dcb8; --ink:#3a3023; --inkfade:#6f6248;
+  --sans:'Inter','IBM Plex Sans',system-ui,sans-serif; --mono:'IBM Plex Mono',ui-monospace,monospace; --serif:'Newsreader',Georgia,serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+body{width:1440px;min-height:900px;position:relative;overflow-x:hidden}
+.mono{font-family:var(--mono)}
+
+/* ---------- header ---------- */
+header{height:68px;display:flex;align-items:center;padding:0 44px;gap:18px;border-bottom:1px solid #1b2530;background:#0d1217;position:relative;z-index:5}
+.logo{display:flex;align-items:center;gap:10px;font-weight:600;font-size:17px;letter-spacing:-.01em}
+.logo i{width:22px;height:22px;border-radius:7px;background:conic-gradient(from 210deg,#2dd4bf,#0e8f82 40%,#e8dcb8 60%,#2dd4bf);display:block;box-shadow:0 0 18px rgba(45,212,191,.45)}
+.tag{font-family:var(--mono);font-size:11.5px;letter-spacing:.06em;color:#cbb98a;border:1px solid #3a3526;background:linear-gradient(90deg,rgba(232,220,184,.10),rgba(45,212,191,.10));padding:5px 11px;border-radius:99px;display:flex;gap:8px;align-items:center}
+.tag b{color:var(--teal);font-weight:500}
+.sp{flex:1}
+.picker{display:flex;align-items:center;gap:9px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px;font-family:var(--mono);font-size:13px}
+.picker .av{width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,#f46800,#ffb347)}
+.picker svg{opacity:.6}
+.paste{width:290px;background:transparent;border:1px dashed #33445a;border-radius:10px;padding:9px 13px;font-family:var(--mono);font-size:12.5px;color:var(--dim)}
+
+/* ---------- hero ---------- */
+.hero{position:relative;height:640px;overflow:hidden;
+  background:linear-gradient(90deg,#d6c9a4 0,#d9ccA8 420px,#bdb08d 520px,#6b6552 610px,#2a2e30 700px,#141a20 780px,#0f1419 840px,#0f1419 100%)}
+.hero .tex{position:absolute;inset:0;pointer-events:none;
+  background:
+   radial-gradient(rgba(110,85,40,.10) 0.8px,transparent 1.3px) 0 0/6px 6px,
+   repeating-linear-gradient(97deg,rgba(120,95,50,.045) 0 1px,transparent 1px 5px),
+   radial-gradient(ellipse at 20% 30%,rgba(255,250,230,.35),transparent 60%),
+   radial-gradient(ellipse at 10% 100%,rgba(90,65,25,.25),transparent 55%);
+  -webkit-mask-image:linear-gradient(90deg,#000 0,#000 480px,transparent 700px);mask-image:linear-gradient(90deg,#000 0,#000 480px,transparent 700px)}
+.hero .grid{position:absolute;inset:0;pointer-events:none;opacity:.5;
+  background:linear-gradient(rgba(45,212,191,.05) 1px,transparent 1px) 0 0/40px 40px,linear-gradient(90deg,rgba(45,212,191,.05) 1px,transparent 1px) 0 0/40px 40px;
+  -webkit-mask-image:linear-gradient(90deg,transparent 640px,#000 860px);mask-image:linear-gradient(90deg,transparent 640px,#000 860px)}
+.era{position:absolute;top:26px;font-family:var(--mono);font-size:11.5px;letter-spacing:.14em;text-transform:uppercase}
+.era.l{left:44px;color:#6d5f43}
+.era.l span{display:block;margin-top:5px;letter-spacing:.04em;text-transform:none;font-family:var(--serif);font-style:italic;font-size:15px;color:#5a4d36}
+.era.r{left:830px;color:var(--teal)}
+.era.r span{display:block;margin-top:5px;letter-spacing:.04em;text-transform:none;font-family:var(--sans);font-size:13px;color:#9fb0c0}
+.era.r .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(45,212,191,.2),0 0 12px var(--teal);margin-right:8px;vertical-align:1px}
+.headline{position:absolute;left:600px;width:240px;top:22px;text-align:center;font-family:var(--serif);font-size:22px;line-height:1.18;color:#f2efe4;font-style:italic;text-shadow:0 1px 12px rgba(0,0,0,.5);z-index:3}
+.headline small{display:block;font-family:var(--mono);font-style:normal;font-size:10px;letter-spacing:.16em;color:#c8bd9c;text-transform:uppercase;margin-top:9px}
+
+/* cards */
+.stack{position:absolute;left:58px;top:186px;width:560px;height:250px;filter:drop-shadow(0 10px 14px rgba(60,40,10,.35))}
+.card{position:absolute;left:0;top:0;width:560px;height:250px;
+  clip-path:polygon(26px 0,100% 0,100% 100%,0 100%,0 26px);
+  background:
+   repeating-linear-gradient(90deg,rgba(150,120,70,.035) 0 2px,transparent 2px 5px),
+   linear-gradient(180deg,#f1e6c3,#eadeb8 60%,#e4d7ae)}
+.card svg{position:absolute;inset:0}
+.card .edge{position:absolute;inset:0;box-shadow:inset 0 0 0 1px rgba(120,95,50,.25),inset 0 -14px 20px rgba(150,120,60,.12)}
+.card .txt{position:absolute;left:17px;top:9px;font-family:var(--mono);font-size:11px;line-height:14px;color:#3a2f20;white-space:pre;letter-spacing:0;font-weight:500;opacity:.92}
+.tok{position:relative;color:#0b6f65;text-shadow:0 0 7px rgba(45,212,191,.9),0 0 14px rgba(45,212,191,.5)}
+.tok::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;border-radius:2px;background:linear-gradient(90deg,rgba(45,212,191,.0),#2dd4bf,rgba(45,212,191,.0));box-shadow:0 0 8px #2dd4bf}
+.cardlabel{position:absolute;font-family:var(--mono);font-size:9px;letter-spacing:.1em;color:#7d6e50}
+
+/* printer paper */
+.paper{position:absolute;left:40px;top:474px;width:540px;height:230px;transform:rotate(-.6deg);transform-origin:0 0;
+  background:repeating-linear-gradient(180deg,#d9e8cf 0 27px,#f6f5ea 27px 54px);
+  box-shadow:0 -6px 18px rgba(70,55,20,.35),0 0 0 1px rgba(80,100,70,.25)}
+.paper::before,.paper::after{content:"";position:absolute;top:0;bottom:0;width:24px;
+  background:radial-gradient(circle at 12px 8px,#7b705a 0 3px,transparent 3.6px) 0 0/24px 26px,linear-gradient(90deg,rgba(0,0,0,.06),rgba(0,0,0,0))}
+.paper::before{left:0;border-right:1px dashed rgba(90,110,80,.45)}
+.paper::after{right:0;border-left:1px dashed rgba(90,110,80,.45)}
+.paper pre{margin:0;position:absolute;left:34px;top:3px;font-family:var(--mono);font-size:9.6px;line-height:13.5px;color:#26354a;opacity:.9;letter-spacing:0;font-weight:500}
+
+/* ---------- diagram ---------- */
+.dia{position:absolute;left:800px;top:70px;width:620px;height:540px}
+.dia svg.pipes{position:absolute;inset:0;overflow:visible}
+.stock{position:absolute;width:150px;height:134px;border-radius:16px;padding:12px 14px;
+  background:linear-gradient(180deg,#1b2630,#141c24);border:1px solid rgba(45,212,191,.42);
+  box-shadow:0 0 0 1px rgba(0,0,0,.4),0 14px 30px rgba(0,0,0,.45),0 0 28px rgba(45,212,191,.10),inset 0 1px 0 rgba(255,255,255,.06)}
+.stock h4{margin:0;font-size:11px;font-weight:600;letter-spacing:.14em;color:#dbe4ec}
+.stock .nm{font-family:var(--mono);font-size:9.5px;color:#7fd6cb;margin-top:4px;display:block;opacity:.9}
+.stock .num{font-family:var(--mono);font-weight:500;font-size:21px;letter-spacing:-.02em;margin-top:13px;color:#fff;white-space:nowrap}
+.stock .num em{font-style:normal;color:var(--teal);margin:0 3px;font-size:17px}
+.stock .sub{font-size:10.5px;color:var(--dim);margin-top:5px}
+.stock .meter{position:absolute;left:14px;right:14px;bottom:11px;height:4px;border-radius:4px;background:#243241;overflow:hidden}
+.stock .meter i{display:block;height:100%;background:linear-gradient(90deg,#0e8f82,#2dd4bf);box-shadow:0 0 10px #2dd4bf}
+.stock .live{position:absolute;top:12px;right:13px;width:7px;height:7px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 3px rgba(45,212,191,.18),0 0 10px var(--teal)}
+.chip{position:absolute;font-family:var(--mono);font-size:10px;color:#86dccf;background:rgba(13,22,28,.92);border:1px solid rgba(45,212,191,.35);padding:2.5px 7px;border-radius:6px;white-space:nowrap;transform:translateX(-50%)}
+.chip.o{color:#ffae78;border-color:rgba(255,138,61,.45)}
+.chip.k{transform:none}
+.knob{position:absolute;display:flex;align-items:center;gap:8px;font-size:11px;color:var(--dim);white-space:nowrap}
+.knob b{font-family:var(--mono);font-weight:500;color:#fff;background:#1c2833;border:1px solid var(--line2);padding:3px 8px;border-radius:6px;font-size:11px}
+.legend{position:absolute;left:0;top:512px;display:flex;gap:7px;font-family:var(--mono);font-size:10px;color:#8da0b2}
+.legend span{border:1px solid #26354a;background:rgba(21,28,36,.8);padding:4px 8px;border-radius:7px}
+.legend span u{text-decoration:none;color:var(--teal)}
+.ghostcap{position:absolute;left:215px;top:432px;font-size:11.5px;color:#ffb17f;white-space:nowrap}
+.ghostcap b{font-weight:600;color:var(--orange);letter-spacing:.08em;font-size:10.5px;text-transform:uppercase;display:block;margin-bottom:2px}
+
+svg.ov{position:absolute;left:0;top:0;width:1440px;height:640px;pointer-events:none;z-index:2}
+
+/* scrubber strip */
+.strip{height:112px;background:#0d1217;border-bottom:1px solid #1b2530;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px}
+.scrub{display:flex;align-items:center;gap:16px;font-family:var(--mono);font-size:12px;letter-spacing:.08em}
+.scrub .y59{color:#cdb88a}.scrub .y26{color:var(--teal)}
+.track{position:relative;width:440px;height:6px;border-radius:6px;background:linear-gradient(90deg,#d6c28a,#8d8a70 45%,#2dd4bf);box-shadow:0 0 0 1px rgba(255,255,255,.06),0 0 20px rgba(45,212,191,.25)}
+.track .tick{position:absolute;top:-4px;width:1px;height:14px;background:rgba(255,255,255,.22)}
+.track .h{position:absolute;right:-9px;top:-7px;width:20px;height:20px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(45,212,191,.28),0 0 20px var(--teal),0 2px 6px rgba(0,0,0,.5)}
+.track .h2{position:absolute;left:-9px;top:-5px;width:16px;height:16px;border-radius:50%;border:1.5px solid #d6c28a;background:#0d1217}
+.caption{font-family:var(--serif);font-style:italic;font-size:17.5px;color:#cdd6de;text-align:center;max-width:860px;line-height:1.4}
+.caption em{color:#e8dcb8}
+
+/* ---------- working area ---------- */
+.work{padding:30px 44px 0}
+.nl{background:linear-gradient(180deg,#151d26,#121921);border:1px solid var(--line);border-radius:16px;padding:16px 20px;display:flex;gap:22px;align-items:center;box-shadow:0 20px 40px rgba(0,0,0,.25)}
+.nl .q{flex:1}
+.nl .lab{font-size:10.5px;letter-spacing:.14em;color:var(--teal);font-weight:600;text-transform:uppercase;margin-bottom:6px}
+.nl .big{font-size:21px;font-weight:500;letter-spacing:-.015em;color:#f4f7fa}
+.nl .big mark{background:none;color:var(--teal)}
+.nl .big mark.g{color:#86efe2}
+.rewrite{margin-top:9px;font-family:var(--mono);font-size:12px;color:#9fb0c0;display:flex;gap:9px;align-items:center;flex-wrap:wrap}
+.rewrite .c{background:linear-gradient(180deg,#f1e6c3,#e4d7ae);color:#3a2f20;padding:2px 8px 2px 14px;border-radius:2px;clip-path:polygon(7px 0,100% 0,100% 100%,0 100%,0 7px);font-weight:500;font-size:11.5px;box-shadow:inset 0 0 0 1px rgba(120,95,50,.3)}
+.rewrite a{color:var(--teal);text-decoration:none;border-bottom:1px solid rgba(45,212,191,.4)}
+.nl .run{background:var(--teal);color:#06231f;font-weight:600;font-size:13.5px;border-radius:10px;padding:11px 18px;box-shadow:0 0 24px rgba(45,212,191,.35)}
+
+.row{display:grid;grid-template-columns:370px 1fr;gap:20px;margin-top:20px}
+.card2{background:linear-gradient(180deg,#151c24,#121820);border:1px solid var(--line);border-radius:16px;padding:20px}
+.card2 h3{margin:0 0 16px;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--dim);font-weight:600}
+.ctl{margin-bottom:22px}
+.ctl .top{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;font-weight:500}
+.ctl .top b{font-family:var(--mono);font-weight:500;color:var(--teal);font-size:16px}
+.ctl .map{font-family:var(--mono);font-size:10.5px;color:var(--dim2);margin-top:2px}
+.sl{position:relative;height:6px;border-radius:6px;background:#243241;margin-top:14px}
+.sl i{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:linear-gradient(90deg,#0e8f82,#2dd4bf)}
+.sl s{position:absolute;top:-7px;width:20px;height:20px;border-radius:50%;background:#fff;margin-left:-10px;box-shadow:0 0 0 5px rgba(45,212,191,.22),0 2px 6px rgba(0,0,0,.5)}
+.sl .base{position:absolute;top:-3px;width:1px;height:12px;background:#8c99a8}
+.sl-scale{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--dim2);margin-top:10px}
+.tog{display:flex;align-items:center;justify-content:space-between}
+.sw{width:46px;height:26px;border-radius:26px;background:linear-gradient(90deg,#0e8f82,#2dd4bf);position:relative;box-shadow:0 0 18px rgba(45,212,191,.35)}
+.sw::after{content:"";position:absolute;right:3px;top:3px;width:20px;height:20px;border-radius:50%;background:#fff}
+.reset{display:flex;gap:10px;margin-top:6px;padding-top:16px;border-top:1px solid var(--line);font-size:12px;color:var(--dim);justify-content:space-between}
+.reset span{font-family:var(--mono)}
+
+.charthead{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.charthead h3{margin:0;font-size:15px;letter-spacing:-.005em;text-transform:none;color:var(--text);font-weight:600}
+.charthead p{margin:3px 0 0;font-size:12px;color:var(--dim)}
+.seg{display:flex;background:#0f151b;border:1px solid var(--line);border-radius:10px;padding:3px;font-size:12px;font-weight:500}
+.seg span{padding:6px 12px;border-radius:7px;color:var(--dim)}
+.seg span.on{background:#1f2c39;color:#fff;box-shadow:0 0 0 1px rgba(45,212,191,.35)}
+.seg span.p{font-family:var(--mono);font-size:11px;display:flex;align-items:center;gap:6px}
+.seg span.p::before{content:"";width:10px;height:10px;background:repeating-linear-gradient(180deg,#cfe3c2 0 2px,#f4f2e6 2px 4px);border:1px solid #889;display:block}
+#chart{width:100%;height:268px;display:block}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.tile{border:1px solid var(--line);border-radius:14px;padding:15px 17px;background:linear-gradient(180deg,#171f28,#131a22);position:relative;overflow:hidden}
+.tile .l{font-size:11.5px;color:var(--dim);font-weight:500}
+.tile .v{font-family:var(--mono);font-size:30px;font-weight:500;letter-spacing:-.03em;margin:7px 0 3px;color:#fff;white-space:nowrap}
+.tile .v small{font-size:14px;color:var(--dim);letter-spacing:0;font-weight:400}
+.tile .s{font-size:12px;color:var(--dim)}
+.tile .s b{color:var(--teal);font-weight:500;font-family:var(--mono)}
+.tile.g{border-color:rgba(255,138,61,.4);background:linear-gradient(180deg,#1c1c1d,#15171a)}
+.tile.g .v{color:var(--orange)}
+.tile.g .v i{font-style:normal;color:var(--dim);margin:0 4px}
+.tile.g .v u{text-decoration:none;color:#ffc9a3}
+.tile.g .s b{color:#ffb17f}
+.tile .gh{position:absolute;right:14px;top:14px;opacity:.9}
+
+.suggest{display:grid;grid-template-columns:370px 1fr;gap:20px;margin-top:34px;padding-top:30px;border-top:1px solid #1b2530}
+.suggest h2{margin:0;font-family:var(--serif);font-weight:500;font-size:34px;letter-spacing:-.015em;line-height:1.05}
+.suggest h2 em{color:#e8dcb8}
+.suggest .kick{font-size:10.5px;letter-spacing:.14em;color:var(--teal);font-weight:600;text-transform:uppercase;margin-bottom:10px}
+.prose{columns:2;column-gap:40px;font-size:15px;line-height:1.62;color:#c9d3dc}
+.prose p{margin:0 0 14px}
+.prose sup{color:var(--teal);font-family:var(--mono);font-size:10px;margin-left:1px}
+.prose strong{color:#fff;font-weight:600}
+.prose .o{color:#ffb17f}
+.fn{margin-top:4px;font-size:11.5px;line-height:1.5;color:var(--dim);font-family:var(--mono);display:grid;grid-template-columns:repeat(3,1fr);gap:20px;border-top:1px solid #1b2530;padding-top:12px}
+.fn b{color:var(--teal);font-weight:500}
+.note{margin:26px 0 34px;display:flex;align-items:center;gap:12px;padding:12px 18px;border:1px solid var(--line);border-radius:12px;background:#111820;font-size:13px;color:#b5c1cc}
+.note strong{color:#fff;font-weight:600}
+.note a{color:var(--teal);margin-left:auto;font-family:var(--mono);font-size:12px}
+.note .i{width:18px;height:18px;border-radius:50%;border:1.5px solid var(--dim);display:grid;place-items:center;font-size:11px;font-family:var(--serif);font-style:italic;color:var(--dim)}
+.minis{display:grid;gap:8px;margin:18px 0 14px}
+.mc{position:relative;font-family:var(--mono);font-size:12px;font-weight:500;color:#3a2f20;padding:8px 12px 8px 22px;background:linear-gradient(180deg,#f1e6c3,#e4d7ae);clip-path:polygon(10px 0,100% 0,100% 100%,0 100%,0 10px);display:flex;gap:8px;align-items:baseline;box-shadow:inset 0 0 0 1px rgba(120,95,50,.3)}
+.mc i{position:absolute;left:10px;font-style:normal;color:#8a7550}
+.mc em{margin-left:auto;font-style:normal;color:#8a7550;font-size:10.5px}
+.mc.dim{opacity:.7}
+.minis::before{content:"Cards rewritten for this run";font-family:var(--sans);font-size:11px;color:var(--dim);margin-bottom:2px}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo"><i></i>Reality Twin</div>
+  <div class="tag">DYNAMO <b>·</b> 1959 → 2026</div>
+  <div class="sp"></div>
+  <div class="picker"><span class="av"></span>grafana/grafana
+    <svg width="12" height="12" viewBox="0 0 12 12"><path d="M2 4l4 4 4-4" stroke="#8c99a8" stroke-width="1.6" fill="none"/></svg></div>
+  <div class="paste">Paste any public repo (org/repo)</div>
+</header>
+
+<section class="hero" id="hero">
+  <div class="tex"></div><div class="grid"></div>
+
+  <div class="era l">1959 · IBM 704 · MIT<span>Jay Forrester’s DYNAMO — the cards, as they were run</span></div>
+  <div class="headline">The same model,<br>sixty-seven years on.<small>Equations unchanged</small></div>
+  <div class="era r"><i class="dot"></i>2026 · Reality Twin · live<span>Your pull requests, simulated in this browser</span></div>
+
+  <!-- punch cards -->
+  <div class="stack" id="stack"></div>
+  <div class="cardlabel" style="left:62px;top:446px">CARD 14 OF 62 · LEVEL EQUATION · 80 COLUMNS</div>
+
+  <!-- line printer -->
+  <div class="paper"><pre id="plot"></pre></div>
+
+  <!-- diagram -->
+  <div class="dia" id="dia">
+    <svg class="pipes" id="pipes" width="620" height="540" viewBox="0 0 620 540">
+      <defs>
+        <linearGradient id="pg" x1="0" x2="1"><stop offset="0" stop-color="#0e8f82"/><stop offset="1" stop-color="#2dd4bf"/></linearGradient>
+        <filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="3" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <marker id="ar" markerWidth="8" markerHeight="8" refX="5" refY="4" orient="auto"><path d="M0 0L7 4L0 8z" fill="#2dd4bf"/></marker>
+        <marker id="aro" markerWidth="8" markerHeight="8" refX="5" refY="4" orient="auto"><path d="M0 0L7 4L0 8z" fill="#ff8a3d"/></marker>
+        <symbol id="gh" viewBox="0 0 20 24"><path d="M10 1C5 1 2 4.6 2 9.3V22l2.8-2.6L7.4 22l2.6-2.6 2.6 2.6 2.6-2.6L18 22V9.3C18 4.6 15 1 10 1z" fill="#ff8a3d"/><circle cx="7.2" cy="9.5" r="1.7" fill="#1a1109"/><circle cx="12.8" cy="9.5" r="1.7" fill="#1a1109"/></symbol>
+      </defs>
+      <!-- pipes (y=315) -->
+      <g stroke-linecap="round" fill="none">
+        <path d="M150 315H235" stroke="#202c38" stroke-width="12"/><path d="M150 315H235" stroke="url(#pg)" stroke-width="2.4" stroke-dasharray="3 7" filter="url(#glow)" marker-end="url(#ar)"/>
+        <path d="M385 315H470" stroke="#202c38" stroke-width="12"/><path d="M385 315H470" stroke="url(#pg)" stroke-width="2.4" stroke-dasharray="3 7" filter="url(#glow)" marker-end="url(#ar)"/>
+        <!-- inflow -->
+        <path d="M60 500V470" stroke="none"/>
+        <path d="M75 470V450" stroke="none"/>
+        <path d="M75 440V388" stroke="#202c38" stroke-width="12"/><path d="M75 440V392" stroke="url(#pg)" stroke-width="2.4" stroke-dasharray="3 7" filter="url(#glow)" marker-end="url(#ar)"/>
+        <!-- abandon -->
+        <path d="M345 232V150" stroke="#202c38" stroke-width="12"/><path d="M345 232V158" stroke="url(#pg)" stroke-width="2.4" stroke-dasharray="3 7" filter="url(#glow)" marker-end="url(#ar)"/>
+      </g>
+      <!-- clouds -->
+      <g fill="#202c38" stroke="#33445a">
+        <path d="M60 520a12 12 0 0 1 4-23 15 15 0 0 1 28 3 11 11 0 0 1 0 20z" transform="translate(8 -66)"/>
+        <path d="M330 142a11 11 0 0 1 3-21 14 14 0 0 1 26 3 10 10 0 0 1 1 18z" transform="translate(-1 -22)"/>
+      </g>
+      <!-- valves -->
+      <g id="valves">
+        <g transform="translate(192 315)"><circle r="14" fill="#101820" stroke="#2dd4bf" stroke-width="1.6"/><path d="M-7 -6L7 6M-7 6L7 -6" stroke="#2dd4bf" stroke-width="1.8"/><path d="M0 -14V-24" stroke="#2dd4bf" stroke-width="1.6"/><rect x="-6" y="-29" width="12" height="5" rx="2" fill="#2dd4bf"/></g>
+        <g transform="translate(428 315)"><circle r="14" fill="#101820" stroke="#2dd4bf" stroke-width="1.6"/><path d="M-7 -6L7 6M-7 6L7 -6" stroke="#2dd4bf" stroke-width="1.8"/><path d="M0 -14V-24" stroke="#2dd4bf" stroke-width="1.6"/><rect x="-6" y="-29" width="12" height="5" rx="2" fill="#2dd4bf"/></g>
+        <g transform="translate(345 190)"><circle r="14" fill="#101820" stroke="#2dd4bf" stroke-width="1.6"/><path d="M-7 -6L7 6M-7 6L7 -6" stroke="#2dd4bf" stroke-width="1.8"/></g>
+        <g transform="translate(75 414)"><circle r="14" fill="#101820" stroke="#2dd4bf" stroke-width="1.6"/><path d="M-7 -6L7 6M-7 6L7 -6" stroke="#2dd4bf" stroke-width="1.8"/></g>
+      </g>
+      <!-- ghost loop: MERGED bottom -> REVIEW bottom -->
+      <path id="gpath" d="M545 382 C545 470 345 470 345 388" fill="none" stroke="#ff8a3d" stroke-width="2" stroke-dasharray="6 6" marker-end="url(#aro)" filter="url(#glow)" opacity=".95"/>
+      <g id="ghosts"></g>
+    </svg>
+
+    <!-- stocks -->
+    <div class="stock" style="left:0;top:248px"><span class="live"></span><h4>BACKLOG</h4><span class="nm">L BACKLOG.K</span>
+      <div class="num">212<em>→</em>301</div><div class="sub">PRs waiting · wk 26</div><div class="meter"><i style="width:62%"></i></div></div>
+    <div class="stock" style="left:235px;top:248px"><span class="live"></span><h4>REVIEW</h4><span class="nm">L REVIEW.K</span>
+      <div class="num">186<em>→</em>257</div><div class="sub">open review queue</div><div class="meter"><i style="width:74%"></i></div></div>
+    <div class="stock" style="left:470px;top:248px"><span class="live"></span><h4>MERGED</h4><span class="nm">L MERGED.K</span>
+      <div class="num">1.9k<em>→</em>2.1k</div><div class="sub">shipped · per quarter</div><div class="meter"><i style="width:86%"></i></div></div>
+
+    <!-- tags -->
+    <div class="chip" id="tDT" style="left:90px;top:40px">DT = 1 week · time step</div>
+    <div class="chip" id="tSTART" style="left:192px;top:262px">START.JK</div>
+    <div class="chip" id="tMERGE" style="left:428px;top:262px">MERGE.JK</div>
+    <div class="chip" id="tABANDR" style="left:372px;top:182px;transform:none">ABANDR.JK</div>
+    <div class="chip" id="tJ" style="left:262px;top:222px;transform:none;opacity:.0">REVIEW.J</div>
+    <div class="chip" style="left:98px;top:406px;transform:none">ARRIVE.JK</div>
+    <div class="knob" style="left:0px;top:470px">agents write <b>AGSHR 0.4</b></div>
+    <div class="chip o" style="left:445px;top:419px">REWORK.KL</div>
+    <div class="ghostcap"><b>Ghost work</b>merged PRs that come back</div>
+    <div class="legend"><span><u>L</u> level → stock</span><span><u>R</u> rate → valve</span><span><u>C</u> constant → slider</span><span><u>N</u> initial → seed</span></div>
+  </div>
+
+  <svg class="ov" id="ov"></svg>
+</section>
+
+<div class="strip">
+  <div class="scrub"><span class="y59">1959</span>
+    <div class="track"><div class="h2"></div><div class="tick" style="left:25%"></div><div class="tick" style="left:50%"></div><div class="tick" style="left:75%"></div><div class="h"></div></div>
+    <span class="y26">2026</span></div>
+  <div class="caption">In 1959 this ran on an IBM 704 to explain GE’s hiring swings. Today it runs in your browser on your team’s pull requests.</div>
+</div>
+
+<main class="work">
+  <div class="nl">
+    <div class="q">
+      <div class="lab">Ask in plain English</div>
+      <div class="big">What if <mark>agents write 40% of PRs</mark> and we <mark class="g">add a test gate</mark>?</div>
+      <div class="rewrite">Rewrote 2 DYNAMO cards:
+        <span class="c">C AGSHR = 0.4</span><span style="color:#617082">was 0.1</span>
+        <span class="c">C TESTGATE = 1</span><span style="color:#617082">was 0</span>
+        <span>·</span><a href="#">view cards</a></div>
+    </div>
+    <div class="run">Run twin ↵</div>
+  </div>
+
+  <div class="row">
+    <div class="card2">
+      <h3>Scenario controls</h3>
+      <div class="ctl"><div class="top">Agents write % of PRs<b>40%</b></div><div class="map">→ constant AGSHR · baseline 10%</div>
+        <div class="sl"><i style="width:40%"></i><span class="base" style="left:10%"></span><s style="left:40%"></s></div>
+        <div class="sl-scale"><span>0</span><span>25</span><span>50</span><span>75</span><span>100</span></div></div>
+      <div class="ctl"><div class="top">Reviewers<b>+10%</b></div><div class="map">→ constant CAPREV · baseline 14 people</div>
+        <div class="sl"><i style="width:30%"></i><span class="base" style="left:0"></span><s style="left:30%"></s></div>
+        <div class="sl-scale"><span>−20</span><span>0</span><span>+20</span><span>+40</span></div></div>
+      <div class="ctl tog" style="margin-bottom:6px"><div><div class="top" style="font-size:14px">Test gate</div><div class="map">→ constant TESTGATE · CI must pass before review</div></div><div class="sw"></div></div>
+      <div class="minis"><div class="mc"><i>C</i>AGSHR = 0.4<em>was 0.1</em></div><div class="mc"><i>C</i>TESTGATE = 1<em>was 0</em></div><div class="mc dim"><i>C</i>CAPREV = 15.4<em>was 14</em></div></div>
+      <div class="reset"><span>3 of 9 constants changed</span><span style="color:var(--teal)">reset to baseline</span></div>
+    </div>
+
+    <div>
+      <div class="card2" style="padding-bottom:12px">
+        <div class="charthead"><div><h3>Open review queue, next 26 weeks</h3><p class="mono" style="font-size:11px">REVIEW.K · PRs · twin run 0xA41 · dt = 1 week</p></div>
+          <div class="seg"><span class="on">Modern</span><span class="p">1959 printout</span></div></div>
+        <svg id="chart" viewBox="0 0 800 268" preserveAspectRatio="none"></svg>
+      </div>
+      <div class="tiles">
+        <div class="tile"><div class="l">Lead time</div><div class="v">+3.1 <small>days</small></div><div class="s">vs baseline <b>8.4 → 11.5 d</b></div></div>
+        <div class="tile"><div class="l">Review queue</div><div class="v">+38%</div><div class="s">at peak, week 8 · <b>372</b> PRs open</div></div>
+        <div class="tile g"><svg class="gh" width="22" height="26"><use href="#gh"/></svg><div class="l" style="color:#ffb17f">Ghost work</div><div class="v">+25%<i>→</i><u>+8%</u></div><div class="s"><b>+8%</b> with test gate on</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="suggest">
+    <div><div class="kick">Reading the run</div><h2>What the twin <em>suggests</em></h2></div>
+    <div>
+      <div class="prose">
+        <p>At 40% agent authorship, <strong>review becomes the constraint before coding does.</strong> The open queue climbs about 38% within eight weeks<sup>1</sup>, because agent PRs arrive faster than reviewers can clear them, then eases as the extra reviewer capacity catches up.</p>
+        <p>The costlier effect is the quiet one. Agent-written changes come back as fixes more often, so <strong class="o">ghost work rises 25%</strong><sup>2</sup>. A test gate holds that to <strong class="o">+8%</strong>, trading a slightly longer path to merge for far less rework. Ten percent more reviewers helps the queue but barely touches ghost work<sup>3</sup>.</p>
+      </div>
+      <div class="fn"><div><b>1</b> Peak of REVIEW.K, scenario vs baseline run, week 8.</div><div><b>2</b> Ghost work: merged PRs reopened or followed by a fix within 14 days (REWORK.KL).</div><div><b>3</b> All other constants held at fitted values; sensitivity band lives in Trust.</div></div>
+    </div>
+  </div>
+
+  <div class="note"><span class="i">i</span><span><strong>Policy lab, not a forecaster.</strong> The twin shows how your pipeline reacts to a change, not what will happen. Backtest it in Trust.</span><a href="#">Open Trust →</a></div>
+</main>
+
+<script>
+/* ---------- Hollerith punch generator ---------- */
+const PITCH=6.6, X0=17, ROW0=34, RP=15, HW=4.6, HH=9.2;
+function punch(ch){
+  if(ch===' ')return [];
+  if(/[0-9]/.test(ch)){const d=+ch;return [2+d];}
+  if(/[A-I]/.test(ch))return [0,2+(ch.charCodeAt(0)-64)];
+  if(/[J-R]/.test(ch))return [1,2+(ch.charCodeAt(0)-73)];
+  if(/[S-Z]/.test(ch))return [2,2+(ch.charCodeAt(0)-81)];
+  return ({'.':[0,5,10],'(':[0,7,10],')':[1,7,10],'+':[0],'-':[1],'=':[5,10],'*':[1,6,10],',':[2,5,10],'/':[2,3]})[ch]||[];
+}
+function cardSVG(text,seq){
+  let s='<svg width="560" height="250" viewBox="0 0 560 250">';
+  const full=(text.padEnd(72,' ')+seq).slice(0,80);
+  // printed row digits
+  for(let c=0;c<80;c++){const x=X0+c*PITCH+PITCH/2;
+    for(let r=2;r<12;r++){s+=`<text x="${x}" y="${ROW0+r*RP+HH/2+2}" font-size="5.6" text-anchor="middle" fill="#8a7550" fill-opacity=".5" font-family="IBM Plex Mono">${r-2}</text>`;}
+    s+=`<text x="${x}" y="244" font-size="4.3" text-anchor="middle" fill="#7d6a45" fill-opacity=".75" font-family="IBM Plex Mono">${c+1}</text>`;
+  }
+  for(let c=0;c<80;c++){const rows=punch(full[c]);
+    for(const r of rows){s+=`<rect x="${(X0+c*PITCH+(PITCH-HW)/2).toFixed(2)}" y="${ROW0+r*RP}" width="${HW}" height="${HH}" rx=".9" fill="#2a241b"/><rect x="${(X0+c*PITCH+(PITCH-HW)/2).toFixed(2)}" y="${ROW0+r*RP}" width="${HW}" height="2" rx=".9" fill="#000" fill-opacity=".35"/>`;}}
+  // zone labels
+  s+=`<text x="5" y="${ROW0+HH}" font-size="6" fill="#7d6a45" font-family="IBM Plex Mono">12</text><text x="5" y="${ROW0+RP+HH}" font-size="6" fill="#7d6a45" font-family="IBM Plex Mono">11</text>`;
+  s+=`<line x1="0" x2="560" y1="31" y2="31" stroke="#9a8558" stroke-opacity=".28"/>`;
+  return s+'</svg>';
+}
+function addCard(parent,text,seq,tf,z,withTokens){
+  const d=document.createElement('div');d.className='card';d.style.transform=tf;d.style.zIndex=z;
+  d.innerHTML=cardSVG(text,seq)+'<div class="edge"></div>'+(withTokens?`<div class="txt" id="eq"></div>`:`<div class="txt" style="opacity:.75">${text}</div>`);
+  parent.appendChild(d);return d;
+}
+const stack=document.getElementById('stack');
+addCard(stack,'L     BACKLOG.K=BACKLOG.J+(DT)(ARRIVE.JK-START.JK)','TWIN0013','translate(-18px,-92px) rotate(-3.6deg)',1);
+addCard(stack,'R     START.KL=MIN(BACKLOG.K/DT,CAPREV.K*PRRATE)','TWIN0016','translate(-9px,-62px) rotate(-2.2deg)',2);
+addCard(stack,'R     MERGE.KL=(REVIEW.K)(PASSR)(1-TESTGATE*FAILR)','TWIN0015','translate(0px,-31px) rotate(-.9deg)',3);
+addCard(stack,'L     REVIEW.K=REVIEW.J+(DT)(START.JK-MERGE.JK-ABANDR.JK)','TWIN0014','translate(10px,2px) rotate(.7deg)',4,true);
+document.getElementById('eq').innerHTML='L     <span class="tok" data-k="REVIEWK">REVIEW.K</span>=<span class="tok" data-k="REVIEWJ">REVIEW.J</span>+(<span class="tok" data-k="DT">DT</span>)(<span class="tok" data-k="START">START.JK</span>-<span class="tok" data-k="MERGE">MERGE.JK</span>-<span class="tok" data-k="ABANDR">ABANDR.JK</span>)<span style="position:absolute;left:'+(PITCH*72)+'px;color:#6f6248">TWIN0014</span>';
+
+/* ---------- line printer plot ---------- */
+(function(){
+  const W=56, L=['DYNAMO II   RUN 14   PR PIPELINE   GRAFANA/GRAFANA   PAGE 1','PLOT   B=BACKLOG   R=REVIEW   M=MERGED/10   *=OVERLAP','WK        0         100       200       300       400'];
+  const f=(t,a,b,c)=>a+(b-a)*(1-Math.exp(-t/c));
+  const out=L.slice();
+  out.push('    I'+'+---------+---------+---------+---------+----'.slice(0,W));
+  for(let k=0;k<=9;k++){const t=k*3;
+    const B=f(t,212,301,12)+20*Math.sin(t/4), R=f(t,186,257,9)+14*Math.sin(t/3+1), M=(1900+t*8)/10*1.0+60;
+    const cells=Array(W).fill(' ');const put=(v,ch)=>{const i=Math.max(0,Math.min(W-1,Math.round(v/400*W)));cells[i]=cells[i]===' '?ch:'*';};
+    put(B,'B');put(R,'R');put(M,'M');
+    out.push(String(t).padStart(3)+' I '+cells.join(''));
+  }
+  document.getElementById('plot').textContent=out.join('\n');
+})();
+
+/* ---------- ghosts on loop ---------- */
+(function(){
+  const p=document.getElementById('gpath'),L=p.getTotalLength(),g=document.getElementById('ghosts');
+  [.12,.3,.5,.7,.88].forEach((f,i)=>{const pt=p.getPointAtLength(L*f);const s=[26,22,28,22,18][i];
+    g.insertAdjacentHTML('beforeend',`<g opacity="${.95-i*.04}" style="filter:drop-shadow(0 0 6px rgba(255,138,61,.75))"><use href="#gh" x="${pt.x-s/2*0.83}" y="${pt.y-s/2}" width="${s*0.83}" height="${s}"/></g>`);});
+})();
+
+/* ---------- chart ---------- */
+(function(){
+  const svg=document.getElementById('chart'),W=800,H=268,ml=44,mr=86,mt=14,mb=30;
+  const x=t=>ml+(W-ml-mr)*t/26, y=v=>mt+(H-mt-mb)*(1-(v-200)/(400-200));
+  const base=t=>258+14*(1-Math.exp(-t/10));
+  const scen=t=>base(t)+ 100*(t/8)*Math.exp(1-t/8)*(t<0.01?0:1)*1.0;
+  let h=`<defs><linearGradient id="af" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2dd4bf" stop-opacity=".30"/><stop offset="1" stop-color="#2dd4bf" stop-opacity="0"/></linearGradient><filter id="g2" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4"/></filter></defs>`;
+  for(let v=200;v<=400;v+=50){h+=`<line x1="${ml}" x2="${W-mr}" y1="${y(v)}" y2="${y(v)}" stroke="#22303e" stroke-width="1"/><text x="${ml-10}" y="${y(v)+4}" text-anchor="end" font-size="11" fill="#617082" font-family="IBM Plex Mono">${v}</text>`;}
+  for(let t=0;t<=26;t+=2){h+=`<text x="${x(t)}" y="${H-9}" text-anchor="middle" font-size="11" fill="#617082" font-family="IBM Plex Mono">${t%4==0?'wk '+t:''}</text>`;}
+  let pb='',ps='';
+  for(let t=0;t<=26;t+=.5){pb+=(t?'L':'M')+x(t).toFixed(1)+' '+y(base(t)).toFixed(1);ps+=(t?'L':'M')+x(t).toFixed(1)+' '+y(scen(t)).toFixed(1);}
+  // delta band
+  let band=ps; for(let t=26;t>=0;t-=.5){band+='L'+x(t).toFixed(1)+' '+y(base(t)).toFixed(1);}
+  h+=`<path d="${band}Z" fill="url(#af)"/>`;
+  h+=`<path d="${pb}" fill="none" stroke="#7d8b9b" stroke-width="1.8" stroke-dasharray="5 6" opacity=".8"/>`;
+  h+=`<path d="${ps}" fill="none" stroke="#2dd4bf" stroke-width="5" opacity=".55" filter="url(#g2)"/><path d="${ps}" fill="none" stroke="#5eead4" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const pk=scen(8);
+  h+=`<line x1="${x(8)}" x2="${x(8)}" y1="${y(pk)}" y2="${y(base(8))}" stroke="#2dd4bf" stroke-width="1" stroke-dasharray="2 3"/><circle cx="${x(8)}" cy="${y(pk)}" r="9" fill="#2dd4bf" opacity=".2"/><circle cx="${x(8)}" cy="${y(pk)}" r="4.5" fill="#fff" stroke="#2dd4bf" stroke-width="2"/>`;
+  h+=`<g transform="translate(${x(8)+18} ${y(pk)-26})"><rect x="0" y="-15" width="148" height="34" rx="8" fill="#0f1a21" stroke="#2c4b52"/><text x="10" y="-1" font-size="11.5" fill="#fff" font-family="IBM Plex Mono" font-weight="500">peak 372 · +38%</text><text x="10" y="13" font-size="10" fill="#8c99a8" font-family="IBM Plex Sans">week 8, vs baseline 270</text></g>`;
+  h+=`<circle cx="${x(26)}" cy="${y(scen(26))}" r="4" fill="#2dd4bf"/><circle cx="${x(26)}" cy="${y(base(26))}" r="3.5" fill="#7d8b9b"/>`;
+  h+=`<text x="${x(26)+10}" y="${y(scen(26))-2}" font-size="11.5" fill="#5eead4" font-family="IBM Plex Sans" font-weight="600">Scenario</text><text x="${x(26)+10}" y="${y(scen(26))+11}" font-size="10.5" fill="#8c99a8" font-family="IBM Plex Mono">${Math.round(scen(26))}</text>`;
+  h+=`<text x="${x(26)+10}" y="${y(base(26))+14}" font-size="11.5" fill="#9aa7b5" font-family="IBM Plex Sans" font-weight="500">Baseline</text><text x="${x(26)+10}" y="${y(base(26))+27}" font-size="10.5" fill="#617082" font-family="IBM Plex Mono">${Math.round(base(26))}</text>`;
+  h+=`<g transform="translate(${ml+14} ${mt+14})"><rect x="-8" y="-12" width="190" height="24" rx="6" fill="#0f151b" opacity=".0"/><text x="0" y="4" font-size="10.5" fill="#617082" font-family="IBM Plex Mono">open PRs in REVIEW</text></g>`;
+  svg.innerHTML=h;
+})();
+
+/* ---------- token lines: card → diagram ---------- */
+function drawLines(){
+  const hero=document.getElementById('hero').getBoundingClientRect(),ov=document.getElementById('ov');
+  const R=e=>{const r=e.getBoundingClientRect();return {x:r.left-hero.left,y:r.top-hero.top,w:r.width,h:r.height};};
+  const dia=document.getElementById('dia').getBoundingClientRect();
+  const stockTop=n=>{const e=[...document.querySelectorAll('.stock h4')].find(h=>h.textContent===n).parentElement;const r=R(e);return r;};
+  const rv=stockTop('REVIEW');
+  const T={
+    REVIEWK:{to:[rv.x+rv.w*0.3,rv.y+1],from:'REVIEWK',col:'#2dd4bf'},
+    REVIEWJ:{to:[rv.x+rv.w*0.72,rv.y+1],from:'REVIEWJ',col:'#5eead4'},
+    DT:{to:null,from:'DT'},
+    START:{from:'START'},MERGE:{from:'MERGE'},ABANDR:{from:'ABANDR'}};
+  const chip=id=>{const r=R(document.getElementById(id));return r;};
+  const dt=chip('tDT'),st=chip('tSTART'),mg=chip('tMERGE'),ab=chip('tABANDR');
+  T.DT.to=[dt.x,dt.y+dt.h/2];            // enters from left
+  T.START.to=[st.x+st.w/2,st.y+1];
+  T.MERGE.to=[mg.x+mg.w/2,mg.y+1];
+  T.ABANDR.to=[ab.x,ab.y+ab.h/2];        // enters from left
+  const horiz={DT:1,ABANDR:1};
+  let h=`<defs>
+   <linearGradient id="lg" gradientUnits="userSpaceOnUse" x1="420" x2="1300"><stop offset="0" stop-color="#e0b25a" stop-opacity=".9"/><stop offset=".35" stop-color="#9fe0c8" stop-opacity=".95"/><stop offset="1" stop-color="#2dd4bf"/></linearGradient>
+   <filter id="lgl" x="-10%" y="-30%" width="120%" height="160%"><feGaussianBlur stdDeviation="2.4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+  const defs=[];
+  for(const k of Object.keys(T)){
+    const e=document.querySelector(`.tok[data-k="${T[k].from}"]`);const s=R(e);
+    const x0=s.x+s.w/2,y0=s.y+s.h/2-2,[x1,y1]=T[k].to;
+    let d;
+    if(horiz[k]){const dx=x1-x0;d=`M${x0} ${y0} C${x0+dx*.45} ${y0-60} ${x1-dx*.35} ${y1-40} ${x1-6} ${y1}`;}
+    else{const dx=x1-x0;d=`M${x0} ${y0} C${x0+dx*.5} ${y0-34} ${x1} ${y1-120} ${x1} ${y1-3}`;}
+    defs.push({k,d,x0,y0,txt:e.textContent});
+  }
+  const ns='http://www.w3.org/2000/svg';
+  let marks='',lifts='';
+  defs.forEach((o,i)=>{
+    h+=`<path d="${o.d}" fill="none" stroke="url(#lg)" stroke-width="3.4" opacity=".25" filter="url(#lgl)"/><path d="${o.d}" fill="none" stroke="url(#lg)" stroke-width="1.1" opacity=".95"/>`;
+    const p=document.createElementNS(ns,'path');p.setAttribute('d',o.d);const L=p.getTotalLength();
+    [.08,.17,.27,.38,.5,.62,.74,.86].forEach((f,j)=>{const pt=p.getPointAtLength(L*(f+((i*.037)%0.05)));const r=(2.8-f*1.2)+(j%2?.3:0);
+      const col=f<.3?'#f3d28a':'#5eead4';
+      marks+=`<circle cx="${pt.x}" cy="${pt.y}" r="${r.toFixed(1)}" fill="${col}" opacity="${(.95-f*.3).toFixed(2)}" style="filter:drop-shadow(0 0 4px ${col})"/>`;});
+    // lifted token copies
+    const f=({REVIEWK:.2,START:.34,MERGE:.5,ABANDR:.3})[o.k]||.2, pt=p.getPointAtLength(L*f), pt2=p.getPointAtLength(L*(f+.02));
+    const ang=Math.atan2(pt2.y-pt.y,pt2.x-pt.x)*180/Math.PI;
+    if(['REVIEWK','START','MERGE','ABANDR'].includes(o.k))
+      lifts+=`<text transform="translate(${pt.x} ${pt.y-6}) rotate(${ang})" font-size="11.5" font-family="IBM Plex Mono" fill="#d8fff8" opacity=".95" style="filter:drop-shadow(0 0 5px #2dd4bf)">${o.txt}</text>`;
+  });
+  // stray glyphs lifting from the card
+  const glyph=[['(',470,150],[')',480,195],['+',455,120],['-',500,140],['=',445,170],['Δ',520,118],['∑',540,160]];
+  glyph.forEach(([c,x,y],i)=>{lifts+=`<text x="${x}" y="${y}" font-size="${13+(i%3)*3}" font-family="IBM Plex Mono" fill="#a8eadb" opacity="${.35+(i%3)*.12}" style="filter:drop-shadow(0 0 5px #2dd4bf)">${c}</text>`;});
+  ov.innerHTML=h+marks+lifts;
+}
+document.fonts.ready.then(()=>{drawLines();document.body.dataset.ready=1;});
+window.addEventListener('load',()=>setTimeout(drawLines,200));
+</script>
+</body>
+</html>

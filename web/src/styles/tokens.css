@@ -1,0 +1,44 @@
+/* Design tokens of the two mockups (docs/design/). Text tokens must reach 4.5:1 on the surfaces of their scope
+   (tokens.test.ts computes it). --dim and --dim2 are for rules and decoration, never for text. */
+:root {
+  color-scheme: dark;
+  --bg: #111214;
+  --surface: #17181b;
+  --surface-2: #1b1c20;
+  --line: #2a2b30;
+  --line-strong: #7d7f88; /* 3:1 or better against the surfaces, for the border of a control */
+  --text: #e8e6e1;
+  --text-soft: #c9c6bf;
+  --muted: #8d8b86;
+  --dim: #5f5e5a;
+  --accent: #2dd4bf;
+  --accent-ink: #04201c;
+  --accent-deep: #0e8f82;
+  --ghost: #ff8a3d;
+  --red: #ff6b6b;
+  /* DYNAMO type letters. */
+  --type-l: #f2b441;
+  --type-r: #38c8e0;
+  --type-a: #a98bff;
+  --type-c: #4fd18b;
+  --type-n: #9a9aa3;
+  /* The punched card of 1959. */
+  --cream: #e8dcb8;
+  --ink: #3a3023;
+  --ink-fade: #6f6248;
+  --radius: 14px;
+  --font-body: 'Inter Variable', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+  --font-display: 'Newsreader', Georgia, serif;
+}
+
+/* The start screen is a little bluer than the workspace (start-screen.html). */
+.start {
+  --bg: #0f1419;
+  --surface: #151c24;
+  --surface-2: #1a232d;
+  --line: #243140;
+  --text: #e9eef3;
+  --muted: #8c99a8;
+  --dim: #617082;
+}

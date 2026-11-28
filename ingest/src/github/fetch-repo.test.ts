@@ -231,3 +231,27 @@ describe('fetchRepo adaptive page size', () => {
     expect(big.requests.map((r) => r.first)).toEqual([50, 50, 50]);
   });
 });
+
+describe('fetchRepo pageSizes option (resurrection-ui 1.1)', () => {
+  const nodes = syntheticNodes(120);
+
+  it('asks for the first listed size, and falls back to the next one on a 502', async () => {
+    const { http, requests } = slicedHttp(nodes, 50);
+    const records = await fetchRepo('acme', 'widgets', 9, AS_OF, { ...options(http), pageSizes: [100, 50] });
+    expect(requests[0]?.first).toBe(100);
+    expect(requests.slice(-2).every((r) => r.first === 50)).toBe(true);
+    expect(records).toHaveLength(120);
+  });
+
+  it('keeps 100 when the server accepts it', async () => {
+    const { http, requests } = slicedHttp(nodes);
+    await fetchRepo('acme', 'widgets', 9, AS_OF, { ...options(http), pageSizes: [100, 50] });
+    expect(requests.map((r) => r.first)).toEqual([100, 100]);
+  });
+
+  it('is the default list when the option is absent', async () => {
+    const { http, requests } = slicedHttp(nodes);
+    await fetchRepo('acme', 'widgets', 9, AS_OF, options(http));
+    expect(requests[0]?.first).toBe(PAGE_SIZES[0]);
+  });
+});

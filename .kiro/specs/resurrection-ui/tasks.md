@@ -20,14 +20,14 @@ Order: 1 and 2 are the base. 3 to 8 build the workspace; 9 builds the start scre
 
 ## Tasks
 
-- [ ] 1. Lay the base: shared summary, page-size option, router and tokens [routine]
+- [x] 1. Lay the base: shared summary, page-size option, router and tokens [routine]
   - Design: "Module layout", "Router", "Decisions" (summary, page size, fonts, colour).
   - _Requirements: 2.3, 3.1, 3.11, 7.1, 8.3_
-  - [ ] 1.1 Extract `summarizeRepo` and add `pageSizes`
+  - [x] 1.1 Extract `summarizeRepo` and add `pageSizes`
     - `ingest/src/summary.ts` with `summarizeRepo(snapshot, calibration)` and the `RepoSummary` and `PresetDef` types, exported from `ingest/src/index.ts`. Change `web/vite/build-twin-data.ts` to call it and make `web/src/data/types.ts` alias `TwinRepo = RepoSummary`. Add `FetchOptions.pageSizes` (default `PAGE_SIZES`) to `fetchRepo`.
     - Tests: the recorded repository gives the same `TwinData` JSON as before the change (compare with a copy of the old function in the test); `pageSizes: [100, 50]` makes the first request ask for 100 and a 502 falls back to 50; the default is unchanged.
     - _Requirements: 3.1, 3.11_
-  - [ ] 1.2 Router and design tokens
+  - [x] 1.2 Router and design tokens
     - `router.ts` as the design states (`start`, `twin` with `view`, `judge` with five steps), `parseRepoInput` in `web/src/start/parse-repo-input.ts`, and Property 5. Add the tokens of the mockups to `web/src/styles/` (type-letter colours, ghost orange, surfaces) with a test that computes the contrast of every text token against its surface and requires 4.5:1.
     - Tests: every address form round-trips through `parseLocation` and `hrefOf`; `?view=trust`; a valid unknown `owner/name` is a twin location; a malformed one is not.
     - _Requirements: 2.3, 7.1, 8.3_

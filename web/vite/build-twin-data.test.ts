@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 import { ENGINE_SEMANTICS_VERSION, linePrint } from '@reality-twin/engine';
-import { readCalibrationFile, readSnapshotFile } from '@reality-twin/ingest';
+import { PRESET_IDS, PRESETS, readCalibrationFile, readSnapshotFile } from '@reality-twin/ingest';
 import { PARAMETERS } from '@reality-twin/api/shared/parameters';
 import { moreReviewers } from '@reality-twin/ingest';
 import { checkModel } from '../src/twin/model.ts';
@@ -112,5 +112,30 @@ describe('the landing page line-printer plot (hero)', () => {
     expect(buildHeroPlot([{ ...fixture, repo: 'a/a' }, grafana], MODEL)?.repo).toBe(HERO_REPO);
     expect(buildHeroPlot([{ ...fixture, repo: 'a/a' }, { ...fixture, repo: 'b/b' }], MODEL)?.repo).toBe('a/a');
     expect(buildHeroPlot([], MODEL)).toBeNull();
+  });
+});
+
+describe('summarizeRepo as used by the build (resurrection-ui 1.1)', () => {
+  /** A copy of the function the plugin used before `summarizeRepo` was extracted. */
+  function oldRepoFrom(dir: string): unknown {
+    const snapshot = readSnapshotFile(join(dir, 'twin-app__fixture.json'));
+    const calibration = readCalibrationFile(join(dir, 'twin-app__fixture.calibration.json'));
+    const prCount = snapshot.records.length;
+    return {
+      repo: snapshot.repo,
+      asOf: snapshot.asOf,
+      windowStart: snapshot.windowStart,
+      prCount,
+      agentPrCount: snapshot.agentPrCount,
+      agentShare: prCount === 0 ? 0 : snapshot.agentPrCount / prCount,
+      reworkPrCount: snapshot.records.filter((record) => record.reworkOf !== null).length,
+      calibration,
+      presets: PRESET_IDS.map((id) => ({ id, label: PRESETS[id].label, overrides: PRESETS[id].overrides(calibration) })),
+    };
+  }
+
+  it('gives the same JSON for the recorded repository as the function it replaced', () => {
+    const [repo] = buildTwinData(fixtureCopy(), MODEL).repos;
+    expect(JSON.stringify(repo)).toBe(JSON.stringify(oldRepoFrom(FIXTURE_DIR)));
   });
 });

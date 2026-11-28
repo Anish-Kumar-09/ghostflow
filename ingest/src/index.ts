@@ -23,3 +23,5 @@ export type { Comparison, Delta } from './scenarios/compare.ts';
 export { PRESET_IDS, PRESETS, presetById, validateOverrides, SCENARIO_CONSTANTS, moreReviewers } from './scenarios/presets.ts';
 export type { Overrides, Preset, PresetId } from './scenarios/presets.ts';
 export type { Snapshot } from './snapshot.ts';
+export { summarizeRepo } from './summary.ts';
+export type { PresetDef, RepoSummary } from './summary.ts';

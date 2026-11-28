@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 
 const read = (name: string): string => readFileSync(new URL(`./styles/${name}`, import.meta.url), 'utf8');
-const base = read('base.css');
+const base = read('tokens.css');
 const results = read('results.css');
 
 /** The value of a custom property in `:root`. */

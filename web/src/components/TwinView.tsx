@@ -21,10 +21,10 @@ export function TwinView({ twin, model, parameters, aiEnabled = true, navigate }
     <>
       <nav aria-label="Breadcrumb" className="crumbs">
         <a
-          href={hrefOf({ screen: 'landing' })}
+          href={hrefOf({ screen: 'start' })}
           onClick={(event) => {
             event.preventDefault();
-            navigate({ screen: 'landing' });
+            navigate({ screen: 'start' });
           }}
         >
           All teams

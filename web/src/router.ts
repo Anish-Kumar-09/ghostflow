@@ -1,9 +1,15 @@
-/** Where the app is: the landing page, one repository's twin view, or the guided judge path. */
+import { parseRepoInput } from './start/parse-repo-input.ts';
+
+/** Where the app is: the start screen, one repository's twin workspace, or the guided judge path. */
 export type AppLocation =
-  | { readonly screen: 'landing' }
-  | { readonly screen: 'twin'; readonly repo: string }
+  | { readonly screen: 'start' }
+  | { readonly screen: 'twin'; readonly repo: string; readonly view: TwinView }
   | { readonly screen: 'judge'; readonly repo: string | null; readonly step: number };
 
+/** The two tabs of the twin workspace. */
+export type TwinView = 'scenario' | 'trust';
+
+// Stays 4 until task 12 (judge mode rewrite) replaces the four steps by five.
 export const JUDGE_STEPS = 4;
 
 function decode(part: string): string | null {
@@ -21,8 +27,8 @@ function stepFrom(text: string | null): number {
 }
 
 /**
- * Reads a location from a path and a query string. `/?judge=1[&repo=o/n][&step=1..4]` is the judge path, `/twin/o/n`
- * a twin view, and anything else the landing page. A malformed address falls back to the landing page.
+ * Reads a location from a path and a query string. `/?judge=1[&repo=o/n][&step=n]` is the judge path, `/twin/o/n[?view=trust]`
+ * a twin workspace (any well-formed `owner/name`, preloaded or not), and anything else the start screen.
  */
 export function parseLocation(pathname: string, search: string): AppLocation {
   const params = new URLSearchParams(search);
@@ -34,19 +40,25 @@ export function parseLocation(pathname: string, search: string): AppLocation {
   if (match !== null) {
     const owner = decode(match[1] ?? '');
     const name = decode(match[2] ?? '');
-    if (owner !== null && name !== null) return { screen: 'twin', repo: `${owner}/${name}` };
+    if (owner !== null && name !== null) {
+      const parsed = parseRepoInput(`${owner}/${name}`);
+      if (parsed.ok && parsed.repo === `${owner}/${name}`) {
+        return { screen: 'twin', repo: parsed.repo, view: params.get('view') === 'trust' ? 'trust' : 'scenario' };
+      }
+    }
   }
-  return { screen: 'landing' };
+  return { screen: 'start' };
 }
 
 /** The address of a location; the inverse of `parseLocation`. */
 export function hrefOf(location: AppLocation): string {
   switch (location.screen) {
-    case 'landing':
+    case 'start':
       return '/';
     case 'twin': {
       const [owner = '', name = ''] = location.repo.split('/');
-      return `/twin/${encodeURIComponent(owner)}/${encodeURIComponent(name)}`;
+      const view = location.view === 'trust' ? '?view=trust' : '';
+      return `/twin/${encodeURIComponent(owner)}/${encodeURIComponent(name)}${view}`;
     }
     case 'judge': {
       const repo = location.repo === null ? '' : `&repo=${encodeURIComponent(location.repo).replace(/%2F/g, '/')}`;

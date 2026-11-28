@@ -44,7 +44,7 @@ export function Landing({ repos, navigate, hero = null }: LandingProps) {
           </p>
           {first === undefined ? null : (
             <div className="hero-actions">
-              <button type="button" className="button primary" onClick={() => navigate({ screen: 'twin', repo: first.repo })}>
+              <button type="button" className="button primary" onClick={() => navigate({ screen: 'twin', repo: first.repo, view: 'scenario' })}>
                 Try the twin
               </button>
               <a className="button" href={hrefOf(TOUR)} onClick={go(TOUR)}>
@@ -72,7 +72,7 @@ export function Landing({ repos, navigate, hero = null }: LandingProps) {
         </p>
         <ul className="cards">
           {repos.map((repo) => {
-            const location: AppLocation = { screen: 'twin', repo: repo.repo };
+            const location: AppLocation = { screen: 'twin', repo: repo.repo, view: 'scenario' };
             return (
               <li key={repo.repo} className="card">
                 <h3>

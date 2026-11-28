@@ -46,9 +46,9 @@ describe('Landing (criteria 1.2, 1.3)', () => {
     const navigate = vi.fn();
     render(<Landing repos={data.repos} navigate={navigate} />);
     fireEvent.click(screen.getByRole('button', { name: 'Try the twin' }));
-    expect(navigate).toHaveBeenLastCalledWith({ screen: 'twin', repo: 'twin-app/alpha' });
+    expect(navigate).toHaveBeenLastCalledWith({ screen: 'twin', repo: 'twin-app/alpha', view: 'scenario' });
     fireEvent.click(screen.getByRole('link', { name: 'twin-app/beta' }));
-    expect(navigate).toHaveBeenLastCalledWith({ screen: 'twin', repo: 'twin-app/beta' });
+    expect(navigate).toHaveBeenLastCalledWith({ screen: 'twin', repo: 'twin-app/beta', view: 'scenario' });
   });
 
   it('shows no button and no cards when there is no repository', () => {

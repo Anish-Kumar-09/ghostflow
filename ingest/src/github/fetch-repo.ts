@@ -40,6 +40,8 @@ export interface FetchOptions {
   readonly http?: HttpFn;
   readonly sleep?: (seconds: number) => Promise<void>;
   readonly config?: IngestConfig;
+  /** Page sizes to try in order (default PAGE_SIZES). */
+  readonly pageSizes?: readonly number[];
 }
 
 /** The first day of the Window: the Monday on or before `asOf` minus `sinceMonths` months. */
@@ -66,6 +68,7 @@ export async function fetchRepo(
     sleep: options.sleep ?? defaultSleep,
     cacheDir: config.cacheDir,
   };
+  const pageSizes = options.pageSizes ?? PAGE_SIZES;
   const cutoffMs = dateMs(windowStartFor(asOf, sinceMonths)) - LEAD_IN_DAYS * DAY_MS;
   const endMs = dateMs(asOf) + DAY_MS;
 
@@ -75,13 +78,13 @@ export async function fetchRepo(
   for (;;) {
     let json: unknown;
     for (;;) {
-      const first = PAGE_SIZES[sizeIndex] ?? 0;
+      const first = pageSizes[sizeIndex] ?? 0;
       try {
         json = await postGraphQL(PULL_REQUESTS_QUERY, { owner, name, after, first }, deps);
         break;
       } catch (error) {
         if (!(error instanceof GitHubServerError)) throw error;
-        if (sizeIndex + 1 >= PAGE_SIZES.length) {
+        if (sizeIndex + 1 >= pageSizes.length) {
           const where = after === null ? 'first page' : `page after cursor "${after}"`;
           throw new Error(
             `GitHub kept answering HTTP ${error.status} for the ${where} of ${owner}/${name} at page size ${first}. ` +

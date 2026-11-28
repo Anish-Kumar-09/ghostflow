@@ -3,11 +3,10 @@ import { existsSync, readFileSync } from 'node:fs';
 import { ENGINE_SEMANTICS_VERSION, linePrint } from '@reality-twin/engine';
 import {
   calibrationPath,
-  PRESET_IDS,
-  PRESETS,
   readCalibrationFile,
   readAllSnapshots,
   snapshotPath,
+  summarizeRepo,
   type Snapshot,
 } from '@reality-twin/ingest';
 import { PARAMETERS } from '@reality-twin/api/shared/parameters';
@@ -44,22 +43,7 @@ function repoFrom(dir: string, snapshot: Snapshot): TwinRepo {
       `${calibrationFile} was made from another Snapshot: snapshotHash ${calibration.snapshotHash}, but ${snapshotFile} hashes to ${hash}.`,
     );
   }
-  const prCount = snapshot.records.length;
-  return {
-    repo: snapshot.repo,
-    asOf: snapshot.asOf,
-    windowStart: snapshot.windowStart,
-    prCount,
-    agentPrCount: snapshot.agentPrCount,
-    agentShare: prCount === 0 ? 0 : snapshot.agentPrCount / prCount,
-    reworkPrCount: snapshot.records.filter((record) => record.reworkOf !== null).length,
-    calibration,
-    presets: PRESET_IDS.map((id) => ({
-      id,
-      label: PRESETS[id].label,
-      overrides: PRESETS[id].overrides(calibration),
-    })),
-  };
+  return summarizeRepo(snapshot, calibration);
 }
 
 /** The repository whose baseline the landing page prints: grafana/grafana when it is loaded, else the first one. */

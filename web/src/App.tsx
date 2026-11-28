@@ -67,13 +67,13 @@ export function App({ data }: { readonly data: TwinData }) {
     setLocation(next);
   }, []);
 
-  const home = () => navigate({ screen: 'landing' });
+  const home = () => navigate({ screen: 'start' });
   const setStep = useCallback((step: number) => {
     // A step is not a page: the address is rewritten in place (see the effect above), so Back leaves the tour.
     setLocation((previous) => ({ screen: 'judge', repo: previous.screen === 'judge' ? previous.repo : null, step }));
   }, []);
   let screen;
-  if (location.screen === 'landing') {
+  if (location.screen === 'start') {
     screen = <Landing repos={data.repos} navigate={navigate} hero={data.hero} />;
   } else if (location.screen === 'judge') {
     const twin = repoFor(data.repos, location.repo);
@@ -88,7 +88,7 @@ export function App({ data }: { readonly data: TwinData }) {
           parameters={data.parameters}
           step={location.step}
           onStep={setStep}
-          onExit={() => navigate({ screen: 'twin', repo: twin.repo })}
+          onExit={() => navigate({ screen: 'twin', repo: twin.repo, view: 'scenario' })}
         />
       );
   } else {

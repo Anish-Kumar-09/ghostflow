@@ -118,6 +118,11 @@ export function diffCards(
   return changes;
 }
 
+/** A constant as the card prints it: three significant digits, so a calibrated 0.0829358512606 reads 0.0829. Display only. */
+export function displayNumber(value: number): string {
+  return Number.isInteger(value) ? String(value) : String(Number(value.toPrecision(3)));
+}
+
 /** The number as DYNAMO text: no exponent, no trailing zeros. */
 export function dynamoNumber(value: number): string {
   return Number.isInteger(value) ? String(value) : String(Number(value.toPrecision(12)));

@@ -61,14 +61,14 @@ Order: 1 and 2 are the base. 3 to 8 build the workspace; 9 builds the start scre
     - Role `spinbutton`, name, `aria-value*`, keyboard (arrows, Page, Home, End, Space for the gate), pointer drag with capture, Enter or double click to type, Escape to cancel, error text with `aria-invalid`. Tests with Testing Library: each key; a drag across 40 px gives five steps; a typed invalid value shows the message and leaves the value; the chip is the only text input in the editor.
     - _Requirements: 4.3, 4.4, 4.5_
 
-- [ ] 5. Assemble the editor and the what-if bar [hard]
+- [x] 5. Assemble the editor and the what-if bar [hard]
   - Design: "Program deck", "What-if bar".
   - _Requirements: 4.1, 4.3, 4.6, 4.7, 4.8, 6.1, 6.2, 6.3, 6.4_
-  - [ ] 5.1 `ProgramEditor` and `CardRow`
+  - [x] 5.1 `ProgramEditor` and `CardRow`
     - Gutter badges with the letter, ruler 1 to 72 (hidden below 640 px), card text with chips in the Lever cards, margin notes, the struck-through baseline card and "you changed this" or "rewritten by your what-if", "Show all 52 cards" (the count from the deck), the count line "N cards, 4 you can change". Region labelled and scrollable by keyboard.
     - Tests: badges and letters; the ruler; a chip change calls `onChange` and the diff appears; reset removes it; the model text passed to the engine is the same string in every run, so two runs that differ only in overrides share a model hash.
     - _Requirements: 4.1, 4.3, 4.6, 4.7, 4.8_
-  - [ ] 5.2 `WhatIfBar` and `preset-sentence.ts`
+  - [x] 5.2 `WhatIfBar` and `preset-sentence.ts`
     - AI path through `postInterpret` and `applyOverrides`; the no-AI path with the four sentence buttons and `matchPresetSentence`; the result line with each rewritten card and each rejected change; "view cards" moves focus to the first changed card; `ai === null` disabled.
     - Tests: with a fake interpret reply the chips move and the line lists the cards; without AI a preset sentence (with different case, blanks and a final `?`) applies its preset, another sentence is refused and `fetch` is never called; a rejected override shows its reason.
     - _Requirements: 6.2, 6.3, 6.4_

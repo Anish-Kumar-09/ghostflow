@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import type { ParameterSpec } from '@reality-twin/api/shared/parameters';
 import { formatControl, isSwitch } from '../twin/controls.ts';
-import { dynamoNumber } from '../twin/deck.ts';
+import { displayNumber, dynamoNumber } from '../twin/deck.ts';
 import { dragValue, parseTyped, stepValue, type ScrubKey, type ScrubRange } from '../twin/scrub.ts';
 
 export interface ScrubChipProps {
@@ -189,7 +189,7 @@ export function ScrubChip({ spec, value, range, onChange }: ScrubChipProps) {
         if (!switchLike) open();
       }}
     >
-      {dynamoNumber(value)}
+      {displayNumber(value)}
     </span>
   );
 }

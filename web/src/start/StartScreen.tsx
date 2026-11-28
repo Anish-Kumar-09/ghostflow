@@ -1,0 +1,30 @@
+import type { CheckedModel } from '@reality-twin/engine';
+import type { HeroPlot, TwinRepo } from '../data/types.ts';
+import type { AppLocation } from '../router.ts';
+import { Hero } from './Hero.tsx';
+import { RepoEntry } from './RepoEntry.tsx';
+
+export interface StartScreenProps {
+  readonly repos: readonly TwinRepo[];
+  readonly model: CheckedModel;
+  readonly hero: HeroPlot | null;
+  readonly navigate: (location: AppLocation) => void;
+  /** A year set from outside (judge mode). */
+  readonly eraYear?: number;
+}
+
+/** The repository the Hero shows: the one the build made the line-printer plot of, else the first. */
+export function heroRepo(repos: readonly TwinRepo[], hero: HeroPlot | null): TwinRepo | undefined {
+  return (hero === null ? undefined : repos.find((repo) => repo.repo === hero.repo)) ?? repos[0];
+}
+
+/** The start screen: the Hero, then directly the repository entry. */
+export function StartScreen({ repos, model, hero, navigate, eraYear }: StartScreenProps) {
+  const twin = heroRepo(repos, hero);
+  return (
+    <div className="start">
+      {twin === undefined ? null : <Hero twin={twin} model={model} plot={hero !== null && hero.repo === twin.repo ? hero : null} year={eraYear} />}
+      <RepoEntry repos={repos} navigate={navigate} />
+    </div>
+  );
+}

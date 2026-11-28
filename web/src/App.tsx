@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Landing } from './components/Landing.tsx';
 import { JudgeMode } from './components/JudgeMode.tsx';
+import { StartScreen } from './start/StartScreen.tsx';
 import { TwinWorkspace } from './workspace/TwinWorkspace.tsx';
 import type { TwinData, TwinRepo } from './data/types.ts';
 import { hrefOf, parseLocation, type AppLocation, type TwinView } from './router.ts';
@@ -81,7 +81,7 @@ export function App({ data }: { readonly data: TwinData }) {
   }, []);
   let screen;
   if (location.screen === 'start') {
-    screen = <Landing repos={data.repos} navigate={navigate} hero={data.hero} />;
+    screen = <StartScreen repos={data.repos} model={model} hero={data.hero} navigate={navigate} />;
   } else if (location.screen === 'judge') {
     const twin = repoFor(data.repos, location.repo);
     screen =

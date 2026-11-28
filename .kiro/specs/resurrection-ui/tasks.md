@@ -101,14 +101,14 @@ Order: 1 and 2 are the base. 3 to 8 build the workspace; 9 builds the start scre
     - Tests: the workspace opens with a non-zero change in the tiles on all recorded repositories; Left/Right/Home/End on the tabs; the verdict text appears only in the slim note and on the Trust tab; the Trust tab starts with the purpose sentence; a chip change updates tiles, probes and explanation together.
     - _Requirements: 6.1, 7.1, 7.2, 7.3, 7.4_
 
-- [ ] 9. Build the start screen [hard]
+- [x] 9. Build the start screen [hard]
   - Design: "Start screen".
   - _Requirements: 1.1, 1.2, 1.3, 1.4, 1.5, 1.6, 1.7, 2.1, 2.2, 2.3, 2.4_
-  - [ ] 9.1 `era.ts`, `token-lines.ts`, `CardStack`, `Hero`
+  - [x] 9.1 `era.ts`, `token-lines.ts`, `CardStack`, `Hero`
     - Pure era weights and token lines first, then the card stack from `deckOf` lines, the Printout sheet from the build-time `hero` plot, `LiveDiagram` (`StockFlow` in hero mode) with real week 0 and week 13 values, the slider with `aria-valuetext`, the intro movement, reduced motion.
     - Tests: `eraStage` at 1959, 1990 and 2026; every card line shown is a line of the file; the stock values equal `readAt` of the hero baseline; every token line joins a token in a shown card to an Element that exists; the slider changes `data-era` by keyboard; with reduced motion the slider starts at 2026, no intro runs and the dash animation class is absent; ghost count equals `ghostPlan`.
     - _Requirements: 1.2, 1.3, 1.4, 1.5, 1.6, 1.7_
-  - [ ] 9.2 `RepoEntry` and `StartScreen`
+  - [x] 9.2 `RepoEntry` and `StartScreen`
     - The three cards (no verdict), the input with its validation message, the preloaded-name shortcut, the storage note; replace `Landing` and its test; the Hero is directly followed by the entry.
     - Tests: the order of sections; a card click navigates once; the input accepts `org/repo` and a GitHub URL, refuses junk with no request; `GRAFANA/Grafana` opens the preloaded twin with no request; no verdict words on the start screen.
     - _Requirements: 1.1, 2.1, 2.2, 2.3, 2.4_

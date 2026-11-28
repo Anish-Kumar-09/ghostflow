@@ -15,15 +15,15 @@ function open(path: string) {
 }
 
 describe('App routing', () => {
-  it('opens on the landing page and moves to a twin view and back', () => {
+  it('opens on the start screen and moves to a twin view and back', () => {
     open('/');
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('AI coding agents');
-    fireEvent.click(screen.getByRole('button', { name: 'Try the twin' }));
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('The same model');
+    fireEvent.click(screen.getByRole('link', { name: /twin-app\/fixture/ }));
     expect(window.location.pathname).toBe('/twin/twin-app/fixture');
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('twin-app/fixture');
     fireEvent.click(screen.getByRole('link', { name: 'All teams' }));
     expect(window.location.pathname).toBe('/');
-    expect(screen.getByRole('button', { name: 'Try the twin' })).toBeTruthy();
+    expect(screen.getByRole('slider', { name: 'Era' })).toBeTruthy();
   });
 
   it('opens a twin view from the address', () => {
@@ -37,10 +37,10 @@ describe('App routing', () => {
     expect(document.body.textContent).toContain('works only on those');
   });
 
-  it('shows the pass and the fail verdict of two repositories on the landing page', () => {
+  it('states no verdict on the start screen, for a passing or a failing repository (criterion 7.3)', () => {
     window.history.replaceState(null, '', '/');
     render(<App data={twoRepoData()} />);
-    expect(screen.getAllByText(/did not beat a naive forecast/)).toHaveLength(1);
+    expect(document.body.textContent).not.toMatch(/naive forecast/);
   });
 });
 

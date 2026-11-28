@@ -1,0 +1,227 @@
+/* The stock and flow diagram (StockFlow). Colours are the type letters of the editor: amber stocks, cyan valves, orange ghosts. */
+.flow-scroll {
+  overflow-x: auto;
+}
+
+.stockflow {
+  display: block;
+  min-width: 34rem;
+  width: 100%;
+  height: auto;
+  font-family: var(--font-mono);
+  overflow: visible;
+}
+
+.stockflow text {
+  font-family: var(--font-mono);
+}
+
+.stockflow .cloud {
+  fill: none;
+  stroke: #6b6a72;
+  stroke-width: 1.5;
+}
+
+.stockflow .pipe {
+  fill: none;
+  stroke: #5b5a60;
+  stroke-width: 5;
+}
+
+.stockflow .arrowhead {
+  fill: #8a8991;
+}
+
+.stockflow .arrowhead.ghosty {
+  fill: var(--ghost);
+}
+
+.stockflow .drain-line {
+  fill: none;
+  stroke: #77767d;
+  stroke-width: 1.5;
+  stroke-dasharray: 3 3;
+}
+
+.stockflow .loop-line {
+  fill: none;
+  stroke: var(--ghost);
+  stroke-width: 2;
+  opacity: 0.85;
+}
+
+.stockflow .valve {
+  fill: var(--bg);
+  stroke: var(--type-r);
+  stroke-width: 1.6;
+}
+
+.stockflow .valve-dot {
+  fill: var(--type-r);
+}
+
+.stockflow .ghosty .valve {
+  stroke: var(--ghost);
+}
+
+.stockflow .ghosty .valve-dot {
+  fill: var(--ghost);
+}
+
+.stockflow .stock-box {
+  fill: #1d1c17;
+  stroke: var(--type-l);
+  stroke-width: 1.5;
+}
+
+.stockflow .ghostly .stock-box {
+  fill: #201712;
+  stroke: var(--ghost);
+}
+
+.stockflow .svg-name {
+  fill: var(--type-l);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.stockflow .ghostly .svg-name {
+  fill: var(--ghost);
+}
+
+.stockflow .svg-desc {
+  fill: var(--text-soft);
+  font: 10.5px var(--font-body);
+}
+
+.stockflow .svg-value {
+  fill: var(--text);
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.stockflow .svg-to {
+  fill: var(--type-l);
+  font-size: 12px;
+}
+
+.stockflow .ghostly .svg-to {
+  fill: var(--ghost);
+}
+
+.stockflow .svg-rate {
+  fill: var(--text);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.stockflow .svg-unit {
+  fill: var(--muted);
+  font-weight: 400;
+}
+
+.stockflow .svg-key {
+  fill: var(--type-r);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.stockflow .svg-key.ghosty {
+  fill: var(--ghost);
+}
+
+.stockflow .svg-key.plain {
+  fill: var(--muted);
+  font-weight: 500;
+}
+
+.stockflow .svg-sub {
+  fill: var(--muted);
+  font: 9.5px var(--font-body);
+}
+
+.stockflow .svg-sub.ghosty {
+  fill: #d08350;
+}
+
+.stockflow .legend-stock {
+  fill: none;
+  stroke: var(--type-l);
+}
+
+.stockflow .legend-valve {
+  fill: none;
+  stroke: var(--type-r);
+}
+
+.stockflow .legend-ghost {
+  fill: var(--ghost);
+}
+
+/* An Element is a focus stop; a lit one (pointed at, or its card pointed at) is outlined, not only recoloured. */
+.stockflow .el-hit {
+  fill: transparent;
+  stroke: none;
+  pointer-events: all;
+}
+
+.stockflow .flow-el {
+  outline: none;
+}
+
+.stockflow .flow-el.is-lit .el-hit,
+.stockflow .flow-el:focus-visible .el-hit {
+  stroke: var(--type-l);
+  stroke-width: 2;
+  stroke-dasharray: 5 3;
+  fill: color-mix(in srgb, var(--type-l) 8%, transparent);
+}
+
+.stockflow .flow-el.is-lit {
+  outline: 2px solid var(--type-l);
+  outline-offset: 2px;
+}
+
+.stockflow .flow-el.is-lit .stock-box {
+  stroke-width: 2.4;
+}
+
+/* Ghosts: the scenario's drift along the loop, the baseline's are quieter. */
+.stockflow .flow-ghost {
+  fill: var(--ghost);
+  pointer-events: none;
+}
+
+.stockflow .flow-ghost.baseline {
+  opacity: 0.35;
+}
+
+.stockflow .flow-ghost.scenario {
+  opacity: 0.9;
+}
+
+.stockflow .flow-ghost-eye {
+  fill: #201712;
+}
+
+.stockflow .flow-ghost.is-moving {
+  offset-path: path('M667 130V218H163V134');
+  offset-rotate: 0deg;
+  animation: flow-ghost-run linear infinite;
+}
+
+@keyframes flow-ghost-run {
+  from {
+    offset-distance: 0%;
+  }
+
+  to {
+    offset-distance: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stockflow .flow-ghost.is-moving {
+    animation: none;
+  }
+}

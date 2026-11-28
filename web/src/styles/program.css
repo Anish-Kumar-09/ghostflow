@@ -393,3 +393,7 @@
 .sentence:hover {
   background: var(--surface-2);
 }
+
+.res-view {
+  margin-left: 0.4rem;
+}

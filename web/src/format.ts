@@ -9,6 +9,12 @@ export function fixed1(value: number): string {
   return Math.abs(value) < 0.05 ? '0.0' : value.toFixed(1);
 }
 
+/** A change with its sign, one decimal, and never "-0.0". */
+export function signed1(value: number): string {
+  if (Math.abs(value) < 0.05) return '0.0';
+  return `${value > 0 ? '+' : '-'}${Math.abs(value).toFixed(1)}`;
+}
+
 /** A fraction as a whole percent. */
 export function wholePercent(fraction: number): string {
   const percent = fraction * 100;
@@ -23,4 +29,9 @@ export function errorPercent(fraction: number | null): string {
 /** A count with thousands separators, in a fixed locale so the text does not depend on the machine. */
 export function count(value: number): string {
   return value.toLocaleString('en-US');
+}
+
+/** A value for a box of the diagram: whole with separators from 100 up, one decimal below. Rounding only. */
+export function shortValue(value: number): string {
+  return Math.abs(value) >= 100 ? count(Math.round(value)) : fixed1(value);
 }

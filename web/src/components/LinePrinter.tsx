@@ -24,7 +24,7 @@ function Plot({ label, runId, text }: { readonly label: string; readonly runId: 
 }
 
 /** The two plots, made only when the toggle is on, so a closed toggle costs no run. */
-function Plots({ twin, model, overrides }: LinePrinterProps) {
+export function Plots({ twin, model, overrides }: LinePrinterProps) {
   const plots = useMemo(() => {
     const { baseline, scenario } = runPlotted(twin, model, overrides, DEFAULT_WEEKS);
     return { baseline, scenario, baselineText: linePrint(baseline, 0), scenarioText: linePrint(scenario, 0) };

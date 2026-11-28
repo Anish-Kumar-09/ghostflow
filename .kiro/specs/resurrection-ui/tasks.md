@@ -73,14 +73,14 @@ Order: 1 and 2 are the base. 3 to 8 build the workspace; 9 builds the start scre
     - Tests: with a fake interpret reply the chips move and the line lists the cards; without AI a preset sentence (with different case, blanks and a final `?`) applies its preset, another sentence is refused and `fetch` is never called; a rejected override shows its reason.
     - _Requirements: 6.2, 6.3, 6.4_
 
-- [ ] 6. Draw the workspace's right column [hard]
+- [x] 6. Draw the workspace's right column [hard]
   - Design: "Diagram, chart, tiles, probes".
   - _Requirements: 5.1, 5.2, 5.3, 5.4, 5.5, 5.6, 5.7_
-  - [ ] 6.1 `StockFlow` with ghosts and cross highlight
+  - [x] 6.1 `StockFlow` with ghosts and cross highlight
     - One SVG drawn from the Element list, values from `readAt` and `readWeekMean`, tooltips and screen-reader text with short Run_IDs, ghosts through `ghostPlan` (scenario full, baseline quieter), focusable Elements, the `Active` context shared with the editor. Modes `hero` and `scenario`.
     - Tests: every Element names a variable the checked model has; focus on a card highlights its Element and the reverse; the ghost count equals `ghostPlan` of the run's `REWK` mean; under reduced motion the ghosts carry no animation class; the highlight is an outline (a class that sets `outline`), not only a colour.
     - _Requirements: 5.1, 5.2, 5.3, 5.7_
-  - [ ] 6.2 Chart toggle, tiles and probes
+  - [x] 6.2 Chart toggle, tiles and probes
     - `ReviewChart` (REVQ with "Modern | 1959 line printer", the Printout unchanged), `ResultTiles` with the third run for the gate, `LiveProbes` with `Sparkline` and its text alternative. Export `Plots` from `LinePrinter.tsx` without its open/close button.
     - Tests: the printer view equals `linePrint` of the two plotted runs; the ghost tile's third run has the other gate value and its own Run_ID; tile values equal `readAt` of the runs; sparkline text names the first and last values; lead time is shown in weeks.
     - _Requirements: 5.4, 5.5, 5.6, 5.7_

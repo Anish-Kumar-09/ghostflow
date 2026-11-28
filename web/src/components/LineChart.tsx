@@ -11,6 +11,8 @@ export interface LineChartProps {
   readonly baseline: RunResult;
   readonly scenario: RunResult;
   readonly weeks: number;
+  /** The drawing space; the picture scales to the width of its box. Default 420 by 250. */
+  readonly size?: { readonly width: number; readonly height: number };
   /**
    * Draws weeks 1 to weeks and not week 0, with a note and a button that brings week 0 back. For an output whose value at the
    * first step is the start state settling and not a week of the process (merges per week, see the note).
@@ -18,8 +20,7 @@ export interface LineChartProps {
   readonly hideWeekZero?: boolean;
 }
 
-const WIDTH = 420;
-const HEIGHT = 250;
+const DEFAULT_SIZE = { width: 420, height: 250 };
 const MARGIN = { left: 46, right: 14, top: 14, bottom: 36 };
 const X_TICKS = [0, 4, 8, 13];
 
@@ -41,7 +42,9 @@ function series(result: RunResult, variable: string, from: number, weeks: number
  * from the values the engine returned at whole weeks. A table of the plotted values follows for a screen reader. The two
  * series differ by line style and marker as well as colour.
  */
-export function LineChart({ title, variable, unit, baseline, scenario, weeks, hideWeekZero = false }: LineChartProps) {
+export function LineChart({ title, variable, unit, baseline, scenario, weeks, size = DEFAULT_SIZE, hideWeekZero = false }: LineChartProps) {
+  const WIDTH = size.width;
+  const HEIGHT = size.height;
   const id = useId();
   const [showZero, setShowZero] = useState(false);
   const canHide = hideWeekZero && weeks > 1;

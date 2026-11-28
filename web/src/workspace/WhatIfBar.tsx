@@ -171,8 +171,7 @@ function ResultLine({ outcome, onViewCards }: { readonly outcome: Outcome; reado
             ))}
             {first === undefined ? null : (
               <>
-                {' · '}
-                <button type="button" className="link-button" onClick={() => onViewCards(first.name)}>
+                <button type="button" className="link-button res-view" onClick={() => onViewCards(first.name)}>
                   view cards
                 </button>
               </>

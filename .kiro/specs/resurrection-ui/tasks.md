@@ -51,13 +51,13 @@ Order: 1 and 2 are the base. 3 to 8 build the workspace; 9 builds the start scre
     - `numberCitations(parts)` with `cardOfVariable`, as the design states. Tests: Property 3; a calibration Fact names "calibration file"; a repeated Fact repeats its number; text with no citation gives no notes.
     - _Requirements: 6.5_
 
-- [ ] 4. Build the scrub chip [hard]
+- [x] 4. Build the scrub chip [hard]
   - Design: "Scrub chip". Property 1.
   - _Requirements: 4.3, 4.4, 4.5_
-  - [ ] 4.1 Pure stepping, dragging and parsing
+  - [x] 4.1 Pure stepping, dragging and parsing
     - `twin/scrub.ts` (`stepValue`, `dragValue`, `parseTyped`) over `PARAMETERS`. Tests: Property 1 over all four Levers; `TESTGATE` toggles; a typed `7` for `AGSHR` is refused, not clamped; `REVIEWERS` is whole.
     - _Requirements: 4.4_
-  - [ ] 4.2 `ScrubChip` component
+  - [x] 4.2 `ScrubChip` component
     - Role `spinbutton`, name, `aria-value*`, keyboard (arrows, Page, Home, End, Space for the gate), pointer drag with capture, Enter or double click to type, Escape to cancel, error text with `aria-invalid`. Tests with Testing Library: each key; a drag across 40 px gives five steps; a typed invalid value shows the message and leaves the value; the chip is the only text input in the editor.
     - _Requirements: 4.3, 4.4, 4.5_
 

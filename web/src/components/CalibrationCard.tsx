@@ -38,6 +38,7 @@ export function CalibrationCard({ calibration, asOf }: CalibrationCardProps) {
               <th scope="col">Training error</th>
               <th scope="col">Holdout error</th>
               <th scope="col">Naive forecast error</th>
+              <th scope="col">Twin against naive</th>
               <th scope="col">Weeks scored</th>
             </tr>
           </thead>
@@ -46,14 +47,9 @@ export function CalibrationCard({ calibration, asOf }: CalibrationCardProps) {
               <tr key={row.label}>
                 <th scope="row">{row.label}</th>
                 <td>{row.training}</td>
-                <td>
-                  {row.holdout}
-                  <span className="small muted">
-                    {' '}
-                    {row.beatsNaive === null ? '' : row.beatsNaive ? 'better than naive' : 'worse than naive'}
-                  </span>
-                </td>
+                <td>{row.holdout}</td>
                 <td>{row.naive}</td>
+                <td>{row.comparison}</td>
                 <td>{row.weeksScored}</td>
               </tr>
             ))}

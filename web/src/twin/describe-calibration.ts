@@ -10,8 +10,8 @@ export interface ErrorRow {
   readonly naive: string;
   /** "13 of 13 weeks": the weeks that the holdout error used, out of the weeks held out. */
   readonly weeksScored: string;
-  /** Whether the twin's holdout error is lower than the naive forecast's; `null` when either is not measurable. */
-  readonly beatsNaive: boolean | null;
+  /** The two errors set side by side in words: `twin 134.1%, naive 138.4%: lower, but both above 100%`. */
+  readonly comparison: string;
 }
 
 export interface HistoryRow {
@@ -56,8 +56,27 @@ function weeksScored(used: number, weeks: number): string {
   return `${used} of ${weeks} weeks`;
 }
 
-function beats(holdout: number | null, naive: number | null): boolean | null {
-  return holdout === null || naive === null ? null : holdout < naive;
+export interface ErrorComparison {
+  readonly word: 'lower' | 'higher' | 'equal' | 'not measurable';
+  /** True when both errors exceed 100%: neither forecast describes those weeks. */
+  readonly bothAbove100: boolean;
+}
+
+/**
+ * How the twin's holdout error stands against the naive forecast's, as a word. It says nothing about "better": an
+ * error of 134.1% is lower than 138.4% and still not good. No difference of the two is computed.
+ */
+export function compareErrors(holdout: number | null, naive: number | null): ErrorComparison {
+  if (holdout === null || naive === null) return { word: 'not measurable', bothAbove100: false };
+  const word = holdout < naive ? 'lower' : holdout > naive ? 'higher' : 'equal';
+  return { word, bothAbove100: holdout > 1 && naive > 1 };
+}
+
+/** The comparison column of one row, built from the two printed errors and the word. */
+function describeComparison(holdout: number | null, naive: number | null): string {
+  const { word, bothAbove100 } = compareErrors(holdout, naive);
+  if (word === 'not measurable') return word;
+  return `twin ${errorPercent(holdout)}, naive ${errorPercent(naive)}: ${word}${bothAbove100 ? ', but both above 100%' : ''}`;
 }
 
 /**
@@ -74,7 +93,7 @@ export function describeCalibration(calibration: Calibration): CalibrationDescri
       holdout: errorPercent(holdout.mergesMape),
       naive: errorPercent(naive.mergesMape),
       weeksScored: weeksScored(holdout.mergesWeeksUsed, holdout.weeks),
-      beatsNaive: beats(holdout.mergesMape, naive.mergesMape),
+      comparison: describeComparison(holdout.mergesMape, naive.mergesMape),
     },
     {
       label: 'Open PRs (work in progress)',
@@ -82,7 +101,7 @@ export function describeCalibration(calibration: Calibration): CalibrationDescri
       holdout: errorPercent(holdout.wipMape),
       naive: errorPercent(naive.wipMape),
       weeksScored: weeksScored(holdout.wipWeeksUsed, holdout.weeks),
-      beatsNaive: beats(holdout.wipMape, naive.wipMape),
+      comparison: describeComparison(holdout.wipMape, naive.wipMape),
     },
   ];
   const history: HistoryRow[] = [

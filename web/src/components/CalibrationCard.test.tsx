@@ -76,19 +76,49 @@ describe('CalibrationCard (criteria 2.3, 2.4, 2.5)', () => {
   });
 });
 
+describe('the holdout cell and the comparison column (resurrection-ui 2.1)', () => {
+  const grafana = {
+    ...calibration,
+    verdict: 'does-not' as const,
+    holdoutError: { ...calibration.holdoutError, mergesMape: 1.341 },
+    baselineError: { ...calibration.baselineError, mergesMape: 1.384 },
+  };
+
+  it('does not print "better than naive" or "worse than naive" beside an error', () => {
+    const { container } = render(<CalibrationCard calibration={grafana} asOf={asOf} />);
+    expect(container.textContent).not.toMatch(/better than naive|worse than naive/);
+    const cells = screen.getByRole('row', { name: /Merges per week/ }).querySelectorAll('td');
+    expect(cells[0]?.textContent).toBe(errorPercent(calibration.trainingError.mergesMape));
+    expect(cells[1]?.textContent).toBe('134.1%');
+    expect(cells[2]?.textContent).toBe('138.4%');
+  });
+
+  it('says what the numbers say: grafana merges per week is lower, but both are above 100%', () => {
+    render(<CalibrationCard calibration={grafana} asOf={asOf} />);
+    expect(screen.getByRole('columnheader', { name: 'Twin against naive' })).toBeTruthy();
+    expect(screen.getByRole('row', { name: /Merges per week/ }).textContent).toContain(
+      'twin 134.1%, naive 138.4%: lower, but both above 100%',
+    );
+  });
+
+  it('prints the verdict of the file and does not recompute it', () => {
+    const { container } = render(<CalibrationCard calibration={grafana} asOf={asOf} />);
+    // The twin's error is lower than the naive one, yet the file's verdict is "does-not", and that is what the badge shows.
+    expect(container.querySelector('.verdict')?.textContent).toContain('did not beat a naive forecast');
+  });
+});
 describe('describeCalibration', () => {
-  it('marks whether the twin beat the naive forecast on each output, and leaves it open for a null error', () => {
-    const better = describeCalibration({
+  it('compares the twin with the naive forecast in words on each output, and leaves it open for a null error', () => {
+    const description = describeCalibration({
       ...calibration,
       holdoutError: { ...calibration.holdoutError, mergesMape: 0.1, wipMape: 0.9 },
       baselineError: { ...calibration.baselineError, mergesMape: 0.2, wipMape: 0.5 },
     });
-    expect(better.rows.map((row) => row.beatsNaive)).toEqual([true, false]);
+    expect(description.rows.map((row) => row.comparison)).toEqual(['twin 10.0%, naive 20.0%: lower', 'twin 90.0%, naive 50.0%: higher']);
     const unknown = describeCalibration({ ...calibration, baselineError: { ...calibration.baselineError, wipMape: null } });
-    expect(unknown.rows[1]?.beatsNaive).toBeNull();
+    expect(unknown.rows[1]?.comparison).toBe('not measurable');
     expect(unknown.rows[1]?.naive).toBe('not measurable');
   });
-
   it('describes pooled constants with no other snapshot as taking the neutral value', () => {
     expect(describeCalibration({ ...calibration, pooledFrom: 0 }).pooled).toContain('neutral value 1');
     expect(describeCalibration({ ...calibration, pooledFrom: 2 }).pooled).toContain('2 other snapshots');

@@ -32,10 +32,10 @@ Order: 1 and 2 are the base. 3 to 8 build the workspace; 9 builds the start scre
     - Tests: every address form round-trips through `parseLocation` and `hrefOf`; `?view=trust`; a valid unknown `owner/name` is a twin location; a malformed one is not.
     - _Requirements: 2.3, 7.1, 8.3_
 
-- [ ] 2. Fix the calibration row and move the verdict [routine]
+- [x] 2. Fix the calibration row and move the verdict [routine]
   - Design: "Trust".
   - _Requirements: 7.4, 7.5, 7.6_
-  - [ ] 2.1 Replace `beats` with `compareErrors`
+  - [x] 2.1 Replace `beats` with `compareErrors`
     - In `describe-calibration.ts` replace `beatsNaive` by `compareErrors` and add the column "Twin against naive"; in `CalibrationCard.tsx` print only what it returns and remove "better than naive" and "worse than naive" from the error cell. Reproduce the bug first with a test on the grafana/grafana numbers (134.1% and 138.4%) that fails on the old card text, then make it pass: "twin 134.1%, naive 138.4%: lower, but both above 100%".
     - Tests: Property 4; null, equal, higher and lower cases; the card for the recorded calibration; `verdictOf` is untouched and a test shows the card does not recompute it.
     - _Requirements: 7.4, 7.5, 7.6_

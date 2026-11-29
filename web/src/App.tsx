@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { JudgeMode } from './components/JudgeMode.tsx';
+import { LookupScreen } from './start/LookupScreen.tsx';
 import { StartScreen } from './start/StartScreen.tsx';
 import { TwinWorkspace } from './workspace/TwinWorkspace.tsx';
 import type { TwinData, TwinRepo } from './data/types.ts';
@@ -74,14 +75,23 @@ export function App({ data }: { readonly data: TwinData }) {
     setLocation(next);
   }, []);
 
+  // What the start screen's input shows: the repository of a cancelled or refused Lookup, so it can be corrected.
+  const [startInput, setStartInput] = useState('');
   const home = () => navigate({ screen: 'start' });
+  const backWith = useCallback(
+    (repo: string) => {
+      setStartInput(repo);
+      navigate({ screen: 'start' });
+    },
+    [navigate],
+  );
   const setStep = useCallback((step: number) => {
     // A step is not a page: the address is rewritten in place (see the effect above), so Back leaves the tour.
     setLocation((previous) => ({ screen: 'judge', repo: previous.screen === 'judge' ? previous.repo : null, step }));
   }, []);
   let screen;
   if (location.screen === 'start') {
-    screen = <StartScreen repos={data.repos} model={model} hero={data.hero} navigate={navigate} />;
+    screen = <StartScreen repos={data.repos} model={model} hero={data.hero} navigate={navigate} initialInput={startInput} />;
   } else if (location.screen === 'judge') {
     const twin = repoFor(data.repos, location.repo);
     screen =
@@ -100,9 +110,20 @@ export function App({ data }: { readonly data: TwinData }) {
       );
   } else {
     const twin = repoFor(data.repos, location.repo);
+    const repo = location.repo;
     screen =
       twin === undefined ? (
-        <NotFound name={location.repo ?? ''} onBack={home} />
+        <LookupScreen
+          key={repo}
+          repo={repo}
+          view={location.view}
+          repos={data.repos}
+          model={model}
+          parameters={data.parameters}
+          navigate={navigate}
+          onView={(view) => setView(repo, view)}
+          onBack={backWith}
+        />
       ) : (
         <TwinWorkspace
           key={twin.repo}

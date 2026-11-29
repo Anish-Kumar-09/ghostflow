@@ -1,0 +1,76 @@
+/* The any-repo wait and error views, inside the twin page: one card, then the preloaded twins. */
+.lookup .lk-body {
+  display: grid;
+  gap: 2rem;
+  padding-top: 1.5rem;
+}
+
+.lk-card {
+  display: grid;
+  justify-items: start;
+  gap: 0.6rem;
+  max-width: 44rem;
+  padding: 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.lk-repo {
+  margin: 0;
+  font: 600 clamp(1.3rem, 3vw, 1.8rem) / 1.2 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.lk-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0.25rem 0 0;
+  font-size: 1.05rem;
+}
+
+.lk-pulse {
+  width: 0.65rem;
+  height: 0.65rem;
+  border-radius: 50%;
+  background: var(--accent);
+  animation: lk-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes lk-pulse {
+  50% {
+    opacity: 0.25;
+    transform: scale(0.7);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lk-pulse {
+    animation: none;
+  }
+}
+
+.lk-time {
+  margin: 0;
+}
+
+.lk-seconds {
+  font: 600 1rem var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.lk-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.lk-way-out {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.lk-way-out h2 {
+  margin: 0;
+}

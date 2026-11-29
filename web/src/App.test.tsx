@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { App } from './App.tsx';
 import { fixtureData, twoRepoData } from './app.testutil.ts';
 
@@ -31,10 +31,13 @@ describe('App routing', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('twin-app/fixture');
   });
 
-  it('says that an unknown repository is not preloaded', () => {
+  it('looks up a well-formed repository that is not preloaded instead of refusing it (criterion 2.5)', () => {
+    vi.stubGlobal('fetch', vi.fn(() => new Promise(() => undefined)));
     open('/twin/no/such');
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('No such team');
-    expect(document.body.textContent).toContain('works only on those');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('no/such');
+    expect(screen.getByRole('status').textContent).toContain('Fetching pull requests and calibrating');
+    expect(document.body.textContent).not.toContain('No such team');
+    vi.unstubAllGlobals();
   });
 
   it('states no verdict on the start screen, for a passing or a failing repository (criterion 7.3)', () => {

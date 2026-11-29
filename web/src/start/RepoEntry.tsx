@@ -26,9 +26,17 @@ export function locationForInput(text: string, repos: readonly TwinRepo[]): { re
  * bound, and no verdict), and a box that takes `org/repo` or a GitHub address. A refused input is said next to the box and
  * sends no request.
  */
-export function RepoEntry({ repos, navigate }: { readonly repos: readonly TwinRepo[]; readonly navigate: (location: AppLocation) => void }) {
+export function RepoEntry({
+  repos,
+  navigate,
+  initialText = '',
+}: {
+  readonly repos: readonly TwinRepo[];
+  readonly navigate: (location: AppLocation) => void;
+  readonly initialText?: string;
+}) {
   const id = useId();
-  const [text, setText] = useState('');
+  const [text, setText] = useState(initialText);
   const [problem, setProblem] = useState<string | null>(null);
   const go = (location: AppLocation) => (event: MouseEvent) => {
     if (!plainClick(event)) return;

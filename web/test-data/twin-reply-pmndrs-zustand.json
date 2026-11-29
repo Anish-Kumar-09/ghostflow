@@ -1,0 +1,153 @@
+{
+  "notice": {
+    "asOf": "2026-11-28",
+    "prCount": 143,
+    "windowStart": "2026-02-23"
+  },
+  "status": "ok",
+  "summary": {
+    "agentPrCount": 11,
+    "agentShare": 0.07692307692307693,
+    "asOf": "2026-11-28",
+    "calibration": {
+      "abandonment": {
+        "agent": {
+          "closed": 10,
+          "closedUnmerged": 0,
+          "medianCloseWeeks": null,
+          "share": 0
+        },
+        "all": {
+          "closed": 102,
+          "closedUnmerged": 49,
+          "medianCloseWeeks": 0.02349537037037037,
+          "share": 0.4803921568627451
+        },
+        "human": {
+          "closed": 92,
+          "closedUnmerged": 49,
+          "medianCloseWeeks": 0.02349537037037037,
+          "share": 0.532608695652174
+        }
+      },
+      "baselineError": {
+        "mergesMape": 0.6416666666666666,
+        "mergesWeeksUsed": 4,
+        "weeks": 13,
+        "wipMape": 0.35757575757575755,
+        "wipWeeksUsed": 11
+      },
+      "constants": {
+        "ABSHR": 0.4803921568627451,
+        "ABTIM": 0.5,
+        "AGDEF": 3.3560359386149163,
+        "AGREV": 0.967379196982507,
+        "AGSHR": 0.0970873786407767,
+        "AGSIZE": 0.9954882900619335,
+        "ARRATE": 3.923076923076923,
+        "DEFH": 0,
+        "REVDLY": 0.7479,
+        "REVIEWERS": 20,
+        "REVRATE": 2,
+        "REWTIM": 0.5
+      },
+      "engineVersion": 1,
+      "forecast": {
+        "ARRATE": 1.7692307692307692,
+        "BKLG0": 2,
+        "GHOST0": 0,
+        "REV0": 0
+      },
+      "history": [],
+      "historyNote": "No earlier calibration of this repository was found; the holdout window was read once, for this file.",
+      "holdoutError": {
+        "mergesMape": 0.6276571280474333,
+        "mergesWeeksUsed": 4,
+        "weeks": 13,
+        "wipMape": 0.6506812747473916,
+        "wipWeeksUsed": 11
+      },
+      "pooled": [
+        "AGSIZE",
+        "AGREV",
+        "AGDEF"
+      ],
+      "pooledFrom": 3,
+      "repo": "pmndrs/zustand",
+      "runIds": {
+        "holdout": "f5110b786d8e2f0e8b4d088f8512fdcc84de6690067ddc7f5616140a1391c1e8",
+        "training": "8ea6e15a1d8b60a726f14fc04bedc2bd75e8444e33e575bb5529763bc60f338f"
+      },
+      "settings": {
+        "holdoutWeeks": 13,
+        "trainWeeks": 26
+      },
+      "snapshotHash": "d2160a641ef98384f48f6db8a231829e20cd85879385c63a445669ff9376a0ad",
+      "staleOpen": {
+        "cutoffWeeks": 1.8322602513227513,
+        "openPrs": 2,
+        "percentile": 0.95,
+        "stale": 0,
+        "staleInReview": 0,
+        "staleWaiting": 0
+      },
+      "start": {
+        "holdout": {
+          "BKLG0": 1,
+          "GHOST0": 0,
+          "REV0": 2
+        },
+        "training": {
+          "BKLG0": 1,
+          "GHOST0": 0.125,
+          "REV0": 1
+        }
+      },
+      "trainingError": {
+        "mergesMape": 0.6342772952631657,
+        "mergesWeeksUsed": 16,
+        "weeks": 26,
+        "wipMape": 0.49399046065729635,
+        "wipWeeksUsed": 23
+      },
+      "verdict": "does-not",
+      "version": 2
+    },
+    "prCount": 143,
+    "presets": [
+      {
+        "id": "agents-40",
+        "label": "Agents write 40% of PRs",
+        "overrides": {
+          "AGSHR": 0.4
+        }
+      },
+      {
+        "id": "agents-40-test-gate",
+        "label": "Agents write 40% of PRs, plus a test gate",
+        "overrides": {
+          "AGSHR": 0.4,
+          "TESTGATE": 1
+        }
+      },
+      {
+        "id": "agents-40-more-reviewers",
+        "label": "Agents write 40% of PRs, plus 10% more reviewers",
+        "overrides": {
+          "AGSHR": 0.4,
+          "REVIEWERS": 22
+        }
+      },
+      {
+        "id": "cap-pr-size",
+        "label": "Cap PR size",
+        "overrides": {
+          "PRCAP": 0.5
+        }
+      }
+    ],
+    "repo": "pmndrs/zustand",
+    "reworkPrCount": 1,
+    "windowStart": "2026-02-23"
+  }
+}

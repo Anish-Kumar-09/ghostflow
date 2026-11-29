@@ -126,10 +126,10 @@ Order: 1 and 2 are the base. 3 to 8 build the workspace; 9 builds the start scre
     - Measure once by hand, with a real token, one repository near 3,000 PRs and note the page time and the total in `docs/kiro/log.md`; lower `maxPrs` if a Lookup takes over 40 s. Do not commit the token or the cache.
     - _Requirements: 3.1, 3.2, 3.4, 3.7, 3.8, 3.9, 3.11_
 
-- [ ] 11. Connect the any-repo path in the app [routine]
+- [x] 11. Connect the any-repo path in the app [routine]
   - Design: "Browser side".
   - _Requirements: 2.5, 2.6, 8.3_
-  - [ ] 11.1 `useLookup`, the wait view and the error views
+  - [x] 11.1 `useLookup`, the wait view and the error views
     - `use-lookup.ts` (fetch, 58 s abort, `isTwinReply`, elapsed seconds, cancel), the wait view and the error view with the table's messages, retry where allowed and the three repos for every code; `App` starts a Lookup for a valid unknown address and renders the workspace on success; cancel returns to the start screen with the input kept.
     - Tests with `fetch` stubbed: success opens the workspace for the returned summary; each of the ten codes shows its message and the three repo links; a malformed reply shows `failed`; Cancel aborts the request; elapsed seconds count and no percentage is shown; a repeated address does not repeat the request while the first is open.
     - _Requirements: 2.5, 2.6_

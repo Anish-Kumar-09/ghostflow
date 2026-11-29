@@ -11,7 +11,7 @@ The design answers `requirements.md` (8 requirements, 57 criteria) and cites cri
 | Topic | Decision | Reason |
 |---|---|---|
 | Window of a pasted repo | 39 weeks (26 train, 13 hold out), the same as the preloaded repos. The brief's example of 26 weeks is not used. | `calibrate` fixes `WEEKS = 39` and a 26-week split; 26 weeks in total would leave no honest holdout. Changing it would change the calibration, which this spec must not do. |
-| PR cap | 3,000 PRs created in the window plus its 30-day lead-in (about 75 PRs a week). | The three preloaded repos hold 8,478 to 17,673 PRs; a function cannot page that. At 100 PRs a page, 3,000 PRs are 30 pages, about 1 to 1.5 seconds each (assumption; task 10 measures it on a repo near the cap and lowers the cap if pages are slower). Above the cap the answer is `too-busy` with GitHub's own count, before any page is fetched. A partial window is never used, because the first weeks of the window are the last pages and a window without them is a different twin. |
+| PR cap | 600 PRs created in the window plus its 30-day lead-in (about 15 PRs a week). First written as 3,000; lowered after the task 10 measurement of 2026-11-29 (pages of 100 took 1.9 to 8.3 s, and honojs/hono with 749 PRs took 27 to 44 s; see `docs/kiro/log.md`). | The three preloaded repos hold 8,478 to 17,673 PRs; a function cannot page that. At 100 PRs a page, 3,000 PRs are 30 pages, about 1 to 1.5 seconds each (assumption; task 10 measures it on a repo near the cap and lowers the cap if pages are slower). Above the cap the answer is `too-busy` with GitHub's own count, before any page is fetched. A partial window is never used, because the first weeks of the window are the last pages and a window without them is a different twin. |
 | Time budget | `maxDuration` 60 s in `vercel.json` (the Hobby limit without Fluid compute; with it the limit is higher, task 10 checks the docs). The Lookup's own deadline is 50 s, leaving 10 s for calibration (about 1 s measured on a 17,673-PR snapshot) and the reply. | A function that is cut by the platform gives no error body; one that ends itself answers `timeout` in words. |
 | Page size | Pages of 100, falling back through the existing 50, 25, 12, 6 on a 502/503/504. This is the one `ingest` option added (`pageSizes`). | The existing list starts at 50, which doubles the page count at the cap. |
 | Existence and size check | Two GitHub REST requests before any GraphQL page: `GET /repos/{o}/{n}` (exists, `private`) and `GET /search/issues?q=repo:{o}/{n}+type:pr+created:>={windowStart-30d}&per_page=1` (`total_count`). | REST answers with clean 404, 403 and 429 statuses; the GraphQL error text for a missing repository is a string to match. Public-vs-private cannot always be told apart: GitHub answers 404 for a private repository the token cannot see, so `not-found` says "not found, or private". `private` is used when the token can see it and GitHub says so. |
@@ -221,7 +221,7 @@ Flow of `handleTwin(request, deps)` (`deps`: `env`, `fetchFn`, `http`, `sleep`, 
 | `not-found` | 404 | "Not found, or private. The twin reads public repositories only." |
 | `private` | 404 | "That repository is private. The twin reads public repositories only." |
 | `too-few` | 422 | "Too few pull requests to calibrate (needs 100 in the last 39 weeks and 20 merged in the first 26)." |
-| `too-busy` | 422 | "This repository has N PRs in the window; this version reads up to 3,000." |
+| `too-busy` | 422 | "This repository has N PRs in the window; this version reads up to 600. Try one of the preloaded repositories." |
 | `rate-limited` | 429 | "GitHub's rate limit was reached. Try again in about M minutes." |
 | `slow-down` | 429 | "Too many lookups from your address. Try again in a few minutes." |
 | `timeout` | 504 | "GitHub took too long. Try again; the pages already fetched are kept for a while." |
@@ -251,7 +251,7 @@ interface RepoSummary { repo; asOf; windowStart; prCount; agentPrCount; agentSha
 type TwinReply =
   | { status: 'ok'; summary: RepoSummary; notice: { windowStart: string; asOf: string; prCount: number } }
   | { status: 'error'; code: LookupCode; message: string; retryAfterSeconds?: number }
-const LIMITS = { weeks: 39, maxPrs: 3000, minPrs: 100, minTrainingMerged: 20, deadlineMs: 50_000, maxDurationS: 60, cacheSeconds: 86_400, perClient: 6, perClientWindowMs: 600_000 } as const
+const LIMITS = { weeks: 39, maxPrs: 600, minPrs: 100, minTrainingMerged: 20, deadlineMs: 50_000, maxDurationS: 60, cacheSeconds: 86_400, perClient: 6, perClientWindowMs: 600_000 } as const
 
 // web
 interface Controls  = existing Controls (the four levers)
@@ -294,7 +294,7 @@ Two Lookups with the same fake GitHub answers and the same `now` give byte-ident
 | The model text cannot supply a card for a name in `card-map` | The test fails; at run time the element is drawn with no card link and the build is not blocked. |
 | GitHub is slow near the cap | `timeout`; pages stay in the temporary folder, so a retry on the same instance resumes. Across instances it starts again, and the message says "may". |
 
-Residual risks, stated: the per-client limit and the page cache are per instance; `not-found` cannot tell private from missing; the 3,000 PR cap excludes busy repositories (all three preloaded ones are above it, because they were fetched offline); the agent count of a pasted repo is a lower bound and usually small, so its agent multipliers are pooled from the three preloaded repos, which the Trust tab says.
+Residual risks, stated: the per-client limit and the page cache are per instance; `not-found` cannot tell private from missing; the 600 PR cap excludes busy repositories (all three preloaded ones are above it, because they were fetched offline); the agent count of a pasted repo is a lower bound and usually small, so its agent multipliers are pooled from the three preloaded repos, which the Trust tab says.
 
 ## Testing Strategy
 

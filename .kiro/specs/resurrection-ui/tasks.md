@@ -113,14 +113,14 @@ Order: 1 and 2 are the base. 3 to 8 build the workspace; 9 builds the start scre
     - Tests: the order of sections; a card click navigates once; the input accepts `org/repo` and a GitHub URL, refuses junk with no request; `GRAFANA/Grafana` opens the preloaded twin with no request; no verdict words on the start screen.
     - _Requirements: 1.1, 2.1, 2.2, 2.3, 2.4_
 
-- [ ] 10. Write the function `api/twin` [hard]
+- [x] 10. Write the function `api/twin` [hard]
   - Design: "`api/twin`", Properties 6 and 7.
   - _Requirements: 3.1, 3.2, 3.3, 3.4, 3.5, 3.6, 3.7, 3.8, 3.9, 3.10, 3.11_
-  - [ ] 10.1 Errors, preflight, throttle, cache, pool
+  - [x] 10.1 Errors, preflight, throttle, cache, pool
     - `errors.ts` with the table, `preflight.ts` (two REST calls, status mapping, no token in any message), `throttle.ts`, `cache.ts` (day key, 10 minutes for the three refusals, temporary page folder), `pool.ts` (read the three Snapshots once, injectable). `api/_lib/shared/twin-reply.ts` with the reply types, `LIMITS` and `isTwinReply`.
     - Tests: each status of the REST calls maps to its code; over the cap gives `too-busy` with GitHub's count and no page request; under 100 gives `too-few`; the throttle allows 6 and refuses the 7th, and cache hits do not count; `isTwinReply` rejects a wrong engine version, a missing field and a non-finite constant.
     - _Requirements: 3.3, 3.4, 3.5, 3.6, 3.10_
-  - [ ] 10.2 `handleTwin` and `api/twin.ts`
+  - [x] 10.2 `handleTwin` and `api/twin.ts`
     - The flow of the design with `boundedHttp` and `boundedSleep`, `buildSnapshot`, the 20-merged check, `calibrate` with the pool, `summarizeRepo`, `canonicalJson`, the headers. Add `functions["api/twin.ts"]` to `vercel.json` (`maxDuration` 60, `includeFiles` `data/repos/*.json`), update `vercel-config.test.ts` for it, and add the function to the `api` build. Confirm the Hobby limit and `includeFiles` in the Vercel docs and note both in `docs/kiro/log.md`.
     - Tests with the recorded pages: the whole path gives a summary that passes `isTwinReply` and whose twin runs in `runScenario`; a 429 whose `retry-after` does not fit gives `rate-limited` at once with no sleep; a clock past the deadline gives `timeout` and keeps the fetched pages, and a retry reads them without a request; a missing token gives `unavailable`; Property 6 (generated records) and Property 7 (cold and warm bytes); no reply or log line contains the token; the pasted repo's calibration lists the pooled multipliers.
     - Measure once by hand, with a real token, one repository near 3,000 PRs and note the page time and the total in `docs/kiro/log.md`; lower `maxPrs` if a Lookup takes over 40 s. Do not commit the token or the cache.

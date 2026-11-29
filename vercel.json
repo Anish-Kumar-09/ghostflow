@@ -1,6 +1,9 @@
 {
   "buildCommand": "npm run build",
   "outputDirectory": "web/dist",
+  "functions": {
+    "api/twin.ts": { "maxDuration": 60, "includeFiles": "data/repos/*.json" }
+  },
   "rewrites": [
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]

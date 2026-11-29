@@ -20,7 +20,7 @@ describe('vercel.json (criterion 8.5)', () => {
     expect(config.rewrites).toEqual([{ source: '/((?!api/).*)', destination: '/index.html' }]);
   });
 
-  it('sets no other function settings', () => {
-    expect(config.functions).toBeUndefined();
+  it('gives api/twin the Hobby limit and ships the preloaded Snapshots for the pool, and sets nothing else', () => {
+    expect(config.functions).toEqual({ 'api/twin.ts': { maxDuration: 60, includeFiles: 'data/repos/*.json' } });
   });
 });

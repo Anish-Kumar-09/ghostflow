@@ -28,6 +28,13 @@ describe('the Vercel handlers read the process environment', () => {
     expect(await response.json()).toMatchObject({ status: 'unavailable' });
   });
 
+  it('refuses a client past its share of the AI endpoints', async () => {
+    unconfigure();
+    const ask = () => interpret(new Request('http://localhost/api/interpret', { method: 'POST', headers: { 'x-forwarded-for': '203.0.113.9' }, body: JSON.stringify({ text: 'add a gate' }) }));
+    for (let index = 0; index < 30; index += 1) expect((await ask()).status).toBe(200);
+    expect((await ask()).status).toBe(429);
+  });
+
   it('POST /api/explain answers with the template without configuration', async () => {
     unconfigure();
     const fact = { id: 'F1', role: 'baseline', runId: 'aaaaaaaaaaaa', variable: 'LEADTM', week: 13, value: 3.9, display: '3.9', unit: 'weeks' };

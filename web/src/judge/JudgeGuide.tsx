@@ -14,6 +14,7 @@ export interface JudgeGuideProps {
  */
 export function JudgeGuide({ step, onStep, onExit }: JudgeGuideProps) {
   const current = judgeStep(step);
+  const last = step >= JUDGE_STEPS;
   return (
     <section className="judge-guide" aria-labelledby="judge-title">
       <div className="judge-progress">
@@ -32,12 +33,14 @@ export function JudgeGuide({ step, onStep, onExit }: JudgeGuideProps) {
         <button type="button" className="button" disabled={step <= 1} onClick={() => onStep(step - 1)}>
           Back
         </button>
-        <button type="button" className="button primary" disabled={step >= JUDGE_STEPS} onClick={() => onStep(step + 1)}>
-          Next
+        <button type="button" className="button primary" onClick={() => (last ? onExit() : onStep(step + 1))}>
+          {last ? 'Finish the tour' : 'Next'}
         </button>
-        <button type="button" className="button judge-exit" onClick={onExit}>
-          Leave the tour
-        </button>
+        {last ? null : (
+          <button type="button" className="button judge-exit" onClick={onExit}>
+            Leave the tour
+          </button>
+        )}
       </div>
     </section>
   );

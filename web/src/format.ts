@@ -9,6 +9,11 @@ export function fixed1(value: number): string {
   return Math.abs(value) < 0.05 ? '0.0' : value.toFixed(1);
 }
 
+/** Two decimals, for small values whose one-decimal change would not add up; never "-0.00". */
+export function fixed2(value: number): string {
+  return Math.abs(value) < 0.005 ? '0.00' : value.toFixed(2);
+}
+
 /** A change with its sign, one decimal, and never "-0.0". */
 export function signed1(value: number): string {
   if (Math.abs(value) < 0.05) return '0.0';

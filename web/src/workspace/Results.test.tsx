@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { linePrint } from '@reality-twin/engine';
 import { compare } from '@reality-twin/ingest/src/scenarios/compare.ts';
 import { fixtureModel, fixtureTwin } from '../app.testutil.ts';
-import { fixed1, signed1 } from '../format.ts';
+import { fixed1, fixed2, signed1 } from '../format.ts';
 import { deckOf } from '../twin/deck.ts';
 import { readAt, readWeekMean } from '../twin/read-run.ts';
 import { PIPELINE_LAST_WEEK, runPlotted, runScenario } from '../twin/run-scenario.ts';
@@ -40,7 +40,7 @@ describe('ResultTiles (criterion 5.5)', () => {
     const tiles = [...container.querySelectorAll('.tile')];
     expect(tiles[0]?.querySelector('.tile-value')?.textContent).toContain(signed1(row('LEADTM').delta));
     expect(tiles[0]?.querySelector('.tile-value')?.textContent).toContain('weeks');
-    expect(tiles[0]?.textContent).toContain(fixed1(readAt(runs.baseline, 'LEADTM', 13)));
+    expect(tiles[0]?.textContent).toContain(fixed2(readAt(runs.baseline, 'LEADTM', 13)));
     expect(tiles[1]?.querySelector('.tile-value')?.textContent).toContain(signed1(row('REVQ').delta));
     expect(tiles[1]?.textContent).toContain(fixed1(readAt(runs.scenario, 'REVQ', 13)));
     expect(tiles[0]?.textContent).toContain('LEADTM');

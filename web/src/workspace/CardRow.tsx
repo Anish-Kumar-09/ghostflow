@@ -50,6 +50,12 @@ export function CardRow({ card, chip, change, gap = false }: CardRowProps) {
   const rows = cardRows(card);
   const lit = cardLit(active, card.name);
   const name = card.equation.slice(0, card.equation.indexOf('=') + 1);
+  const note = (
+    <>
+      <span className="cm">{card.note}</span>
+      {card.units === '' ? null : <span className="cm cm-units">{card.units}</span>}
+    </>
+  );
   return (
     <li className={gap ? 'card-item has-gap' : 'card-item'} data-card={card.name} data-kind={card.kind}>
       {change === undefined ? null : (
@@ -80,8 +86,7 @@ export function CardRow({ card, chip, change, gap = false }: CardRowProps) {
               <ScrubChip spec={chip.spec} value={chip.value} range={chip.range} onChange={chip.onChange} />
             </>
           )}
-          <span className="cm">{card.note}</span>
-          {card.units === '' ? null : <span className="cm cm-units">{card.units}</span>}
+          {rows.length > 1 ? null : note}
         </span>
         {change === undefined ? null : (
           <span className="ln-note">
@@ -94,7 +99,10 @@ export function CardRow({ card, chip, change, gap = false }: CardRowProps) {
           <span className="g" aria-hidden="true">
             X
           </span>
-          <span className="src">{row.slice(1)}</span>
+          <span className="src">
+            {row.slice(1)}
+            {index === rows.length - 2 ? note : null}
+          </span>
         </div>
       ))}
     </li>

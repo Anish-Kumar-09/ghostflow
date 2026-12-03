@@ -3,6 +3,18 @@
   overflow-x: auto;
 }
 
+.flow-hint {
+  display: none;
+  margin: 0 0 0.5rem;
+  font-size: 0.8125rem;
+}
+
+@media (max-width: 36rem) {
+  .flow-hint {
+    display: block;
+  }
+}
+
 .stockflow {
   display: block;
   min-width: 34rem;

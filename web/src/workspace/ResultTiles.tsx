@@ -1,7 +1,7 @@
 import type { CheckedModel } from '@reality-twin/engine';
 import { compare, type Comparison } from '@reality-twin/ingest/src/scenarios/compare.ts';
 import type { TwinRepo } from '../data/types.ts';
-import { fixed1, signed1 } from '../format.ts';
+import { fixed1, fixed2, signed1 } from '../format.ts';
 import { SourceTag } from '../components/SourceTag.tsx';
 import { FACT_WEEK, type GateEffect } from '../twin/facts.ts';
 import { readAt } from '../twin/read-run.ts';
@@ -41,17 +41,6 @@ export function gateEffect(
   return pair.off.delta === pair.on.delta ? null : pair;
 }
 
-function Tile({ title, big, line, source, className }: { readonly title: string; readonly big: string; readonly line: string; readonly source: string; readonly className?: string }) {
-  return (
-    <div className={className === undefined ? 'tile' : `tile ${className}`}>
-      <h3 className="lbl">{title}</h3>
-      <p className="tile-value">{big}</p>
-      <p className="tile-line">{line}</p>
-      <p className="tile-src">{source}</p>
-    </div>
-  );
-}
-
 /**
  * Three tiles, read at week 13: lead time, review queue and ghost work, each the change from the baseline (a `compare`
  * delta) with the two values it is between and the runs it came from. The ghost tile also gives the change with the test
@@ -59,8 +48,8 @@ function Tile({ title, big, line, source, className }: { readonly title: string;
  */
 export function ResultTiles({ runs, comparison, gate }: ResultTilesProps) {
   const ids = `${comparison.aRunId}..${comparison.bRunId}`;
-  const between = (variable: string, unit: string) =>
-    `baseline ${fixed1(readAt(runs.baseline, variable, FACT_WEEK))} \u2192 ${fixed1(readAt(runs.scenario, variable, FACT_WEEK))} ${unit}`;
+  const between = (variable: string, unit: string, show = fixed1) =>
+    `baseline ${show(readAt(runs.baseline, variable, FACT_WEEK))} \u2192 ${show(readAt(runs.scenario, variable, FACT_WEEK))} ${unit}`;
   return (
     <div className="tiles">
       <div className="tile">
@@ -68,7 +57,7 @@ export function ResultTiles({ runs, comparison, gate }: ResultTilesProps) {
         <p className="tile-value">
           {signed1(deltaOf(comparison, 'LEADTM'))} <span className="tile-unit">weeks</span>
         </p>
-        <p className="tile-line">{between('LEADTM', 'weeks')}</p>
+        <p className="tile-line">{between('LEADTM', 'weeks', fixed2)}</p>
         <p className="tile-src">
           <SourceTag source={{ kind: 'run', runId: ids, variable: 'LEADTM', week: FACT_WEEK }} />
         </p>

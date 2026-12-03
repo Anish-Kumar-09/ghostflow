@@ -25,7 +25,7 @@ An engineering manager (persona: Priya, ~10-person team) deciding whether and ho
 - It is **not a forecaster**. In honest backtests it beat a naive baseline on merges/week for one repo (twenty) and on no repo for open WIP. The UI says this plainly on the calibration card, with v1 → v2 history, and never presents a scenario number as a prediction of the future.
 - Copy uses "the twin suggests / compared with the baseline", never "will happen".
 - Agent effects differ by repo (agent PRs are smaller than human PRs in twenty and supabase, larger in grafana). Showing that difference is part of the story.
-- Demo repos are preloaded only (twentyhq/twenty, supabase/supabase, grafana/grafana). The browser loads only weekly series and calibration files, never the per-PR records.
+- Demo repos are preloaded (twentyhq/twenty, supabase/supabase, grafana/grafana); any other public repo within the PR limit is looked up live by `api/twin`. The browser loads only weekly series and calibration files, never the per-PR records.
 
 ## Non-goals
 - No accounts, no private repos, no storing user data.

@@ -1,4 +1,19 @@
-/** Small helpers shared by the two handlers: a JSON response and a request body read with a size limit. */
+import { clientOf, createThrottle, type Throttle } from './twin/throttle.ts';
+
+/** Small helpers shared by the two handlers: a JSON response, a request limit and a request body read with a size limit. */
+
+/** Requests one client address may send to the AI endpoints in the window. */
+export const AI_LIMIT = { perClient: 30, windowMs: 600_000 } as const;
+
+export function createAiThrottle(): Throttle {
+  return createThrottle(AI_LIMIT.perClient, AI_LIMIT.windowMs);
+}
+
+/** A 429 when the client has used its share of the AI endpoints, otherwise null. */
+export function overAiLimit(request: Request, throttle: Throttle, nowMs: number): Response | null {
+  if (throttle.take(clientOf(request), nowMs)) return null;
+  return jsonResponse(429, { error: 'Too many requests. Try again in a few minutes.' });
+}
 
 /** Requirement 6.3: a request body over 4 KB is refused. */
 export const MAX_BODY_BYTES = 4096;

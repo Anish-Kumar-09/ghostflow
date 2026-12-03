@@ -1,58 +1,90 @@
 # Ghostflow
 
-A revived 1959 simulation engine that shows what AI coding agents will do to your team - before you roll them out.
+Live app: <https://ghostflow-six-gamma.vercel.app> (60-second guided tour: <https://ghostflow-six-gamma.vercel.app/?judge=1>)
 
-## What it is
 
-A digital twin of a software team's delivery pipeline, calibrated from a public GitHub repository's pull-request history. Ask a what-if ("agents write 40% of our PRs"), and the engine runs baseline against scenario and shows lead time, review queue, and ghost work (rework that returns after merge).
+Ghostflow is an entry in the Kiroween 2026 hackathon (Resurrection category). It brings DYNAMO - the 1959 system-dynamics simulation language built at MIT by Phyllis Fox and Alexander Pugh for Jay Forrester's Industrial Dynamics group - back to life as a pure, deterministic TypeScript engine that runs in the browser and Node.
 
-## Why DYNAMO (resurrection)
+It is built for an engineering manager (and tech leads or staff engineers sizing review capacity) deciding whether and how to roll out AI coding agents. Calibrated from a public GitHub repository's pull-request history, it lets you test policy changes ("What if agents write 40% of PRs, plus a test gate?") against a calibrated baseline and watch lead time, review queue, and ghost work (rework PRs returning after merge) respond. It compares scenarios; it is not a forecaster.
 
-DYNAMO is Jay Forrester's 1959 system-dynamics language from MIT, built for Industrial Dynamics. The engine in this repo is a TypeScript interpreter that keeps the original syntax (`L`, `R`, `A`, `C`, `N` equations and `.J/.K/.JK/.KL` time subscripts), unit-checked and deterministic.
+![The start screen: 1959 cards feed a live 2026 pipeline](docs/kiro/screens/resurrection-start-1440.png)
 
-## Quick start
+![The workspace for a calibrated team](docs/kiro/screens/resurrection-workspace-1440.png)
 
-Requires Node 22 and npm.
+## Demo snapshot (`grafana/grafana`, week 13)
+
+Scenario: **Agents write 40% of PRs, plus a test gate** (`AGSHR=0.4`, `TESTGATE=1`) compared with the calibrated baseline:
+
+- Review queue (`REVQ`): **+112 PRs**
+- Lead time (`LEADTM`): **+1.0 weeks**
+- Ghost work (`GHOST`): **+7.8 PRs** without the test gate, **-3.8 PRs** with the test gate on
+
+Every number in the UI carries the engine run ID and variable name that produced it.
+
+## How it works
+
+1. **Resurrected 1959 DYNAMO engine (`engine/`)**: Pure TypeScript (no I/O, no `Date.now()` or `Math.random()`) that parses original DYNAMO card syntax (`L`, `R`, `A`, `C`, `N`, `T`, `SPEC`, `PRINT`, `PLOT` and `.J`/`.K`/`.JK`/`.KL` time subscripts), enforces unit balance, runs Euler integration with guarded drains, produces classic 1959 line-printer plots, and hashes inputs into deterministic SHA-256 run IDs.
+2. **Delivery pipeline model (`engine/models/delivery.dyn`)**: Models PRs flowing from `BACKLOG` to `REVIEW` to `MERGED`, with unmerged abandonment outflows (`ABANDB`, `ABANDR`) and a 3rd-order rework delay (`DELAY3`) feeding `GHOST` work back into `BACKLOG`. Four `C` constants are exposed as scenario levers: `AGSHR` (agent PR share), `TESTGATE` (pre-merge test gate), `REVIEWERS` (review headcount), and `PRCAP` (agent PR size cap).
+3. **GitHub ingestion and calibration (`ingest/`, `api/`)**: Preloaded repos (`grafana/grafana`, `supabase/supabase`, `twentyhq/twenty`) are calibrated from 39 weeks of public PR history (26 weeks training, 13 weeks holdout). You can also paste any public `owner/repo` into the app to run a live server-side lookup via `api/twin.ts`.
+4. **Strict AI boundary (`api/`, `web/`)**: The engine owns every number. With no LLM configured, the app runs fully offline using four preset sentences, draggable chips on the DYNAMO cards, and templated explanations citing run IDs. When an OpenAI-compatible endpoint is set, the LLM only maps free-text questions to validated lever overrides or writes prose grounded in run outputs.
+
+## How to run
+
+Requires Node >= 22 and npm.
 
 ```sh
 npm install
-npm test
-npm run typecheck
+npm run dev -w web
 ```
 
-Copy `.env.example` to `.env` and fill in the variables when the ingest and API workspaces need them.
+Other workspace commands:
 
-| Workspace | Purpose |
+```sh
+npm run verify      # TypeScript project build check (tsc -b) + Vitest suite
+npm run build       # Compile all workspaces and build web/dist
+npm run e2e         # Playwright end-to-end tests
+npm run a11y        # Playwright + axe-core accessibility checks
+npm run model:check -w engine -- engine/models/delivery.dyn
+```
+
+Optional environment variables (copy `.env.example` to `.env`; never commit secrets):
+
+- `GITHUB_TOKEN` - server-side read-only token for public repos (used by `ingest` CLI commands and live `/api/twin` lookups).
+- `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` - any OpenAI-compatible endpoint. Leave empty to run with AI off.
+
+| Workspace | Role |
 |---|---|
-| `engine/` | DYNAMO parser, unit checker, interpreter |
-| `ingest/` | GitHub fetch, snapshots, calibration and backtest |
-| `api/` | Serverless functions: GitHub proxy, explain |
-| `mcp/` | MCP server exposing simulate / calibrate / compare |
-| `web/` | Vite + React app |
+| `engine/` | DYNAMO parser, unit checker, deterministic interpreter, `.dyn` models |
+| `ingest/` | GitHub GraphQL fetch, weekly series, calibration, backtest, scenarios |
+| `api/` | Serverless functions: `/api/twin` lookup proxy, `/api/interpret`, `/api/explain` |
+| `mcp/` | Local stdio MCP server (`list_repos`, `simulate`, `calibrate`, `compare`) |
+| `web/` | Vite + React app (start screen, card editor, diagrams, Trust tab, `/?judge=1` tour) |
+
+## Limits
+
+- **Policy lab, not a forecaster**: Each preloaded repo is fitted on 26 weeks of history and scored on the next 13 unseen weeks against a naive 4-week-average forecast. In backtest v2, the twin **did not beat the naive forecast** overall on any of the three preloaded repos (verdict `does-not` on all three):
+  - `grafana/grafana`: holdout merges MAPE 134.1% vs naive 138.4%; open PRs (WIP) MAPE 29.9% vs naive 8.2% (training: merges 28.4%, WIP 17.5%).
+  - `supabase/supabase`: holdout merges MAPE 30.8% vs naive 18.6%; open PRs MAPE 62.2% vs naive 12.9% (training: merges 15.0%, WIP 60.8%).
+  - `twentyhq/twenty`: holdout merges MAPE 18.4% vs naive 38.9%; open PRs MAPE 257.9% vs naive 26.0% (training: merges 20.3%, WIP 35.0%).
+- **Holdout history (v1 -> v2)**: Because the holdout window was seen once in v1 (commit `cbfac4e`), v2 is not a fresh out-of-sample test. Changes between v1 and v2 were restricted to three structural defects: missing open PRs in the fetch, missing unmerged abandonment outflow in `delivery.dyn`, and missing training error/history fields. The Trust tab displays both v1 and v2 errors.
+- **Pasted public repositories**: Live lookup (`api/twin.ts`) is limited to **600 PRs** in the 39-week window (minimum 100 PRs and 20 merged PRs in training), with a 50-second lookup deadline, a one-day cache, and a per-instance throttle of 6 uncached lookups per 10 minutes. Repos with fewer than 20 agent PRs pool agent multipliers from the three preloaded repos.
+- **Measurement heuristics**: Agent PR counts are a lower bound (known bot logins and attribution footers). Ghost work (rework) counts merged PRs reverted or explicitly fixed within 30 days. `REVIEWERS` uses distinct authors of merged PRs as a proxy. The twin models the pipeline, never individual developers.
 
 ## How Kiro was used
 
-Evidence for each Kiro feature (steering, hooks, specs, MCP, CLI, IDE, Crew) is collected in [docs/kiro/](docs/kiro/). The running log is [docs/kiro/](docs/kiro/).
+Ghostflow was planned and mostly built with Kiro. The table below lists only the Kiro features evidenced in this repository.
 
-## Potential Impact
-
-- TBD
-
-## Technological Implementation
-
-- TBD
-
-## Design
-
-- TBD
-
-## Innovation
-
-- TBD
-
-## Presentation
-
-- TBD
+| Feature | Path | Effect |
+|---|---|---|
+| Specs | `.kiro/specs/` (`dynamo-interpreter`, `twin-core`, `twin-app`, `resurrection-ui`, `pick-repos-zero-count`, `fetch-502`, `backtest-v2`) | Four feature specs and three bugfix specs defined requirements, designs, and tracked task checklists across engine, ingest, UI, and calibration fixes. |
+| Steering | `.kiro/steering/` (`product.md`, `simulation-contract.md`, `structure.md`, `tech.md`, `dynamo-models.md`, `github-data.md`) | Always-on and file-matched rules enforced engine ownership of numbers, determinism, DYNAMO syntax, and honest backtesting. |
+| Hooks | `.kiro/hooks/` (`engine-tests.json`, `protect-fixtures.json`, `task-gate.json`, `evidence-log.json`), `scripts/hooks/` | Ran engine tests on save, blocked agent writes under `engine/fixtures/` (exit 2), gated spec tasks with `npm run verify`, and configured stop logging. |
+| Skills | `.kiro/skills/write-dyn-model/SKILL.md`, `.kiro/skills/calibrate-repo/SKILL.md` | Standardized `.dyn` model authoring (`model:check`, equilibrium, shock checks) and repo calibration/verdict reporting. |
+| Custom agent | `.kiro/agents/model-reviewer.json` | Read-only reviewer with a shell allowlist (`model:check`, `test`, `verify`, `git diff/log/status`) that audited units, guarded drains, and calibration honesty. |
+| MCP | `.kiro/settings/mcp.json`, `mcp/src/server.ts`, `mcp/src/tools.ts` | Registered the local stdio server `reality-twin` (`list_repos`, `simulate`, `calibrate`, `compare`) so Kiro could run scenarios with run IDs. |
+| CLI | `docs/kiro/brief-01-scaffold.md`, `docs/kiro/brief-10-mcp-register.md` | Used for headless scaffolding of the monorepo and hooks, and for registering and verifying the MCP server. |
+| Crew | `docs/kiro/brief-08-run-twin-core.md`, `docs/kiro/runs/` (`twin-core-*`, `twin-app-*`) | Executed bounded batches of `twin-core` and `twin-app` spec tasks sequentially, verifying each subtask with `npm run verify`. |
+| Property-based tests | 15 `*.property.test.ts` files across `engine/`, `ingest/`, `api/`, `web/` | `fast-check` suites tested parse round-trips, evaluation order, unit balance, conservation, determinism, guarded drains, calibration, snapshots, and scenario parity. |
 
 ## License
 

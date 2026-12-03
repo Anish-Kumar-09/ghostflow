@@ -71,10 +71,11 @@ describe('Judge mode guided path (criteria 8.1, 8.2)', () => {
       expect(screen.getByRole('heading', { level: 2, name: step.title })).toBeTruthy();
       expect(document.querySelector('.judge-text')?.textContent).toBe(step.text);
       expect(search()).toBe(`/?judge=1&step=${index + 1}`);
-      next();
+      if (index < 4) next();
     });
     expect(window.history.length).toBe(before);
-    expect((screen.getByRole('button', { name: 'Next' }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.queryByRole('button', { name: 'Next' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Finish the tour' })).toBeTruthy();
   });
 
   it('slides to 2026 at step 2', () => {

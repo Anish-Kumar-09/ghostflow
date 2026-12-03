@@ -1,9 +1,11 @@
 import type { PresetDef } from '../data/types.ts';
 
-/** The what-if sentence of a preset: "What if " and its label with the first letter in lower case, and a question mark. */
+/** The what-if sentence of a preset: "What if " and its label with the first letter in lower case, with "we" where the label is an instruction, and a question mark. */
 export function presetSentence(preset: Pick<PresetDef, 'label'>): string {
   const label = preset.label.trim();
-  return `What if ${label.charAt(0).toLowerCase()}${label.slice(1)}?`;
+  const clause = `${label.charAt(0).toLowerCase()}${label.slice(1)}`;
+  // A label that is an instruction ("Cap PR size") needs a subject to read as a question.
+  return `What if ${/^cap /.test(clause) ? 'we ' : ''}${clause}?`;
 }
 
 /** Lower case, blanks collapsed, and one final question mark or full stop dropped. */

@@ -8,6 +8,7 @@ describe('presetSentence and matchPresetSentence (criterion 6.3)', () => {
   it('builds "What if" and the label with a lower-case first letter and a question mark', () => {
     const gate = presets.find((preset) => preset.id === 'agents-40-test-gate');
     expect(presetSentence(gate ?? presets[0]!)).toBe('What if agents write 40% of PRs, plus a test gate?');
+    expect(presetSentence({ label: 'Cap PR size' })).toBe('What if we cap PR size?');
   });
 
   it('matches each preset sentence ignoring case, blanks and the final question mark', () => {

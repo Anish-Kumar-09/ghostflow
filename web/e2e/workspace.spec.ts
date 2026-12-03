@@ -38,7 +38,7 @@ test('with no AI, one of the four sentences runs and another is answered in plai
   const foot = page.locator('.ws-foot');
   await expect(foot).toContainText('scenario run');
   const opening = await foot.textContent();
-  await page.getByRole('button', { name: 'What if cap PR size?' }).click();
+  await page.getByRole('button', { name: 'What if we cap PR size?' }).click();
   await expect(page.locator('.whatif-result')).toContainText('PRCAP');
   await expect(foot).not.toHaveText(opening ?? '');
   const footer = await foot.textContent();

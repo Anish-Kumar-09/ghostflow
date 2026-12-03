@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { compare } from '@reality-twin/ingest/src/scenarios/compare.ts';
-import { renderClosing, renderTemplate, validateExplanation, type Fact } from '@reality-twin/api/shared/explanation';
+import { renderTemplate, validateExplanation, type Fact } from '@reality-twin/api/shared/explanation';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { FetchFn } from '../api-client.ts';
 import { fixtureModel, fixtureTwin } from '../app.testutil.ts';
@@ -16,7 +16,7 @@ afterEach(cleanup);
 const twin = fixtureTwin();
 const model = fixtureModel();
 const { baseline, scenario } = runScenario(twin, model, { AGSHR: 0.4, TESTGATE: 1 });
-const facts: Fact[] = buildFacts(baseline, scenario, twin.calibration, compare(baseline, scenario));
+const facts: Fact[] = buildFacts(baseline, scenario, compare(baseline, scenario));
 const verdict = twin.calibration.verdict;
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
@@ -28,7 +28,7 @@ function fact(variable: string, role: Fact['role']): Fact {
   return found;
 }
 
-/** A model text that is valid: its own three sentences, then the closing sentence of requirement 5.6. */
+/** A model text that is valid: three sentences. */
 function modelText(leadTime: string): string {
   const lead = fact('LEADTM', 'scenario');
   const base = fact('LEADTM', 'baseline');
@@ -37,12 +37,11 @@ function modelText(leadTime: string): string {
     `The twin suggests lead time at week 13 is ${leadTime} weeks {${lead.id}} compared with ${base.display} weeks {${base.id}} in the baseline.`,
     `The review queue holds ${queue.display} PRs {${queue.id}} in the scenario.`,
     'Read these as a comparison of scenarios.',
-    renderClosing(facts, { verdict }),
   ].join(' ');
 }
 
 function renderPanel(props: { ai: boolean | null; fetchFn?: FetchFn }) {
-  return render(<Suggests facts={facts} verdict={verdict} model={model} horizon={FACT_WEEK} delayMs={0} {...props} />);
+  return render(<Suggests facts={facts} model={model} horizon={FACT_WEEK} delayMs={0} {...props} />);
 }
 
 describe('Suggests (criteria 6.5, 6.6)', () => {
@@ -52,9 +51,9 @@ describe('Suggests (criteria 6.5, 6.6)', () => {
     expect(container.querySelector('.source-label')?.getAttribute('data-source')).toBe('template');
     expect(container.querySelector('.source-label')?.textContent).toContain('Templated');
     const refs = Array.from(text.querySelectorAll('sup.fn-ref a'));
-    expect(refs.length).toBeGreaterThanOrEqual(5);
+    expect(refs.length).toBeGreaterThanOrEqual(4);
     expect(text.querySelectorAll('.tag')).toHaveLength(0);
-    const lead = fact('LEADTM', 'scenario');
+    const lead = fact('LEADTM', 'delta');
     expect(text.textContent).toContain(lead.display);
     expect(text.textContent).not.toContain('{F');
     expect(text.textContent).not.toContain('will happen');
@@ -63,11 +62,10 @@ describe('Suggests (criteria 6.5, 6.6)', () => {
   it('numbers the notes from 1 in order of first use, one for each Fact, each naming a card or the calibration file, the run and the week', () => {
     const { container } = renderPanel({ ai: false });
     const items = Array.from(container.querySelectorAll('.footnote'));
-    expect(items.length).toBeGreaterThanOrEqual(5);
+    expect(items.length).toBeGreaterThanOrEqual(4);
     expect(items.map((item) => item.querySelector('.fn-n')?.textContent)).toEqual(items.map((_, index) => String(index + 1)));
-    const lead = fact('LEADTM', 'scenario');
+    const lead = fact('LEADTM', 'delta');
     expect(items.some((item) => item.textContent?.includes('LEADTM card') === true && item.textContent.includes(`week ${FACT_WEEK}`) && item.textContent.includes(lead.runId.slice(0, 8)))).toBe(true);
-    expect(items.some((item) => item.textContent?.includes('calibration file') === true)).toBe(true);
     const used = new Set(Array.from(container.querySelectorAll('sup.fn-ref a')).map((link) => link.textContent));
     expect(used.size).toBe(items.length);
   });
@@ -84,7 +82,7 @@ describe('Suggests (criteria 6.5, 6.6)', () => {
       seen = active;
       return (
         <ActiveContext.Provider value={{ active, setActive }}>
-          <Suggests facts={facts} verdict={verdict} model={model} horizon={FACT_WEEK} ai={false} />
+          <Suggests facts={facts} model={model} horizon={FACT_WEEK} ai={false} />
         </ActiveContext.Provider>
       );
     }
@@ -104,14 +102,9 @@ describe('Suggests (criteria 6.5, 6.6)', () => {
     const displays = new Set(facts.map((entry) => entry.display));
     for (const token of shown.match(/-?\d+(?:\.\d+)?%?/g) ?? []) expect(displays.has(token) || token === String(FACT_WEEK)).toBe(true);
   });
-  it('ends on the verdict and the holdout error whatever the verdict is', () => {
-    for (const kind of ['beats-baseline', 'does-not'] as const) {
-      const { container } = render(<Suggests facts={facts} verdict={kind} model={model} horizon={FACT_WEEK} ai={false} />);
-      const text = container.querySelector('.explanation-text')?.textContent ?? '';
-      expect(text).toContain('On the holdout weeks the twin had not seen');
-      expect(text).toContain(kind === 'does-not' ? 'did not beat a naive forecast' : 'beat a naive forecast');
-      cleanup();
-    }
+  it('leaves the backtest verdict to the Trust tab and the slim note (criterion 7.3)', () => {
+    const { container } = renderPanel({ ai: false });
+    expect(container.querySelector('.explanation-text')?.textContent).not.toMatch(/holdout|naive|backtest/i);
   });
 
   it('keeps the template when the function cannot be reached', async () => {
@@ -140,7 +133,7 @@ describe('Suggests (criteria 6.5, 6.6)', () => {
   });
 
   it('shows the template with the reason when the function itself fell back', async () => {
-    const fetchFn: FetchFn = () => Promise.resolve(json({ source: 'template', text: renderTemplate(facts, { verdict }), reason: 'timeout' }));
+    const fetchFn: FetchFn = () => Promise.resolve(json({ source: 'template', text: renderTemplate(facts), reason: 'timeout' }));
     const { container } = renderPanel({ ai: true, fetchFn });
     await waitFor(() => expect(container.textContent).toContain('(timeout)'));
     expect(container.querySelector('.source-label')?.getAttribute('data-source')).toBe('template');

@@ -3,7 +3,7 @@ import type { CheckedModel } from '@reality-twin/engine';
 import type { HeroPlot, TwinRepo } from '../data/types.ts';
 import { RunId } from '../components/SourceTag.tsx';
 import { deckOf } from '../twin/deck.ts';
-import { runScenario } from '../twin/run-scenario.ts';
+import { DEFAULT_WEEKS, runScenario } from '../twin/run-scenario.ts';
 import { usePrefersReducedMotion } from '../twin/use-reduced-motion.ts';
 import { StockFlow } from '../workspace/StockFlow.tsx';
 import { CardStack } from './CardStack.tsx';
@@ -168,7 +168,7 @@ export function Hero({ twin, model, plot, year: controlled }: HeroProps) {
       </div>
       <p className="st-caption">
         In 1959 DYNAMO ran on an IBM 704 at MIT, grown from Forrester's study of General Electric's hiring swings. Today the
-        same kind of equations run in your browser on your team's pull requests ({twin.repo} shown).
+        same kind of equations run in your browser on your team's pull requests ({twin.repo} shown, its baseline at week {DEFAULT_WEEKS}).
       </p>
     </section>
   );

@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import {
-  CALIBRATION_VARIABLES,
   expandCitations,
   leadingSentences,
   renderTemplate,
@@ -36,7 +35,7 @@ describe('validateExplanation (criteria 5.4, 5.5)', () => {
   });
 
   it('rejects a marker for a fact that does not exist', () => {
-    const result = validateExplanation(`${GOOD} It matters {F9}.`, facts, 13);
+    const result = validateExplanation(GOOD.replace('Treat it', 'It {F9} matters, so treat it'), facts, 13);
     expect(result).toMatchObject({ ok: false });
     expect(result.ok ? '' : result.reason).toContain('{F9}');
   });
@@ -68,16 +67,16 @@ describe('validateExplanation (criteria 5.4, 5.5)', () => {
     expect(validateExplanation('Lead time is 3.6 weeks {F2}. Add one reviewer. Done.', facts, 13)).toEqual({ ok: true });
   });
 
-  it('rejects 2 and 6 sentences', () => {
-    expect(validateExplanation('Lead time is 3.6 weeks {F2}. Done.', facts, 13)).toMatchObject({ ok: false });
-    expect(validateExplanation('A. B. C. D. E. F.', facts, 13)).toMatchObject({ ok: false });
-    expect(validateExplanation('A. B. C. D. E.', facts, 13)).toEqual({ ok: true });
+  it('rejects 1 and 4 sentences', () => {
+    expect(validateExplanation('Lead time is 3.6 weeks {F2}.', facts, 13)).toMatchObject({ ok: false });
+    expect(validateExplanation('A. B. C. D.', facts, 13)).toMatchObject({ ok: false });
+    expect(validateExplanation('A. B. C.', facts, 13)).toEqual({ ok: true });
   });
 
   it('does not count a decimal point as the end of a sentence', () => {
-    // Two sentences if "3.6" split in two would give four.
-    const result = validateExplanation('Lead time is 3.6 weeks {F2}. Done.', facts, 13);
-    expect(result.ok ? '' : result.reason).toContain('2 sentences');
+    // If "3.6" split in two, this would be two sentences and pass.
+    const result = validateExplanation('Lead time is 3.6 weeks {F2}.', facts, 13);
+    expect(result.ok ? '' : result.reason).toContain('1 sentences');
   });
 
   it('accepts a question mark and an exclamation mark as sentence ends', () => {
@@ -107,43 +106,40 @@ describe('expandCitations', () => {
   });
 });
 
-describe('renderTemplate (criteria 5.2, 5.6)', () => {
-  const calibrationFacts: Fact[] = [
-    { id: 'F5', role: 'calibration', runId: 'hhh', variable: CALIBRATION_VARIABLES.holdoutMerges, week: null, value: 0.184, display: '18.4%', unit: '%' },
-    { id: 'F6', role: 'calibration', runId: 'hhh', variable: CALIBRATION_VARIABLES.naiveMerges, week: null, value: 0.389, display: '38.9%', unit: '%' },
+describe('renderTemplate (criterion 5.2)', () => {
+  const change = (id: string, role: Fact['role'], variable: string, value: number, unit: string): Fact => ({
+    id, role, runId: 'aaa..bbb', variable, week: 13, value, display: Math.abs(value).toFixed(1), unit,
+  });
+  const all = [
+    change('F1', 'delta', 'LEADTM', -0.3, 'weeks'),
+    change('F2', 'delta', 'REVQ', 12, 'PRs'),
+    change('F3', 'delta', 'GHOST', -3.8, 'PRs'),
+    change('F4', 'delta', 'MERGWK', 0, 'PRs/week'),
+    change('F5', 'gate-off', 'GHOST', 7.8, 'PRs'),
+    change('F6', 'gate-on', 'GHOST', -3.8, 'PRs'),
   ];
-  const all = [...facts, ...calibrationFacts];
 
-  it('writes five sentences that pass the validator', () => {
-    const text = renderTemplate(all, { verdict: 'does-not' });
+  it('tells the story in three sentences that pass the validator and cite five facts', () => {
+    const text = renderTemplate(all);
+    expect(text).toBe(
+      'Compared with the baseline, the twin suggests that by week 13 lead time falls by 0.3 weeks {F1} and the review queue rises by 12.0 PRs {F2}. ' +
+        'For ghost work, the test gate turns a rise of 7.8 PRs {F5} into a fall of 3.8 PRs {F6}. ' +
+        'The merge rate changes by 0.0 PRs/week {F4}.',
+    );
     expect(validateExplanation(text, all, 13)).toEqual({ ok: true });
   });
 
-  it('states a does-not verdict in the closing sentence', () => {
-    const text = renderTemplate(all, { verdict: 'does-not' });
-    const closing = text.slice(text.lastIndexOf('On the holdout weeks'));
-    expect(closing).toContain('did not beat a naive forecast');
-    expect(closing).toContain('18.4% {F5}');
-    expect(closing).toContain('38.9% {F6}');
+  it('gives the change in ghost work when the gate makes no difference', () => {
+    expect(renderTemplate(all.slice(0, 4))).toContain('falls by 3.8 PRs {F3}');
   });
 
-  it('says not measurable for an error that has no fact, and still passes', () => {
-    const text = renderTemplate(facts, { verdict: 'beats-baseline' });
-    expect(text).toContain('its merges per week error is not measurable');
-    expect(text).toContain('its open PRs error is not measurable');
-    expect(text).toContain('the twin beat a naive forecast');
-    expect(validateExplanation(text, facts, 13)).toEqual({ ok: true });
+  it('never mentions the backtest', () => {
+    expect(renderTemplate(all)).not.toMatch(/holdout|naive|backtest|forecast/i);
   });
 
-  it('shows a fall for a negative change and a rise for a positive one', () => {
-    expect(renderTemplate(all, { verdict: 'does-not' })).toContain('a fall of 0.3 weeks {F3}');
-    const rising = facts.map((fact) => (fact.id === 'F3' ? { ...fact, value: 0.33 } : fact));
-    expect(renderTemplate(rising, { verdict: 'does-not' })).toContain('a rise of 0.3 weeks {F3}');
-  });
-
-  it('keeps five sentences when there are no facts at all', () => {
-    const text = renderTemplate([], { verdict: 'does-not' });
+  it('keeps three sentences when there are no facts at all', () => {
+    const text = renderTemplate([]);
     expect(validateExplanation(text, [], 13)).toEqual({ ok: true });
-    expect(text).toContain('The twin holds no lead time figure');
+    expect(text).toContain('The twin holds no lead time');
   });
 });

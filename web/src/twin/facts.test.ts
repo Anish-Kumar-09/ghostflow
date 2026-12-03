@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { compare } from '@reality-twin/ingest';
-import { renderTemplate, validateExplanation, CALIBRATION_VARIABLES } from '@reality-twin/api/shared/explanation';
+import { renderTemplate, validateExplanation } from '@reality-twin/api/shared/explanation';
 import { buildFacts, FACT_WEEK } from './facts.ts';
 import { fixtureModel, fixtureTwin } from './fixture.testutil.ts';
+import { gateEffect } from '../workspace/ResultTiles.tsx';
 import { readAt } from './read-run.ts';
 import { runScenario } from './run-scenario.ts';
 
@@ -11,19 +12,20 @@ const model = fixtureModel();
 // TESTGATE=1 changes outputs on the recorded fixture (it has no agent PRs, so AGSHR alone moves nothing).
 const runs = runScenario(twin, model, { AGSHR: 0.4, TESTGATE: 1 });
 const comparison = compare(runs.baseline, runs.scenario);
-const facts = buildFacts(runs.baseline, runs.scenario, twin.calibration, comparison);
+const gate = gateEffect(twin, model, runs, comparison, { AGSHR: 0.4, TESTGATE: 1 });
+const facts = buildFacts(runs.baseline, runs.scenario, comparison, gate);
 
 describe('buildFacts (criterion 5.2)', () => {
   it('has the baseline, scenario and change of each of the five outputs, with ids F1, F2, ...', () => {
     expect(facts.map((fact) => fact.id)).toEqual(facts.map((_, index) => `F${index + 1}`));
     const outputs = ['LEADTM', 'REVQ', 'MERGWK', 'GHOST', 'RWSHR'];
     for (const variable of outputs) {
-      expect(facts.filter((fact) => fact.variable === variable).map((fact) => fact.role)).toEqual(['baseline', 'scenario', 'delta']);
+      expect(facts.filter((fact) => fact.variable === variable && !fact.role.startsWith('gate')).map((fact) => fact.role)).toEqual(['baseline', 'scenario', 'delta']);
     }
   });
 
   it('takes each run value from the run and each change from compare', () => {
-    for (const fact of facts.filter((entry) => entry.role !== 'calibration')) {
+    for (const fact of facts.filter((entry) => !entry.role.startsWith('gate'))) {
       expect(fact.week).toBe(FACT_WEEK);
       if (fact.role === 'baseline') {
         expect(fact.value).toBe(readAt(runs.baseline, fact.variable, FACT_WEEK));
@@ -39,26 +41,26 @@ describe('buildFacts (criterion 5.2)', () => {
     }
   });
 
-  it('takes the errors from the Calibration_File and cites the holdout run', () => {
-    const { holdoutError, baselineError, runIds } = twin.calibration;
-    const byName = (name: string) => facts.find((fact) => fact.variable === name);
-    expect(byName(CALIBRATION_VARIABLES.holdoutMerges)?.value).toBe(holdoutError.mergesMape);
-    expect(byName(CALIBRATION_VARIABLES.naiveMerges)?.value).toBe(baselineError.mergesMape);
-    expect(byName(CALIBRATION_VARIABLES.holdoutWip)?.value).toBe(holdoutError.wipMape);
-    expect(byName(CALIBRATION_VARIABLES.naiveWip)?.value).toBe(baselineError.wipMape);
-    for (const fact of facts.filter((entry) => entry.role === 'calibration')) {
-      expect(fact.runId).toBe(runIds.holdout);
-      expect(fact.week).toBeNull();
-    }
+  it('adds the change in ghost work with the gate off and on, each from its run', () => {
+    expect(gate).not.toBeNull();
+    const off = facts.find((fact) => fact.role === 'gate-off');
+    const on = facts.find((fact) => fact.role === 'gate-on');
+    expect(off).toMatchObject({ variable: 'GHOST', value: gate?.off.delta, runId: `${runs.baseline.runId}..${gate?.off.runId}` });
+    expect(on).toMatchObject({ variable: 'GHOST', value: gate?.on.delta, runId: `${runs.baseline.runId}..${runs.scenario.runId}` });
+    expect(buildFacts(runs.baseline, runs.scenario, comparison).some((fact) => fact.role.startsWith('gate'))).toBe(false);
   });
 
-  it('fits in a request body of 4 KB with its horizon and verdict (criterion 6.3)', () => {
-    const body = JSON.stringify({ facts, horizon: FACT_WEEK, verdict: twin.calibration.verdict });
+  it('holds no backtest error', () => {
+    expect(facts.some((fact) => fact.role === 'calibration')).toBe(false);
+  });
+
+  it('fits in a request body of 4 KB with its horizon (criterion 6.3)', () => {
+    const body = JSON.stringify({ facts, horizon: FACT_WEEK });
     expect(new TextEncoder().encode(body).byteLength).toBeLessThan(4096);
   });
 
   it('shows one decimal for weeks, PRs and PRs/week and a whole percent for the rework share', () => {
-    for (const fact of facts.filter((entry) => entry.role !== 'calibration')) {
+    for (const fact of facts.filter((entry) => !entry.role.startsWith('gate'))) {
       const shown = fact.variable === 'RWSHR' ? Math.abs(fact.value * 100) : Math.abs(fact.value);
       if (fact.variable === 'RWSHR') {
         expect(fact.display).toBe(`${(fact.role === 'delta' ? shown : fact.value * 100).toFixed(0).replace(/^-0$/, '0')}%`);
@@ -74,43 +76,16 @@ describe('buildFacts (criterion 5.2)', () => {
     expect(facts.find((fact) => fact.variable === 'MERGWK')?.unit).toBe('PRs/week');
   });
 
-  it('shows an error as a percent with one decimal', () => {
-    const fact = facts.find((entry) => entry.variable === CALIBRATION_VARIABLES.holdoutMerges);
-    expect(fact?.display).toBe(`${((twin.calibration.holdoutError.mergesMape ?? 0) * 100).toFixed(1)}%`);
-  });
-
-  it('leaves out the fact of an error that is null', () => {
-    const calibration = {
-      ...twin.calibration,
-      holdoutError: { ...twin.calibration.holdoutError, wipMape: null },
-      baselineError: { ...twin.calibration.baselineError, wipMape: null },
-    };
-    const partial = buildFacts(runs.baseline, runs.scenario, calibration, comparison);
-    expect(partial.some((fact) => fact.variable === CALIBRATION_VARIABLES.holdoutWip)).toBe(false);
-    expect(partial.some((fact) => fact.variable === CALIBRATION_VARIABLES.naiveWip)).toBe(false);
-    const text = renderTemplate(partial, { verdict: calibration.verdict });
-    expect(text).toContain('its open PRs error is not measurable');
-    expect(validateExplanation(text, partial, FACT_WEEK)).toEqual({ ok: true });
-  });
 });
 
-describe('the template of real facts (criteria 5.2, 5.6)', () => {
+describe('the template of real facts (criterion 5.2)', () => {
   it('passes the validator', () => {
-    const text = renderTemplate(facts, { verdict: twin.calibration.verdict });
+    const text = renderTemplate(facts);
     expect(validateExplanation(text, facts, FACT_WEEK)).toEqual({ ok: true });
   });
 
-  it('ends on the verdict and the holdout error, and states a does-not verdict as such', () => {
-    const text = renderTemplate(facts, { verdict: 'does-not' });
-    const closing = text.slice(text.lastIndexOf('On the holdout weeks'));
-    const holdout = facts.find((fact) => fact.variable === CALIBRATION_VARIABLES.holdoutMerges);
-    expect(closing).toContain(`${holdout?.display ?? 'missing'} {${holdout?.id ?? 'missing'}}`);
-    expect(closing).toContain('the twin did not beat a naive forecast');
-    expect(text.endsWith('not as a forecast.')).toBe(true);
-  });
-
   it('shows the same numbers as the facts and none that is not a fact', () => {
-    const text = renderTemplate(facts, { verdict: 'does-not' });
+    const text = renderTemplate(facts);
     const numbers = [...text.replace(/\{F\d+\}/g, '').matchAll(/-?\d+(?:\.\d+)*%?/g)].map((match) => match[0]);
     const displays = new Set(facts.map((fact) => fact.display));
     for (const number of numbers) expect(displays.has(number) || number === String(FACT_WEEK)).toBe(true);

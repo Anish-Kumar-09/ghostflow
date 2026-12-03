@@ -9,7 +9,7 @@ import { readAt, readWeekMean } from '../twin/read-run.ts';
 import { DEFAULT_WEEKS, PIPELINE_LAST_WEEK } from '../twin/run-scenario.ts';
 import { usePrefersReducedMotion } from '../twin/use-reduced-motion.ts';
 
-/** `scenario`: baseline and scenario at week 13. `hero`: the baseline at week 0 and at week 13, with no scenario. */
+/** `scenario`: baseline and scenario at week 13. `hero`: the baseline at week 13 only (its label also gives week 0). */
 export type FlowMode = 'hero' | 'scenario';
 
 export interface StockFlowProps {
@@ -102,17 +102,22 @@ function Scene() {
   );
 }
 
-function ElementView({ spec, readout, label, baseline, scenario }: { readonly spec: ElementSpec; readonly readout: Readout | null; readonly label: string; readonly baseline: RunResult; readonly scenario: RunResult }) {
+function ElementView({ spec, hero, readout, label, baseline, scenario }: { readonly hero: boolean; readonly spec: ElementSpec; readonly readout: Readout | null; readonly label: string; readonly baseline: RunResult; readonly scenario: RunResult }) {
   const { active, setActive } = useActive();
   const lit = elementLit(active, spec.id);
   const at = VALUE_AT[spec.id];
   const from = readout === null ? null : shortValue(readout.from);
   const to = readout === null ? null : shortValue(readout.to);
+  // The hero shows one value, at week 13 (the key says so): an arrow means baseline to scenario everywhere else.
   const value: ReactNode =
     from === null || to === null ? null : (
       <text x={at.x} y={at.y} textAnchor={at.anchor} className={spec.kind === 'stock' ? 'svg-value' : 'svg-rate'}>
-        {from}
-        <tspan className="svg-to"> {'\u2192'} {to}</tspan>
+        {hero ? <tspan className="svg-to">{to}</tspan> : (
+          <>
+            {from}
+            <tspan className="svg-to"> {'\u2192'} {to}</tspan>
+          </>
+        )}
         {spec.id === 'ABANDR' ? <tspan className="svg-unit"> {spec.unit}</tspan> : null}
       </text>
     );
@@ -189,6 +194,11 @@ export function StockFlow({ baseline, scenario, mode }: StockFlowProps) {
     <svg className={`stockflow mode-${mode}`} viewBox={`0 0 ${VIEW.width} ${VIEW.height}`} role="group" aria-labelledby={titleId}>
       <title id={titleId}>Stock and flow diagram of the delivery pipeline, {ids}</title>
       <Scene />
+      {hero ? (
+        <text x={VIEW.width - 8} y="20" textAnchor="end" className="svg-sub flow-key">
+          baseline at week {DEFAULT_WEEKS} · MERGED counts all {DEFAULT_WEEKS} weeks
+        </text>
+      ) : null}
       <g className="ghost-set baseline" data-ghosts={baselineGhosts.length}>
         {baselineGhosts.map((ghost) => (
           <GhostGlyph key={ghost.index} ghost={ghost} moving={moving} set="baseline" />
@@ -198,7 +208,7 @@ export function StockFlow({ baseline, scenario, mode }: StockFlowProps) {
         const readout = readoutOf(spec, mode, baseline, scenario);
         const numbers = readout === null ? 'no value shown' : `${shortValue(readout.from)} to ${shortValue(readout.to)} ${spec.kind === 'stock' ? 'PRs' : 'PRs per week'}, ${readout.basis}`;
         const label = `${spec.name}, ${spec.sub}, ${numbers}, ${ids}`;
-        return <ElementView key={spec.id} spec={spec} readout={readout} label={label} baseline={baseline} scenario={scenario} />;
+        return <ElementView key={spec.id} hero={hero} spec={spec} readout={readout} label={label} baseline={baseline} scenario={scenario} />;
       })}
       <g className="ghost-set scenario" data-ghosts={scenarioGhosts.length}>
         {scenarioGhosts.map((ghost) => (

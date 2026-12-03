@@ -5,43 +5,32 @@
  * Pure: no Node API, no I/O, no clock, no randomness. The browser and the functions both import this file.
  */
 
-/** Which run or file a Fact comes from. `delta` is the change from the baseline to the scenario, as `compare` computed it. */
-export type FactRole = 'baseline' | 'scenario' | 'delta' | 'calibration';
+/**
+ * Which run or file a Fact comes from. `delta` is the change from the baseline to the scenario, as `compare` computed it.
+ * `gate-off` and `gate-on` are the same change with the test gate held off and on.
+ */
+export type FactRole = 'baseline' | 'scenario' | 'delta' | 'gate-off' | 'gate-on' | 'calibration';
 
-export type Verdict = 'beats-baseline' | 'does-not';
-
-/** One engine value (or one Calibration_File error) with the exact text a sentence may show for it. */
+/** One engine value with the exact text a sentence may show for it. */
 export interface Fact {
   /** `F1`, `F2`, ... The marker `{F3}` in a text refers to the Fact with this id. */
   readonly id: string;
   readonly role: FactRole;
-  /** The Run_ID the value comes from. For a `delta` it is `<baseline Run_ID>..<scenario Run_ID>`. */
+  /** The Run_ID the value comes from. For a change it is `<baseline Run_ID>..<scenario Run_ID>`. */
   readonly runId: string;
-  /** LEADTM, REVQ, MERGWK, GHOST, RWSHR, or one of `CALIBRATION_VARIABLES`. */
+  /** LEADTM, REVQ, MERGWK, GHOST or RWSHR. */
   readonly variable: string;
   /** The week of the value; null for a calibration fact. */
   readonly week: number | null;
-  /** As the engine or the Calibration_File holds it. For a `delta`, the scenario minus the baseline. */
+  /** As the engine holds it. For a change, the scenario minus the baseline. */
   readonly value: number;
-  /** The exact text a sentence may show: "4.2", "12%". For a `delta` it is the size of the change, with no sign. */
+  /** The exact text a sentence may show: "4.2", "12%". For a change it is the size of the change, with no sign. */
   readonly display: string;
   /** "weeks", "PRs", "PRs/week" or "%". Empty when the display carries its own unit. */
   readonly unit: string;
 }
 
-export interface TemplateContext {
-  readonly verdict: Verdict;
-}
-
 export type ValidationResult = { readonly ok: true } | { readonly ok: false; readonly reason: string };
-
-/** The variable names of the four calibration facts. */
-export const CALIBRATION_VARIABLES = {
-  holdoutMerges: 'HOLDOUT_MERGES_MAPE',
-  naiveMerges: 'NAIVE_MERGES_MAPE',
-  holdoutWip: 'HOLDOUT_WIP_MAPE',
-  naiveWip: 'NAIVE_WIP_MAPE',
-} as const;
 
 /** Number words that a model may not use, because the validator can only check digits (design: "Number words"). */
 const NUMBER_WORDS = [
@@ -58,8 +47,8 @@ const MARKER_AFTER = /^\s*(?:[A-Za-z]+(?:\/[A-Za-z]+)*)?\s*\{F(\d+)\}/;
 const WEEK_WORD_BEFORE = /\bweeks?\s+$/i;
 const WEEK_WORD_AFTER = /^\s*weeks?\b/i;
 
-export const MIN_SENTENCES = 3;
-export const MAX_SENTENCES = 5;
+export const MIN_SENTENCES = 2;
+export const MAX_SENTENCES = 3;
 
 function splitSentences(text: string): string[] {
   // A full stop between two digits is a decimal point and is not followed by a space, so it never splits.
@@ -71,7 +60,7 @@ function splitSentences(text: string): string[] {
 
 /**
  * Checks an explanation text against its facts. The four rules (design, "Facts and the explanation"):
- * 1. 3 to 5 sentences; 2. every marker names a fact; 3. every number is directly followed by a marker whose fact has the
+ * 1. 2 or 3 sentences; 2. every marker names a fact; 3. every number is directly followed by a marker whose fact has the
  * same display text (the exception is a whole number next to the word week or weeks that equals a fact's week or the
  * horizon); 4. no number word from the deny list.
  */
@@ -149,86 +138,54 @@ function find(facts: readonly Fact[], variable: string, role: FactRole): Fact | 
   return facts.find((fact) => fact.variable === variable && fact.role === role);
 }
 
-function deltaPhrase(fact: Fact): string {
+/** "rises by 0.4 weeks {F3}", in the direction of the change; a change that shows as zero has no direction. */
+function verb(fact: Fact): string {
+  if (Number.parseFloat(fact.display) === 0) return `changes by ${figure(fact)}`;
+  return `${fact.value < 0 ? 'falls' : 'rises'} by ${figure(fact)}`;
+}
+
+/** "a rise of 7.8 PRs {F11}". */
+function noun(fact: Fact): string {
   if (Number.parseFloat(fact.display) === 0) return `a change of ${figure(fact)}`;
   return `${fact.value < 0 ? 'a fall' : 'a rise'} of ${figure(fact)}`;
 }
 
-/** "lead time is 3.6 weeks {F2} in the scenario against 3.9 weeks {F1} in the baseline, a fall of 0.3 weeks {F3}", or null. */
-function clause(label: string, facts: readonly Fact[], variable: string): { text: string; week: number | null } | null {
-  const baseline = find(facts, variable, 'baseline');
-  const scenario = find(facts, variable, 'scenario');
-  const delta = find(facts, variable, 'delta');
-  const levels = [
-    scenario === undefined ? null : `${figure(scenario)} in the scenario`,
-    baseline === undefined ? null : `${figure(baseline)} in the baseline`,
+function timeSentence(facts: readonly Fact[]): string {
+  const lead = find(facts, 'LEADTM', 'delta');
+  const queue = find(facts, 'REVQ', 'delta');
+  const parts = [
+    lead === undefined ? null : `lead time ${verb(lead)}`,
+    queue === undefined ? null : `the review queue ${verb(queue)}`,
   ].filter((part): part is string => part !== null);
-  const week = (scenario ?? baseline ?? delta)?.week ?? null;
-  if (levels.length > 0) {
-    const change = delta === undefined ? '' : `, ${deltaPhrase(delta)}`;
-    return { text: `${label} is ${levels.join(' against ')}${change}`, week };
-  }
-  if (delta !== undefined) return { text: `${label} shows ${deltaPhrase(delta)}`, week };
-  return null;
-}
-
-function capitalise(text: string): string {
-  return text.charAt(0).toUpperCase() + text.slice(1);
-}
-
-function headlineSentence(label: string, facts: readonly Fact[], variable: string): string {
-  const found = clause(label, facts, variable);
-  if (found === null) return `The twin holds no ${label} figure for this comparison.`;
-  const prefix = found.week === null ? '' : `At week ${found.week}, `;
-  return `${capitalise(`${prefix}${found.text}`)}.`;
+  if (parts.length === 0) return 'The twin holds no lead time or review queue figure for this comparison.';
+  const week = (lead ?? queue)?.week ?? null;
+  const when = week === null ? '' : ` by week ${week}`;
+  return `Compared with the baseline, the twin suggests that${when} ${parts.join(' and ')}.`;
 }
 
 function ghostSentence(facts: readonly Fact[]): string {
-  const ghost = clause('ghost work', facts, 'GHOST');
-  const share = clause('the rework share of PRs entering the backlog', facts, 'RWSHR');
-  if (ghost === null && share === null) return 'The twin holds no ghost work figure for this comparison.';
-  const week = ghost?.week ?? share?.week ?? null;
-  const prefix = week === null ? '' : `At week ${week}, `;
-  const body = [ghost?.text, share?.text].filter((part): part is string => part !== undefined).join(', and ');
-  return `${capitalise(`${prefix}${body}`)}.`;
+  const off = find(facts, 'GHOST', 'gate-off');
+  const on = find(facts, 'GHOST', 'gate-on');
+  if (off !== undefined && on !== undefined) return `For ghost work, the test gate turns ${noun(off)} into ${noun(on)}.`;
+  const ghost = find(facts, 'GHOST', 'delta');
+  if (ghost === undefined) return 'The twin holds no ghost work figure for this comparison.';
+  return `Ghost work, the code that has to be written again, ${verb(ghost)}.`;
 }
 
-function errorPhrase(label: string, facts: readonly Fact[], own: string, naive: string): string {
-  const holdout = find(facts, own, 'calibration');
-  const baseline = find(facts, naive, 'calibration');
-  if (holdout === undefined) return `its ${label} error is not measurable`;
-  const against = baseline === undefined ? '' : ` against ${figure(baseline)} for a naive forecast`;
-  return `its ${label} error was ${figure(holdout)}${against}`;
+function mergeSentence(facts: readonly Fact[]): string {
+  const merges = find(facts, 'MERGWK', 'delta');
+  if (merges === undefined) return 'The twin holds no merge figure for this comparison.';
+  return `The merge rate ${verb(merges)}.`;
 }
 
 /**
- * The closing sentence of every explanation (requirement 5.6): the holdout error with the naive forecast beside it, and the
- * backtest verdict, whatever it is. A model text gets this sentence from the template, not from the model.
+ * The explanation without an LLM: three short sentences (what the change does to lead time and the review queue, to ghost
+ * work, and to merges), which cite at most five facts. Every number is followed by its marker, and a missing fact is left
+ * out with a plain sentence, so the result passes `validateExplanation` for any facts (Property 1). The static text holds
+ * no digit and no number word. The backtest verdict is not here: it is in the Trust tab and the slim note (criterion 7.3).
  */
-export function renderClosing(facts: readonly Fact[], context: TemplateContext): string {
-  const merges = errorPhrase('merges per week', facts, CALIBRATION_VARIABLES.holdoutMerges, CALIBRATION_VARIABLES.naiveMerges);
-  const wip = errorPhrase('open PRs', facts, CALIBRATION_VARIABLES.holdoutWip, CALIBRATION_VARIABLES.naiveWip);
-  const verdict =
-    context.verdict === 'does-not'
-      ? 'the twin did not beat a naive forecast on both outputs, so read these figures as a comparison of scenarios and not as a forecast'
-      : 'the twin beat a naive forecast on both outputs, yet these figures compare scenarios against a baseline and are not a forecast';
-  return `On the holdout weeks the twin had not seen, ${merges}, and ${wip}; ${verdict}.`;
-}
-
-/**
- * The explanation without an LLM: five sentences (lead time, review queue, merges per week, ghost work, and a closing
- * sentence with the backtest verdict and holdout error). Every number is followed by its marker, and a missing fact is
- * left out with a plain sentence, so the result passes `validateExplanation` for any facts (Property 1). The static
- * text holds no digit and no number word.
- */
-export function renderTemplate(facts: readonly Fact[], context: TemplateContext): string {
-  return [
-    headlineSentence('lead time', facts, 'LEADTM'),
-    headlineSentence('the review queue', facts, 'REVQ'),
-    headlineSentence('merges per week', facts, 'MERGWK'),
-    ghostSentence(facts),
-    renderClosing(facts, context),
-  ].join(' ');
+export function renderTemplate(facts: readonly Fact[]): string {
+  return [timeSentence(facts), ghostSentence(facts), mergeSentence(facts)].join(' ');
 }
 
 /** The first `count` sentences of a text, with their own punctuation and single spaces between them. */

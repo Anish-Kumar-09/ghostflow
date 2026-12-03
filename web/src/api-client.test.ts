@@ -42,10 +42,10 @@ describe('api-client (criteria 3.5, 3.6, 5.3)', () => {
   });
 
   it('returns null for an explain call that fails or answers badly, and the reply otherwise', async () => {
-    expect(await postExplain([], 13, 'does-not', failing)).toBeNull();
-    expect(await postExplain([], 13, 'does-not', reply({ text: 3 }))).toBeNull();
-    expect(await postExplain([], 13, 'does-not', reply({ source: 'ai', text: 'Hello.' }))).toEqual({ source: 'ai', text: 'Hello.' });
-    expect(await postExplain([], 13, 'does-not', reply({ source: 'template', text: 'T.', reason: 'timeout' }))).toEqual({
+    expect(await postExplain([], 13, failing)).toBeNull();
+    expect(await postExplain([], 13, reply({ text: 3 }))).toBeNull();
+    expect(await postExplain([], 13, reply({ source: 'ai', text: 'Hello.' }))).toEqual({ source: 'ai', text: 'Hello.' });
+    expect(await postExplain([], 13, reply({ source: 'template', text: 'T.', reason: 'timeout' }))).toEqual({
       source: 'template',
       text: 'T.',
       reason: 'timeout',
@@ -60,7 +60,7 @@ describe('api-client (criteria 3.5, 3.6, 5.3)', () => {
     };
     await fetchAvailability(spy);
     await postInterpret('x', {}, spy);
-    await postExplain([], 13, 'does-not', spy);
+    await postExplain([], 13, spy);
     expect(urls).toEqual(['/api/interpret', '/api/interpret', '/api/explain']);
   });
 });

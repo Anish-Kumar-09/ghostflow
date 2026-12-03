@@ -31,6 +31,15 @@ describe('App routing', () => {
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('twin-app/fixture');
   });
 
+  it('shows one footer: the run line on the Scenario tab, the site footer elsewhere', () => {
+    open('/');
+    expect(document.querySelectorAll('.site-footer')).toHaveLength(1);
+    cleanup();
+    open('/twin/twin-app/fixture');
+    expect(document.querySelector('.ws-foot')).not.toBeNull();
+    expect(document.querySelector('.site-footer')).toBeNull();
+  });
+
   it('looks up a well-formed repository that is not preloaded instead of refusing it (criterion 2.5)', () => {
     vi.stubGlobal('fetch', vi.fn(() => new Promise(() => undefined)));
     open('/twin/no/such');

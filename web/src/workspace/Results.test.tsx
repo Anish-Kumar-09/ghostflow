@@ -35,7 +35,7 @@ describe('ReviewChart (criterion 5.4)', () => {
 
 describe('ResultTiles (criterion 5.5)', () => {
   it('shows lead time in weeks and the review queue as the compare delta with the values it is between', () => {
-    const { container } = render(<ResultTiles twin={twin} model={model} runs={runs} comparison={comparison} overrides={overrides} />);
+    const { container } = render(<ResultTiles runs={runs} comparison={comparison} gate={gateEffect(twin, model, runs, comparison, overrides)} />);
     const row = (variable: string) => comparison.deltas.find((entry) => entry.week === 13 && entry.variable === variable)!;
     const tiles = [...container.querySelectorAll('.tile')];
     expect(tiles[0]?.querySelector('.tile-value')?.textContent).toContain(signed1(row('LEADTM').delta));
@@ -54,7 +54,7 @@ describe('ResultTiles (criterion 5.5)', () => {
     expect(effect.off.runId).toBe(off.runId);
     expect(effect.off.runId).not.toBe(effect.on.runId);
     expect(effect.off.delta).toBe(compare(runs.baseline, off).deltas.find((d) => d.week === 13 && d.variable === 'GHOST')!.delta);
-    const { container } = render(<ResultTiles twin={twin} model={model} runs={runs} comparison={comparison} overrides={overrides} />);
+    const { container } = render(<ResultTiles runs={runs} comparison={comparison} gate={gateEffect(twin, model, runs, comparison, overrides)} />);
     const tile = container.querySelector('.ghost-tile')!;
     expect(tile.querySelector('.tile-value')?.textContent).toContain(`${signed1(effect.off.delta)} \u2192 ${signed1(effect.on.delta)}`);
     expect(tile.textContent).toContain(effect.off.runId.slice(0, 8));

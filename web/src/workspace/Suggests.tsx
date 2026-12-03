@@ -5,7 +5,6 @@ import {
   renderTemplate,
   validateExplanation,
   type Fact,
-  type Verdict,
 } from '@reality-twin/api/shared/explanation';
 import { postExplain, type FetchFn } from '../api-client.ts';
 import { shortRunId } from '../components/SourceTag.tsx';
@@ -18,7 +17,6 @@ export const EXPLAIN_DELAY_MS = 600;
 
 export interface SuggestsProps {
   readonly facts: readonly Fact[];
-  readonly verdict: Verdict;
   /** The checked model, so that a footnote can name the card its variable is defined on. */
   readonly model: CheckedModel;
   /** The week the facts are read at; a number beside the word "week" may equal it. */
@@ -59,9 +57,9 @@ function FootnoteItem({ note }: { readonly note: Footnote }) {
  * notes in a second column naming the card, the run and the week. The text is the template unless the model answered and its
  * text passed `validateExplanation` here, in the browser, after it passed in the function. The label says which it is.
  */
-export function Suggests({ facts, verdict, model, horizon, ai, fetchFn, delayMs = EXPLAIN_DELAY_MS }: SuggestsProps) {
+export function Suggests({ facts, model, horizon, ai, fetchFn, delayMs = EXPLAIN_DELAY_MS }: SuggestsProps) {
   const { setActive } = useActive();
-  const template = useMemo(() => renderTemplate(facts, { verdict }), [facts, verdict]);
+  const template = useMemo(() => renderTemplate(facts), [facts]);
   const [modelText, setModelText] = useState<{ readonly forFacts: readonly Fact[]; readonly text: string } | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const latest = useRef(0);
@@ -71,7 +69,7 @@ export function Suggests({ facts, verdict, model, horizon, ai, fetchFn, delayMs 
     const ticket = latest.current + 1;
     latest.current = ticket;
     const timer = setTimeout(() => {
-      void postExplain(facts, horizon, verdict, fetchFn).then((reply) => {
+      void postExplain(facts, horizon, fetchFn).then((reply) => {
         if (latest.current !== ticket) return;
         if (reply === null) {
           setModelText(null);
@@ -94,7 +92,7 @@ export function Suggests({ facts, verdict, model, horizon, ai, fetchFn, delayMs 
       });
     }, delayMs);
     return () => clearTimeout(timer);
-  }, [ai, facts, horizon, verdict, fetchFn, delayMs]);
+  }, [ai, facts, horizon, fetchFn, delayMs]);
 
   // A model text belongs to the facts it was written for; once the facts change the template is shown again.
   const shown: Shown =
@@ -129,7 +127,8 @@ export function Suggests({ facts, verdict, model, horizon, ai, fetchFn, delayMs 
                 </a>
               </sup>
             ) : (
-              <Fragment key={index}>{part.text}</Fragment>
+              // A note number sits on the number it belongs to, so a line never breaks between them.
+              <Fragment key={index}>{'n' in (parts[index + 1] ?? {}) ? part.text.trimEnd() : part.text}</Fragment>
             ),
           )}
         </p>

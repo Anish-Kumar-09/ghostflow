@@ -5,6 +5,7 @@ import { heroRepo, StartScreen } from './start/StartScreen.tsx';
 import { TwinWorkspace } from './workspace/TwinWorkspace.tsx';
 import type { TwinData, TwinRepo } from './data/types.ts';
 import { hrefOf, parseLocation, type AppLocation, type TwinView } from './router.ts';
+import { judgeStep } from './judge/steps.ts';
 import { checkModel } from './twin/model.ts';
 
 function currentLocation(): AppLocation {
@@ -14,6 +15,12 @@ function currentLocation(): AppLocation {
 /** The repository named by `repo`, or the first one (code-unit order) when none is named. */
 export function repoFor(repos: readonly TwinRepo[], name: string | null): TwinRepo | undefined {
   return name === null ? repos[0] : repos.find((repo) => repo.repo === name);
+}
+
+/** The Scenario tab, also in judge mode, ends on its own line of Run_IDs, so the site footer would be a second one. */
+function showsRunFooter(location: AppLocation): boolean {
+  if (location.screen === 'judge') return judgeStep(location.step).screen === 'twin';
+  return location.screen === 'twin' && location.view === 'scenario';
 }
 
 function NotFound({ name, onBack }: { readonly name: string; readonly onBack: () => void }) {
@@ -163,12 +170,14 @@ export function App({ data }: { readonly data: TwinData }) {
       <main id="main" tabIndex={-1} ref={mainRef} className={`page page-${location.screen}`}>
         {screen}
       </main>
-      <footer className="site-footer small muted">
-        <p>
-          Reality Twin compares scenarios with a calibrated baseline. It models the pipeline, never people. Every number
-          carries the run or file it came from.
-        </p>
-      </footer>
+      {showsRunFooter(location) ? null : (
+        <footer className="site-footer small muted">
+          <p>
+            Reality Twin compares scenarios with a calibrated baseline. It models the pipeline, never people. Every number
+            carries the run or file it came from.
+          </p>
+        </footer>
+      )}
     </>
   );
 }

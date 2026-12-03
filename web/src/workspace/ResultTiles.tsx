@@ -1,21 +1,18 @@
-import { useMemo } from 'react';
 import type { CheckedModel } from '@reality-twin/engine';
 import { compare, type Comparison } from '@reality-twin/ingest/src/scenarios/compare.ts';
 import type { TwinRepo } from '../data/types.ts';
 import { fixed1, signed1 } from '../format.ts';
 import { SourceTag } from '../components/SourceTag.tsx';
-import { FACT_WEEK } from '../twin/facts.ts';
+import { FACT_WEEK, type GateEffect } from '../twin/facts.ts';
 import { readAt } from '../twin/read-run.ts';
 import { runScenario, type ScenarioRuns } from '../twin/run-scenario.ts';
 
 export interface ResultTilesProps {
-  readonly twin: TwinRepo;
-  readonly model: CheckedModel;
   readonly runs: ScenarioRuns;
   /** `compare(runs.baseline, runs.scenario)`. */
   readonly comparison: Comparison;
-  /** The scenario's overrides, the ones that differ from the calibrated values. */
-  readonly overrides: Readonly<Record<string, number>>;
+  /** `gateEffect(...)`: the ghost work with the test gate off and on, or null when the gate makes no difference. */
+  readonly gate: GateEffect | null;
 }
 
 function deltaOf(comparison: Comparison, variable: string): number {
@@ -34,7 +31,7 @@ export function gateEffect(
   runs: ScenarioRuns,
   comparison: Comparison,
   overrides: Readonly<Record<string, number>>,
-): { readonly off: { readonly delta: number; readonly runId: string }; readonly on: { readonly delta: number; readonly runId: string } } | null {
+): GateEffect | null {
   const gateOn = (overrides.TESTGATE ?? 0) === 1;
   const other = runScenario(twin, model, { ...overrides, TESTGATE: gateOn ? 0 : 1 }).scenario;
   const otherDelta = deltaOf(compare(runs.baseline, other), 'GHOST');
@@ -60,8 +57,7 @@ function Tile({ title, big, line, source, className }: { readonly title: string;
  * delta) with the two values it is between and the runs it came from. The ghost tile also gives the change with the test
  * gate off and on, from a third run.
  */
-export function ResultTiles({ twin, model, runs, comparison, overrides }: ResultTilesProps) {
-  const gate = useMemo(() => gateEffect(twin, model, runs, comparison, overrides), [twin, model, runs, comparison, overrides]);
+export function ResultTiles({ runs, comparison, gate }: ResultTilesProps) {
   const ids = `${comparison.aRunId}..${comparison.bRunId}`;
   const between = (variable: string, unit: string) =>
     `baseline ${fixed1(readAt(runs.baseline, variable, FACT_WEEK))} \u2192 ${fixed1(readAt(runs.scenario, variable, FACT_WEEK))} ${unit}`;

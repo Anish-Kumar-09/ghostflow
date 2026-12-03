@@ -14,7 +14,7 @@ import { useScenarioRuns } from '../twin/use-scenario-runs.ts';
 import { ActiveContext, type Active } from './active.ts';
 import { LiveProbes } from './LiveProbes.tsx';
 import { ProgramEditor } from './ProgramEditor.tsx';
-import { ResultTiles } from './ResultTiles.tsx';
+import { ResultTiles, gateEffect } from './ResultTiles.tsx';
 import { ReviewChart } from './ReviewChart.tsx';
 import { StockFlow } from './StockFlow.tsx';
 import { Suggests } from './Suggests.tsx';
@@ -89,9 +89,13 @@ export function TwinWorkspace({ twin, model, parameters, view, onView, onHome, a
   const deferredOverrides = useDeferredValue(overrides);
   const { runs, error } = useScenarioRuns(twin, model, deferredOverrides);
   const comparison = useMemo(() => (runs === null ? null : compare(runs.baseline, runs.scenario)), [runs]);
+  const gate = useMemo(
+    () => (runs === null || comparison === null ? null : gateEffect(twin, model, runs, comparison, deferredOverrides)),
+    [twin, model, runs, comparison, deferredOverrides],
+  );
   const facts = useMemo(
-    () => (runs === null || comparison === null ? null : buildFacts(runs.baseline, runs.scenario, twin.calibration, comparison)),
-    [runs, comparison, twin.calibration],
+    () => (runs === null || comparison === null ? null : buildFacts(runs.baseline, runs.scenario, comparison, gate)),
+    [runs, comparison, gate],
   );
   const ai = useAiAvailable(aiEnabled);
 
@@ -193,14 +197,14 @@ export function TwinWorkspace({ twin, model, parameters, view, onView, onHome, a
                   <ReviewChart twin={twin} model={model} runs={runs} overrides={deferredOverrides} />
                 </div>
                 <div className="ws-tiles">
-                  <ResultTiles twin={twin} model={model} runs={runs} comparison={comparison} overrides={deferredOverrides} />
+                  <ResultTiles runs={runs} comparison={comparison} gate={gate} />
                 </div>
               </div>
             )}
           </div>
           {facts === null ? null : (
             <div className="ws-suggests">
-              <Suggests facts={facts} verdict={twin.calibration.verdict} model={model} horizon={FACT_WEEK} ai={ai} />
+              <Suggests facts={facts} model={model} horizon={FACT_WEEK} ai={ai} />
             </div>
           )}
           <SlimNote twin={twin} trustHref={trustHref} onTrust={() => onView('trust')} />

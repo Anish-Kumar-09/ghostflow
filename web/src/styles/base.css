@@ -198,3 +198,8 @@ code.run-id {
   font: 0.8rem/1.4 var(--font-mono);
   overflow-wrap: anywhere;
 }
+
+/* A hidden tab panel stays hidden whatever `display` its own class sets. */
+[hidden] {
+  display: none !important;
+}

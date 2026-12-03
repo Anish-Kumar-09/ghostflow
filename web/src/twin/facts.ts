@@ -1,7 +1,7 @@
 import type { RunResult } from '@reality-twin/engine';
-import type { Calibration, Comparison } from '@reality-twin/ingest';
+import type { Comparison } from '@reality-twin/ingest';
 import { COMPARE_OUTPUTS, COMPARE_WEEKS } from '@reality-twin/ingest/src/scenarios/compare.ts';
-import { CALIBRATION_VARIABLES, type Fact } from '@reality-twin/api/shared/explanation';
+import type { Fact } from '@reality-twin/api/shared/explanation';
 import { readAt } from './read-run.ts';
 
 /** The week of the explanation: the end of the horizon, the last week that `compare` reports. */
@@ -25,8 +25,11 @@ const FORMATS: Readonly<Record<string, Format>> = {
   RWSHR: { unit: '%', text: percent },
 };
 
-/** An error rate of the backtest as the card shows it: a percent with one decimal. */
-const errorText = (value: number): string => `${(value * 100).toFixed(1)}%`;
+/** The change in ghost work (a `compare` delta) with the test gate held off and on, each with the run it came from. */
+export interface GateEffect {
+  readonly off: { readonly delta: number; readonly runId: string };
+  readonly on: { readonly delta: number; readonly runId: string };
+}
 
 function formatOf(variable: string): Format {
   const format = FORMATS[variable];
@@ -36,10 +39,10 @@ function formatOf(variable: string): Format {
 
 /**
  * The Facts of one explanation, in a fixed order: for each output of twin-core criterion 3.5 the baseline value, the
- * scenario value and the change at week 13 (the change comes from `compare`, not from this file); then the holdout and
- * naive-forecast errors of merges per week and of open WIP from the Calibration_File. A `null` error gives no fact.
+ * scenario value and the change at week 13 (the change comes from `compare`, not from this file); then the change in
+ * ghost work with the test gate off and on, when the gate makes a difference.
  */
-export function buildFacts(baseline: RunResult, scenario: RunResult, calibration: Calibration, comparison: Comparison): Fact[] {
+export function buildFacts(baseline: RunResult, scenario: RunResult, comparison: Comparison, gate: GateEffect | null = null): Fact[] {
   const facts: Fact[] = [];
   const add = (fact: Omit<Fact, 'id'>): void => {
     facts.push({ id: `F${facts.length + 1}`, ...fact });
@@ -64,15 +67,19 @@ export function buildFacts(baseline: RunResult, scenario: RunResult, calibration
     });
   }
 
-  const errors: ReadonlyArray<readonly [string, number | null]> = [
-    [CALIBRATION_VARIABLES.holdoutMerges, calibration.holdoutError.mergesMape],
-    [CALIBRATION_VARIABLES.naiveMerges, calibration.baselineError.mergesMape],
-    [CALIBRATION_VARIABLES.holdoutWip, calibration.holdoutError.wipMape],
-    [CALIBRATION_VARIABLES.naiveWip, calibration.baselineError.wipMape],
-  ];
-  for (const [variable, value] of errors) {
-    if (value === null) continue;
-    add({ role: 'calibration', runId: calibration.runIds.holdout, variable, week: null, value, display: errorText(value), unit: '%' });
+  if (gate !== null) {
+    const { unit, text } = formatOf('GHOST');
+    for (const [role, side] of [['gate-off', gate.off], ['gate-on', gate.on]] as const) {
+      add({
+        role,
+        runId: `${comparison.aRunId}..${side.runId}`,
+        variable: 'GHOST',
+        week: FACT_WEEK,
+        value: side.delta,
+        display: text(Math.abs(side.delta)),
+        unit,
+      });
+    }
   }
   return facts;
 }

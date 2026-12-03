@@ -32,7 +32,7 @@ describe('the Vercel handlers read the process environment', () => {
     unconfigure();
     const fact = { id: 'F1', role: 'baseline', runId: 'aaaaaaaaaaaa', variable: 'LEADTM', week: 13, value: 3.9, display: '3.9', unit: 'weeks' };
     const response = await explain(
-      new Request('http://localhost/api/explain', { method: 'POST', body: JSON.stringify({ facts: [fact], horizon: 13, verdict: 'does-not' }) }),
+      new Request('http://localhost/api/explain', { method: 'POST', body: JSON.stringify({ facts: [fact], horizon: 13 }) }),
     );
     expect(response.status).toBe(200);
     expect(await response.json()).toMatchObject({ source: 'template', reason: 'AI is not configured.' });

@@ -9,17 +9,13 @@ const arbDisplay = fc.oneof(
   fc.double({ min: 0, max: 1000, noNaN: true }).map((value) => `${value.toFixed(0)}%`),
 );
 
-const arbRole = fc.constantFrom<FactRole>('baseline', 'scenario', 'delta', 'calibration');
+const arbRole = fc.constantFrom<FactRole>('baseline', 'scenario', 'delta', 'gate-off', 'gate-on', 'calibration');
 const arbVariable = fc.constantFrom(
   'LEADTM',
   'REVQ',
   'MERGWK',
   'GHOST',
   'RWSHR',
-  'HOLDOUT_MERGES_MAPE',
-  'NAIVE_MERGES_MAPE',
-  'HOLDOUT_WIP_MAPE',
-  'NAIVE_WIP_MAPE',
   'OTHER',
 );
 
@@ -39,21 +35,19 @@ const arbFacts = fc
   )
   .map((rows): Fact[] => rows.map((row, index) => ({ id: `F${index + 1}`, ...row })));
 
-const arbVerdict = fc.constantFrom('beats-baseline' as const, 'does-not' as const);
-
 /** A number token followed (after an optional unit word) by its marker, in a rendered text. */
 const CITED = /(-?\d+(?:[.,]\d+)*%?)(\s*(?:[A-Za-z]+(?:\/[A-Za-z]+)*)?\s*\{(F\d+)\})/g;
 
 describe('Property 1: the template always passes the validator', () => {
   // Feature: twin-app, Property 1: The template always passes the validator
-  it('passes for any generated facts and has 3 to 5 sentences', () => {
+  it('passes for any generated facts has 3 sentences and cites at most 5 facts', () => {
     fc.assert(
-      fc.property(arbFacts, arbVerdict, (facts, verdict) => {
-        const text = renderTemplate(facts, { verdict });
+      fc.property(arbFacts, (facts) => {
+        const text = renderTemplate(facts);
         expect(validateExplanation(text, facts, HORIZON)).toEqual({ ok: true });
         const sentences = text.split(/[.!?]+(?=\s|$)/).filter((part) => part.trim().length > 0);
-        expect(sentences.length).toBeGreaterThanOrEqual(3);
-        expect(sentences.length).toBeLessThanOrEqual(5);
+        expect(sentences).toHaveLength(3);
+        expect((text.match(/\{F\d+\}/g) ?? []).length).toBeLessThanOrEqual(5);
       }),
       { numRuns: 200 },
     );
@@ -66,8 +60,8 @@ describe('Property 2: a number that is not a fact is rejected', () => {
 
   it('fails when a cited number is replaced by a number that is not the fact display', () => {
     fc.assert(
-      fc.property(arbFacts, arbVerdict, arbToken, fc.nat(), (facts, verdict, token, pick) => {
-        const text = renderTemplate(facts, { verdict });
+      fc.property(arbFacts, arbToken, fc.nat(), (facts, token, pick) => {
+        const text = renderTemplate(facts);
         const cited = [...text.matchAll(CITED)];
         fc.pre(cited.length > 0);
         const target = cited[pick % cited.length];
@@ -84,8 +78,8 @@ describe('Property 2: a number that is not a fact is rejected', () => {
 
   it('fails when a number loses its marker', () => {
     fc.assert(
-      fc.property(arbFacts, arbVerdict, fc.nat(), (facts, verdict, pick) => {
-        const text = renderTemplate(facts, { verdict });
+      fc.property(arbFacts, fc.nat(), (facts, pick) => {
+        const text = renderTemplate(facts);
         const cited = [...text.matchAll(CITED)];
         fc.pre(cited.length > 0);
         const target = cited[pick % cited.length];

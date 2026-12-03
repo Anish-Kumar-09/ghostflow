@@ -1,4 +1,4 @@
-import type { Fact, Verdict } from '@reality-twin/api/shared/explanation';
+import type { Fact } from '@reality-twin/api/shared/explanation';
 
 /** The longest wait for either function (design, "Error Handling"). */
 export const API_TIMEOUT_MS = 8000;
@@ -76,10 +76,9 @@ export async function postInterpret(
 export async function postExplain(
   facts: readonly Fact[],
   horizon: number,
-  verdict: Verdict,
   fetchFn: FetchFn = defaultFetch,
 ): Promise<ExplainReply | null> {
-  const body = await request(fetchFn, '/api/explain', postJson({ facts, horizon, verdict }));
+  const body = await request(fetchFn, '/api/explain', postJson({ facts, horizon }));
   if (!isRecord(body) || typeof body.text !== 'string' || (body.source !== 'ai' && body.source !== 'template')) return null;
   return { source: body.source, text: body.text, ...(typeof body.reason === 'string' ? { reason: body.reason } : {}) };
 }

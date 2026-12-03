@@ -96,9 +96,9 @@ export function Hero({ twin, model, plot, year: controlled }: HeroProps) {
         </p>
         <div className="st-mid">
           <h1 id={`${sliderId}-title`}>
-            The same model, <em>sixty-seven years on.</em>
+            The same language, <em>sixty-seven years on.</em>
           </h1>
-          <p className="st-kicker">Equations unchanged</p>
+          <p className="st-kicker">Syntax from 1959, model from today</p>
         </div>
         <p className="st-now">
           <span className="st-kicker">

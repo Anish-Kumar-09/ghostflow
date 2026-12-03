@@ -17,7 +17,7 @@ function open(path: string) {
 describe('App routing', () => {
   it('opens on the start screen and moves to a twin view and back', () => {
     open('/');
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('The same model');
+    expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('The same language');
     fireEvent.click(screen.getByRole('link', { name: /twin-app\/fixture/ }));
     expect(window.location.pathname).toBe('/twin/twin-app/fixture');
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('twin-app/fixture');

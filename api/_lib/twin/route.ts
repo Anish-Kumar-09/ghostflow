@@ -1,9 +1,9 @@
 import { tmpdir } from 'node:os';
 import { defaultSleep, NO_ANSWER, type HttpFn } from '@reality-twin/ingest/src/github/graphql.ts';
-import { createDayCache } from './_lib/twin/cache.ts';
-import { handleTwin } from './_lib/twin/handler.ts';
-import { defaultPool } from './_lib/twin/pool.ts';
-import { createThrottle } from './_lib/twin/throttle.ts';
+import { createDayCache } from './cache.ts';
+import { handleTwin } from './handler.ts';
+import { defaultPool } from './pool.ts';
+import { createThrottle } from './throttle.ts';
 
 /** One GraphQL page may take this long before it counts as no answer (and is retried by `postGraphQL`). */
 const PAGE_TIMEOUT_MS = 20_000;

@@ -2,7 +2,7 @@
   "buildCommand": "npm run build",
   "outputDirectory": "web/dist",
   "functions": {
-    "api/twin.ts": { "maxDuration": 60, "includeFiles": "data/repos/*.json" }
+    "api/twin.js": { "maxDuration": 60, "includeFiles": "{data/repos/*.json,engine/models/*.dyn}" }
   },
   "rewrites": [
     { "source": "/((?!api/).*)", "destination": "/index.html" }

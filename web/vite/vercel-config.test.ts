@@ -21,6 +21,6 @@ describe('vercel.json (criterion 8.5)', () => {
   });
 
   it('gives api/twin the Hobby limit and ships the preloaded Snapshots for the pool, and sets nothing else', () => {
-    expect(config.functions).toEqual({ 'api/twin.ts': { maxDuration: 60, includeFiles: 'data/repos/*.json' } });
+    expect(config.functions).toEqual({ 'api/twin.js': { maxDuration: 60, includeFiles: '{data/repos/*.json,engine/models/*.dyn}' } });
   });
 });

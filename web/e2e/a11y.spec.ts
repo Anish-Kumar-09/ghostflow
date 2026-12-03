@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { JUDGE_STEPS, OTHER_REPO, REPO, expect, failTwin, hangTwin, test } from './shared.ts';
 
 /** The WCAG 2.1 A and AA rules (requirement 8.2). */
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
@@ -9,35 +10,45 @@ const VIEWPORTS = [
   { width: 375, height: 812 },
 ] as const;
 
-const REPO = 'twentyhq/twenty';
-
 interface Screen {
   readonly name: string;
   readonly path: string;
+  /** Sets up the answers of the function before the page opens. */
+  readonly before?: (page: Page) => Promise<void>;
   /** Waits until the screen is ready to be read. */
   readonly ready: (page: Page) => Promise<void>;
 }
 
 const SCREENS: readonly Screen[] = [
   {
-    name: 'landing',
+    name: 'start',
     path: '/',
-    ready: async (page) => expect(page.getByRole('heading', { level: 1 })).toBeVisible(),
+    // The opening slide ends at 2026; the contrast of a half-faded layer is not a state that stays.
+    ready: async (page) => expect(page.locator('#hero')).toHaveAttribute('data-era', '2026'),
   },
   {
-    name: 'twin view',
+    name: 'scenario',
     path: `/twin/${REPO}`,
-    ready: async (page) => expect(page.getByRole('heading', { level: 1, name: REPO })).toBeVisible(),
+    ready: async (page) => expect(page.locator('.ghost-tile')).toBeVisible(),
   },
   {
-    name: 'results',
-    path: `/twin/${REPO}`,
-    ready: async (page) => {
-      await page.locator('.presets .button').first().click();
-      await expect(page.getByRole('heading', { name: 'Baseline compared with the scenario' })).toBeVisible();
-    },
+    name: 'trust',
+    path: `/twin/${REPO}?view=trust`,
+    ready: async (page) => expect(page.locator('#calibration .verdict-label')).toBeVisible(),
   },
-  ...[1, 2, 3, 4].map(
+  {
+    name: 'wait',
+    path: `/twin/${OTHER_REPO}`,
+    before: hangTwin,
+    ready: async (page) => expect(page.getByRole('button', { name: 'Cancel' })).toBeVisible(),
+  },
+  {
+    name: 'error',
+    path: `/twin/${OTHER_REPO}`,
+    before: (page) => failTwin(page, 404, { code: 'not-found', message: 'Not found, or private. The twin reads public repositories only.', retryable: false }),
+    ready: async (page) => expect(page.getByRole('alert')).toBeVisible(),
+  },
+  ...JUDGE_STEPS.map(
     (step): Screen => ({
       name: `judge step ${step}`,
       path: `/?judge=1&repo=${REPO}&step=${step}`,
@@ -52,6 +63,7 @@ for (const viewport of VIEWPORTS) {
 
     for (const screen of SCREENS) {
       test(`${screen.name}: no serious or critical WCAG 2.1 A/AA violation`, async ({ page }) => {
+        await screen.before?.(page);
         await page.goto(screen.path);
         await screen.ready(page);
 

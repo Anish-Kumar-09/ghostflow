@@ -1,39 +1,36 @@
-import { expect, test } from '@playwright/test';
+import { expect, test } from './shared.ts';
 
-/**
- * The 60-second path, end to end on the production build with no LLM configured. Every request must stay on the same
- * origin: the browser loads static files and the bundled data, and nothing else (requirement 7.3, 8.4).
- */
-test('the judge path runs in four steps with no request leaving the origin', async ({ page, baseURL }) => {
-  const origin = new URL(baseURL ?? 'http://127.0.0.1:4173').origin;
-  const foreign: string[] = [];
+/** The 60-second path, end to end on the production build with no LLM configured (the fixture checks the origin). */
+test('the judge path runs in five steps and calls no AI', async ({ page }) => {
+  const posts: string[] = [];
   page.on('request', (request) => {
-    const url = new URL(request.url());
-    if (url.protocol === 'data:' || url.protocol === 'blob:') return;
-    if (url.origin !== origin) foreign.push(request.url());
+    if (request.method() === 'POST' && new URL(request.url()).pathname.startsWith('/api/')) posts.push(request.url());
   });
-
   await page.goto('/?judge=1');
   const guide = page.locator('.judge-guide');
-  await expect(guide).toBeVisible();
+  const next = page.getByRole('button', { name: 'Next' });
+  await expect(guide.getByRole('heading', { name: '1959: a model on punched cards' })).toBeVisible();
+  await expect(page.locator('#hero')).toHaveAttribute('data-era', '1959');
 
-  // Step 1: the pipeline.
-  await expect(guide.getByRole('heading', { name: 'Meet the twin' })).toBeVisible();
+  await next.click();
+  await expect(guide.getByRole('heading', { name: '2026: the same equations, live' })).toBeVisible();
+  await expect(page.locator('#hero')).toHaveAttribute('data-era', '2026');
 
-  // Steps 2 to 4, one Next each.
-  await page.getByRole('button', { name: 'Next' }).click();
-  await expect(guide.getByRole('heading', { name: 'How far to trust it' })).toBeVisible();
-  // Step 2: the calibration card shows the backtest verdict, whichever way it went.
-  await expect(page.locator('#calibration .verdict-label')).toHaveText(/^(Beat|Did not beat) the naive forecast$/);
+  await next.click();
+  await expect(guide.getByRole('heading', { name: 'Open the twin' })).toBeVisible();
+  await expect(page.locator('#program-editor')).toBeVisible();
 
-  await page.getByRole('button', { name: 'Next' }).click();
-  await expect(guide.getByRole('heading', { name: 'Let agents write 40% of the PRs' })).toBeVisible();
+  await next.click();
+  await expect(guide.getByRole('heading', { name: 'Ask a what-if' })).toBeVisible();
+  await expect(page.locator('.whatif-result')).toContainText('AGSHR=0.4');
+  await expect(page.locator('.whatif-result')).toContainText('TESTGATE=1');
 
-  await page.getByRole('button', { name: 'Next' }).click();
-  await expect(guide.getByRole('heading', { name: 'Add a test gate' })).toBeVisible();
+  await next.click();
+  await expect(guide.getByRole('heading', { name: 'Follow the ghost work' })).toBeVisible();
+  await expect(page.locator('#ghost-tile')).toContainText('without the test gate');
+  await expect(next).toBeDisabled();
 
-  // The end of the path: the ghost lanes of today, 40% agents and 40% agents plus the gate.
-  await expect(page.locator('ul.ghost-lanes')).toHaveAttribute('data-lanes', '3');
-
-  expect(foreign, `requests left the origin ${origin}: ${foreign.join(', ')}`).toEqual([]);
+  await page.getByRole('button', { name: 'Leave the tour' }).click();
+  await expect(guide).toHaveCount(0);
+  expect(posts).toEqual([]);
 });

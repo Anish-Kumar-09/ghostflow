@@ -1,11 +1,11 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { expect, test } from './shared.ts';
 
 /**
- * The sticky judge guide must never cover what a step scrolls to. At each step, the heading of the step's target (the section
- * that gets focus) must lie fully below the guide and inside the window; and the title of every chart on the page must too
- * once it is scrolled into view. Checked at a desktop and at a phone width, where the guide has different heights.
+ * The sticky judge guide must never cover what a step scrolls to. At each step, the heading (or label) of the step's target,
+ * the part that gets focus, must lie fully below the guide and inside the window; so must the title of every tile. Checked at a desktop and at a phone width, where the guide has different heights.
  */
-const TARGETS = ['pipeline', 'calibration', 'results', 'ghost-work'] as const;
+const TARGETS = ['hero', 'hero', 'program-editor', 'whatif', 'ghost-tile'] as const;
 
 interface Box {
   readonly top: number;
@@ -61,32 +61,33 @@ for (const viewport of [
       }
     });
 
-    test('every chart title, scrolled into view, stops below the guide', async ({ page }) => {
-      await page.goto('/?judge=1&step=3');
-      const titles = page.locator('#results figure.chart h3');
-      await expect(titles).toHaveCount(4);
-      await expect(titles.nth(2)).toHaveText('Merges per week');
-      for (let index = 0; index < 4; index += 1) {
+    test('every step opened by its address also shows its target below the guide', async ({ page }) => {
+      for (const [index, target] of TARGETS.entries()) {
+        await page.goto(`/?judge=1&step=${index + 1}`);
+        // Step 1 is how the tour opens, at the top of the page: focus moves only from step 2 on.
+        if (index > 0) await expect(page.locator(`#${target}`)).toBeFocused();
+        await expect
+          .poll(async () => (await headingBox(page, target)).top - (await guideBottom(page)))
+          .toBeGreaterThanOrEqual(0);
+        await expectBelowGuide(page, await headingBox(page, target), `step ${index + 1} heading of #${target}`);
+      }
+    });
+
+    test('every tile title, scrolled into view, stops below the guide', async ({ page }) => {
+      await page.goto('/?judge=1&step=5');
+      const titles = page.locator('.tiles h3');
+      await expect(titles).toHaveCount(3);
+      // Past the second scroll of the step (JudgeMode), which would move the page under this test.
+      await page.waitForTimeout(800);
+      for (let index = 0; index < 3; index += 1) {
         const title = titles.nth(index);
         await title.evaluate((element) => element.scrollIntoView());
-        await expect.poll(() => title.evaluate((element) => Math.round(element.getBoundingClientRect().top))).toBeGreaterThan(0);
         const box = await title.evaluate((element) => {
           const rect = element.getBoundingClientRect();
           return { top: rect.top, bottom: rect.bottom };
         });
-        await expectBelowGuide(page, box, `chart title ${index + 1}`);
+        await expectBelowGuide(page, box, `tile title ${index + 1}`);
       }
-    });
-
-    test('the step 4 lanes and the merges chart are reachable below the guide', async ({ page }) => {
-      await page.goto('/?judge=1&step=4');
-      const lanes = page.locator('#ghost-work h3');
-      await lanes.evaluate((element) => element.scrollIntoView());
-      const box = await lanes.evaluate((element) => {
-        const rect = element.getBoundingClientRect();
-        return { top: rect.top, bottom: rect.bottom };
-      });
-      await expectBelowGuide(page, box, 'ghost work heading');
     });
   });
 }

@@ -1,9 +1,8 @@
-import { expect, test, type Page } from '@playwright/test';
+import type { Page } from '@playwright/test';
+import { OTHER_REPO, REPO, REPOS, answerTwin, expect, failTwin, hangTwin, test } from './shared.ts';
 
 /** The phone the layout is held to. Nothing on a page may be wider than this window. */
 const PHONE = { width: 375, height: 812 };
-
-const REPOS = ['twentyhq/twenty', 'supabase/supabase', 'grafana/grafana'] as const;
 
 /** The page is as wide as the window: no sideways scroll, and no element sticks out past the right edge. */
 async function expectNoSidewaysScroll(page: Page): Promise<void> {
@@ -17,7 +16,7 @@ async function expectNoSidewaysScroll(page: Page): Promise<void> {
     const limit = window.innerWidth;
     const out: string[] = [];
     for (const element of document.querySelectorAll<HTMLElement>('main *, header *, footer *')) {
-      if (element.closest('.printer, .table-scroll') !== null) continue; // these scroll inside their own box
+      if (element.closest('.printer, .table-scroll, .flow-scroll') !== null) continue; // these scroll inside their own box
       const box = element.getBoundingClientRect();
       if (box.width > 0 && box.right > limit + 1) out.push(`${element.tagName.toLowerCase()}.${element.className} right=${Math.round(box.right)}`);
     }
@@ -29,7 +28,7 @@ async function expectNoSidewaysScroll(page: Page): Promise<void> {
 test.describe('no sideways scroll at 375 px', () => {
   test.use({ viewport: PHONE });
 
-  test('landing page', async ({ page }) => {
+  test('start screen', async ({ page }) => {
     await page.goto('/');
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await expectNoSidewaysScroll(page);
@@ -43,13 +42,39 @@ test.describe('no sideways scroll at 375 px', () => {
     });
   }
 
-  test('lab and results: a preset applied, tables and the line printer opened', async ({ page }) => {
-    await page.goto(`/twin/${REPOS[0]}`);
-    await page.locator('.presets .button').first().click();
-    await expect(page.getByRole('heading', { name: 'Baseline compared with the scenario' })).toBeVisible();
-    await page.getByRole('button', { name: /line-printer plot/i }).click();
+  test('trust tab', async ({ page }) => {
+    await page.goto(`/twin/${REPO}?view=trust`);
+    await expect(page.locator('#calibration .verdict-label')).toBeVisible();
+    await expectNoSidewaysScroll(page);
+  });
+
+  test('workspace with the whole deck, the table and the line printer open', async ({ page }) => {
+    await page.goto(`/twin/${REPO}`);
+    await page.getByRole('button', { name: /Show all 52 cards/ }).click();
+    await page.getByRole('button', { name: '1959 line printer' }).click();
     await expect(page.locator('.printer pre').first()).toBeVisible();
-    for (const summary of await page.locator('details > summary').all()) await summary.click();
+    await expectNoSidewaysScroll(page);
+    await page.getByRole('button', { name: 'Modern' }).click();
+    for (const summary of await page.locator('details > summary').all()) if (await summary.isVisible()) await summary.click();
+    await expectNoSidewaysScroll(page);
+  });
+
+  test('wait view, error view and a looked-up twin', async ({ page }) => {
+    await hangTwin(page);
+    await page.goto(`/twin/${OTHER_REPO}`);
+    await expect(page.getByRole('button', { name: 'Cancel' })).toBeVisible();
+    await expectNoSidewaysScroll(page);
+
+    await page.unroute('**/api/twin*');
+    await failTwin(page, 404, { code: 'not-found', message: 'Not found.', retryable: false });
+    await page.goto(`/twin/${OTHER_REPO}`);
+    await expect(page.getByRole('alert')).toBeVisible();
+    await expectNoSidewaysScroll(page);
+
+    await page.unroute('**/api/twin*');
+    await answerTwin(page);
+    await page.goto(`/twin/${OTHER_REPO}`);
+    await expect(page.locator('.ghost-tile')).toBeVisible();
     await expectNoSidewaysScroll(page);
   });
 });

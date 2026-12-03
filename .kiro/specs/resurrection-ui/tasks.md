@@ -142,13 +142,13 @@ Order: 1 and 2 are the base. 3 to 8 build the workspace; 9 builds the start scre
     - Tests: five steps in order with titles and at most two sentences; step 4 shows the result line and rewritten cards and no request is made; step 5 shows the ghost tile with and without the gate; the whole path with `fetch` failing makes no call; the step is in the address and Back leaves the tour; reduced motion keeps ghosts still.
     - _Requirements: 8.1, 8.2, 8.5_
 
-- [ ] 13. Browser tests, accessibility and the full run [routine]
+- [x] 13. Browser tests, accessibility and the full run [routine]
   - Design: "Testing Strategy".
   - _Requirements: 8.3, 8.4, 8.5, 8.6_
-  - [ ] 13.1 Update and add the Playwright specs
+  - [x] 13.1 Update and add the Playwright specs
     - Update `a11y`, `overflow`, `judge` and `judge-offset` for the new screens; add `start.spec.ts`, `workspace.spec.ts` and `any-repo.spec.ts` as the design lists, with `/api/twin` answered by `page.route` from a recorded summary. axe at 1280 and 375 on: start, scenario, trust, the wait state, one error state, and each judge step. A listener fails any request outside the origin.
     - _Requirements: 8.3, 8.4, 8.5_
-  - [ ] 13.2 Run everything and record it
+  - [x] 13.2 Run everything and record it
     - `npm run verify`, `npm run build`, `npm run e2e` (and `npm run a11y`) against the real `data/repos/`; fix what fails in the code, never by loosening a test or a fixture. Look at the two screens at 1280 and 375 in the browser against the two PNGs in `docs/design/` and note any difference in `docs/kiro/log.md`. Add the entry for this spec to `docs/kiro/log.md` (the two `ingest` changes, the Vercel notes, the measurement of task 10.2, the judge review findings and where each is fixed).
     - _Requirements: 8.6_
 

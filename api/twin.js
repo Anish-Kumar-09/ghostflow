@@ -5284,14 +5284,14 @@ async function lookup(owner, name, deps) {
 		}
 	};
 }
-// api/_lib/twin/throttle.ts
+// api/_lib/throttle.ts
 /** Addresses kept at most. Past this, the oldest entries are dropped, so the map cannot grow without bound. */
 const MAX_CLIENTS = 1e4;
 /**
 * A sliding window per client address, in memory and per instance (design, "Per-client limit"). Best effort: it stops
 * a loop in one tab, not a determined caller. Cache hits are not counted, because the handler never calls `take` for them.
 */
-function createThrottle(limit = LIMITS.perClient, windowMs = LIMITS.perClientWindowMs) {
+function createThrottle$1(limit, windowMs) {
 	const seen = /* @__PURE__ */ new Map();
 	return { take(client, nowMs) {
 		const recent = (seen.get(client) ?? []).filter((at) => nowMs - at < windowMs);
@@ -5313,6 +5313,11 @@ function createThrottle(limit = LIMITS.perClient, windowMs = LIMITS.perClientWin
 function clientOf(request) {
 	const first = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
 	return first === void 0 || first === "" ? "unknown" : first;
+}
+// api/_lib/twin/throttle.ts
+/** The request window of a Lookup. The generic window has no imports, so the AI endpoints can use it unbundled. */
+function createThrottle(limit = LIMITS.perClient, windowMs = LIMITS.perClientWindowMs) {
+	return createThrottle$1(limit, windowMs);
 }
 // api/_lib/twin/handler.ts
 const REPO_ID = /^([A-Za-z0-9_.-]+)\/([A-Za-z0-9_.-]+)$/;

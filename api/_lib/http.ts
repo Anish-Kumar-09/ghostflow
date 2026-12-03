@@ -1,4 +1,4 @@
-import { clientOf, createThrottle, type Throttle } from './twin/throttle.ts';
+import { clientOf, createThrottle, type Throttle } from './throttle.ts';
 
 /** Small helpers shared by the two handlers: a JSON response, a request limit and a request body read with a size limit. */
 

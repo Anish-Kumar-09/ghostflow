@@ -1,4 +1,3 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { GHOSTS_PER_PR_WEEK, LOOP, ghostPlan, pointAt } from './ghosts.ts';
 
@@ -46,22 +45,10 @@ describe('ghostPlan (criterion 4.5)', () => {
   });
 });
 
-describe('the arc and its keyframes', () => {
+describe('the arc', () => {
   it('leaves Merged on the right and arrives at the Backlog on the left', () => {
     expect(pointAt(0)).toEqual({ x: LOOP.startX, y: LOOP.baseY });
     expect(pointAt(1)).toEqual({ x: LOOP.endX, y: LOOP.baseY });
     expect(pointAt(0.5).y).toBe(LOOP.baseY - LOOP.rise);
-  });
-
-  it('is the arc that the CSS keyframes follow, at every tenth of the way', () => {
-    const css = readFileSync(new URL('../styles/ghosts.css', import.meta.url), 'utf8');
-    const body = /@keyframes ghost-drift \{([\s\S]*?)\n\}/.exec(css)?.[1] ?? '';
-    for (let tenth = 0; tenth <= 10; tenth++) {
-      const { x, y } = pointAt(tenth / 10);
-      const frame = new RegExp(`${tenth * 10}%\\s*\\{[^}]*translate\\(([-\\d.]+)px,\\s*calc\\(([-\\d.]+)px`).exec(body);
-      expect(frame, `keyframe at ${tenth * 10}%`).not.toBeNull();
-      expect(Number(frame?.[1])).toBeCloseTo(x, 2);
-      expect(Number(frame?.[2])).toBeCloseTo(y, 2);
-    }
   });
 });

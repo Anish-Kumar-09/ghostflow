@@ -88,7 +88,7 @@ export function Hero({ twin, model, plot, year: controlled }: HeroProps) {
   const diagramStyle: CSSProperties = { left: percent(diagram.x, stage.width), top: percent(diagram.y, stage.height), width: percent(diagram.width, stage.width), opacity: era.diagram };
 
   return (
-    <section className={`st-hero ${wide ? 'is-wide' : 'is-stacked'}`} data-era={era.name} aria-labelledby={`${sliderId}-title`}>
+    <section id="hero" tabIndex={-1} className={`st-hero ${wide ? 'is-wide' : 'is-stacked'}`} data-era={era.name} aria-labelledby={`${sliderId}-title`}>
       <div className="st-heads">
         <p className="st-then">
           <span className="st-kicker">1959 · IBM 704 · MIT</span>

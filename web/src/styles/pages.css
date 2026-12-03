@@ -88,24 +88,7 @@
   text-transform: uppercase;
 }
 
-.notice {
-  padding: 0.75rem 1rem;
-  border: 1px solid var(--line);
-  border-left: 4px solid var(--line-strong);
-  border-radius: 8px;
-  background: var(--surface);
-}
-
 /* Twin view */
-.crumbs a {
-  font-size: 0.9rem;
-}
-
-.twin-head {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 0.75rem;
-}
 
 .verdict {
   display: grid;
@@ -127,42 +110,10 @@
   color: var(--muted);
 }
 
-.week-picker {
-  display: grid;
-  grid-template-columns: auto minmax(0, 1fr) 2.5rem;
-  align-items: center;
-  gap: 0.75rem;
-  max-width: 32rem;
-}
-
-.week-picker label {
-  font-weight: 600;
-}
-
-.week-picker output {
-  font-variant-numeric: tabular-nums;
-  font-weight: 700;
-  text-align: right;
-}
-
 .figure {
   display: grid;
   gap: 0.15rem;
   justify-items: start;
-}
-
-.figure-label {
-  color: var(--muted);
-  font-size: 0.8rem;
-}
-
-.figure-value {
-  font: 600 1.6rem/1.15 var(--font-display);
-  font-variant-numeric: tabular-nums;
-}
-
-.figure-value {
-  cursor: help;
 }
 
 .drain {
@@ -172,11 +123,6 @@
   margin-top: 0.9rem;
   padding-top: 0.9rem;
   border-top: 1px solid var(--line);
-}
-
-.figure-value .unit {
-  color: var(--muted);
-  font: 400 0.8rem/1 var(--font-body);
 }
 
 .limits {
@@ -218,10 +164,6 @@
   justify-items: center;
 }
 
-.flow .figure-value {
-  font-size: 1.15rem;
-}
-
 .flow-arrow {
   color: var(--accent);
   font-size: 1.8rem;
@@ -230,38 +172,6 @@
 
 .flow-arrow::before {
   content: '\2192';
-}
-
-.ghost-loop {
-  position: relative;
-  grid-column: 2 / 7;
-  display: grid;
-  gap: 0.5rem;
-  margin-top: 0.4rem;
-  padding: 1.1rem 1.25rem 1.25rem;
-  border: 2px dashed var(--ghost);
-  border-top: 0;
-  border-radius: 0 0 18px 18px;
-}
-
-.ghost-loop::before {
-  content: '\25B2';
-  position: absolute;
-  top: -0.55rem;
-  left: -0.62rem;
-  color: var(--ghost);
-  font-size: 0.9rem;
-  line-height: 1;
-}
-
-.ghost-loop h3 {
-  color: var(--ghost);
-}
-
-.ghost-figures {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem 2.5rem;
 }
 
 @media (max-width: 760px) {
@@ -274,19 +184,4 @@
     content: '\2193';
   }
 
-  .ghost-loop {
-    grid-column: 1;
-    margin-top: 0.75rem;
-    border: 2px dashed var(--ghost);
-    border-radius: 18px;
-  }
-
-  .ghost-loop::before {
-    content: '\25B2  back to the Backlog';
-    top: -0.7rem;
-    left: 1rem;
-    padding: 0 0.4rem;
-    background: var(--surface);
-    font-size: 0.8rem;
-  }
 }

@@ -1,4 +1,4 @@
-import { useId, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { PARAMETERS } from '@reality-twin/api/shared/parameters';
 import { postInterpret, type FetchFn } from '../api-client.ts';
 import type { PresetDef } from '../data/types.ts';
@@ -42,6 +42,8 @@ export interface WhatIfBarProps {
   readonly onViewCards: (name: string) => void;
   /** Replaces `fetch` in tests. */
   readonly fetchFn?: FetchFn;
+  /** A sentence to ask as if it had been typed and submitted (judge mode, step 4). Asked once per new value. */
+  readonly autoAsk?: string;
 }
 
 interface Outcome {
@@ -54,7 +56,7 @@ interface Outcome {
  * set the chips; without AI the box takes only the four preset sentences and says so for anything else. Either way it
  * changes nothing but the Levers, and the result line lists each card it rewrote.
  */
-export function WhatIfBar({ ai, presets, current, calibrated, initialText = '', initialRewrites = [], onSet, onViewCards, fetchFn }: WhatIfBarProps) {
+export function WhatIfBar({ ai, presets, current, calibrated, initialText = '', initialRewrites = [], onSet, onViewCards, fetchFn, autoAsk }: WhatIfBarProps) {
   const id = useId();
   const [text, setText] = useState(initialText);
   const [busy, setBusy] = useState(false);
@@ -73,9 +75,22 @@ export function WhatIfBar({ ai, presets, current, calibrated, initialText = '', 
     applyControls(rejected.length > 0 ? current : controls, rejected);
   };
 
-  const submit = async (event: FormEvent) => {
+  const submit = (event: FormEvent) => {
     event.preventDefault();
-    const sentence = text.trim();
+    void ask(text);
+  };
+
+  // A sentence from outside goes through `ask`, the same path as a typed one, so the result line and the card diff match.
+  const asked = useRef<string | null>(null);
+  useEffect(() => {
+    if (autoAsk === undefined || ai === null || asked.current === autoAsk) return;
+    asked.current = autoAsk;
+    setText(autoAsk);
+    void ask(autoAsk);
+  });
+
+  const ask = async (typed: string) => {
+    const sentence = typed.trim();
     if (sentence === '' || busy || ai === null) return;
     setMessage(null);
     if (!ai) {
@@ -101,7 +116,7 @@ export function WhatIfBar({ ai, presets, current, calibrated, initialText = '', 
   };
 
   return (
-    <form className="whatif" onSubmit={(event) => void submit(event)} aria-labelledby={`${id}-label`}>
+    <form className="whatif" id="whatif" tabIndex={-1} onSubmit={submit} aria-labelledby={`${id}-label`}>
       <label id={`${id}-label`} htmlFor={id} className="lbl">
         Ask the twin in plain English
       </label>

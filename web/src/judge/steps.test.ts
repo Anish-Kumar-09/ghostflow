@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { JUDGE_STEPS } from '../router.ts';
-import { AGENTS_40, AGENTS_40_GATE, FOCUS_TARGET, JUDGE_STEP_LIST, judgeStep } from './steps.ts';
+import { AGENTS_40_GATE, FOCUS_TARGET, JUDGE_STEP_LIST, judgeStep } from './steps.ts';
 
 /** Sentences as a reader counts them: a full stop, question or exclamation mark followed by a space or the end. */
 function sentences(text: string): number {
@@ -8,11 +8,11 @@ function sentences(text: string): number {
 }
 
 describe('judge steps (criterion 7.2)', () => {
-  it('has the four steps of the path, in order', () => {
+  it('has the five steps of the path, in order', () => {
     expect(JUDGE_STEP_LIST).toHaveLength(JUDGE_STEPS);
-    expect(JUDGE_STEP_LIST.map((step) => step.id)).toEqual(['twin', 'backtest', 'agents40', 'gate']);
-    expect(JUDGE_STEP_LIST.map((step) => step.preset)).toEqual([null, null, AGENTS_40, AGENTS_40_GATE]);
-    expect(JUDGE_STEP_LIST.map((step) => step.focus)).toEqual(['pipeline', 'calibration', 'results', 'ghosts']);
+    expect(JUDGE_STEP_LIST.map((step) => step.id)).toEqual(['era1959', 'era2026', 'open', 'ask', 'ghosts']);
+    expect(JUDGE_STEP_LIST.map((step) => step.eraYear)).toEqual([1959, 2026, null, null, null]);
+    expect(JUDGE_STEP_LIST.map((step) => step.ask)).toEqual([null, null, null, AGENTS_40_GATE, AGENTS_40_GATE]);
   });
 
   it('gives every step a title and at most two sentences, so that the path reads in about a minute', () => {
@@ -34,13 +34,13 @@ describe('judge steps (criterion 7.2)', () => {
   });
 
   it('moves focus to an element that exists on the screen it belongs to', () => {
-    expect(Object.keys(FOCUS_TARGET).sort()).toEqual(['calibration', 'ghosts', 'pipeline', 'results']);
+    expect(Object.keys(FOCUS_TARGET).sort()).toEqual(['editor', 'ghosts', 'hero', 'whatif']);
   });
 
-  it('reads a step number from 1 to 4, and the nearest step for a number outside it', () => {
-    expect(judgeStep(1).id).toBe('twin');
-    expect(judgeStep(4).id).toBe('gate');
-    expect(judgeStep(0).id).toBe('twin');
-    expect(judgeStep(9).id).toBe('gate');
+  it('reads a step number from 1 to 5, and the nearest step for a number outside it', () => {
+    expect(judgeStep(1).id).toBe('era1959');
+    expect(judgeStep(5).id).toBe('ghosts');
+    expect(judgeStep(0).id).toBe('era1959');
+    expect(judgeStep(9).id).toBe('ghosts');
   });
 });

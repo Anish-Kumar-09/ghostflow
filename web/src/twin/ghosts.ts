@@ -24,7 +24,7 @@ export const LOOP = {
   spread: 7,
 } as const;
 
-/** The point of the arc at `phase` (0 at Merged, 1 at the Backlog). The CSS keyframes of `ghosts.css` follow the same arc. */
+/** The point of the arc at `phase` (0 at Merged, 1 at the Backlog). */
 export function pointAt(phase: number): { readonly x: number; readonly y: number } {
   const x = LOOP.startX + (LOOP.endX - LOOP.startX) * phase;
   const y = LOOP.baseY - 4 * LOOP.rise * phase * (1 - phase);

@@ -1,5 +1,5 @@
 import { JUDGE_STEPS } from '../router.ts';
-import { judgeStep } from '../judge/steps.ts';
+import { judgeStep } from './steps.ts';
 
 export interface JudgeGuideProps {
   /** The current step, 1 to `JUDGE_STEPS`. */

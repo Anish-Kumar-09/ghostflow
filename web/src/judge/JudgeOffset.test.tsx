@@ -37,7 +37,17 @@ afterEach(() => {
 
 function renderJudge(step = 3) {
   return render(
-    <JudgeMode twin={fixtureTwin()} model={fixtureModel()} parameters={fixtureData().parameters} step={step} onStep={() => {}} onExit={() => {}} />,
+    <JudgeMode
+      twin={fixtureTwin()}
+      repos={fixtureData().repos}
+      model={fixtureModel()}
+      parameters={fixtureData().parameters}
+      hero={fixtureData().hero}
+      step={step}
+      onStep={() => {}}
+      onExit={() => {}}
+      navigate={() => {}}
+    />,
   );
 }
 
@@ -63,15 +73,16 @@ describe('the banner height that judge targets scroll below', () => {
 
   it('gives each step a target with a heading for the page to scroll to', () => {
     for (const [step, target] of [
-      [1, 'pipeline'],
-      [2, 'calibration'],
-      [3, 'results'],
-      [4, 'ghost-work'],
+      [1, 'hero'],
+      [2, 'hero'],
+      [3, 'program-editor'],
+      [4, 'whatif'],
+      [5, 'ghost-tile'],
     ] as const) {
       const { container, unmount } = renderJudge(step);
       const element = container.querySelector(`#${target}`);
       expect(element?.getAttribute('tabindex')).toBe('-1');
-      expect(element?.querySelector('h2, h3')).not.toBeNull();
+      expect(container.ownerDocument.getElementById(element?.getAttribute('aria-labelledby') ?? '')).not.toBeNull();
       unmount();
     }
   });

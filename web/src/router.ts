@@ -9,8 +9,8 @@ export type AppLocation =
 /** The two tabs of the twin workspace. */
 export type TwinView = 'scenario' | 'trust';
 
-// Stays 4 until task 12 (judge mode rewrite) replaces the four steps by five.
-export const JUDGE_STEPS = 4;
+/** The guided path has five steps over the two screens (design, "Judge mode"). */
+export const JUDGE_STEPS = 5;
 
 function decode(part: string): string | null {
   try {

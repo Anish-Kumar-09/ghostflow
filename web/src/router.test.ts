@@ -11,7 +11,8 @@ describe('parseLocation (criteria 2.3, 7.1)', () => {
 
   it('defaults the judge step to 1 and the repository to none, and clamps a bad step', () => {
     expect(parseLocation('/', '?judge=1')).toEqual({ screen: 'judge', repo: null, step: 1 });
-    expect(parseLocation('/', '?judge=1&step=9')).toEqual({ screen: 'judge', repo: null, step: 4 });
+    expect(parseLocation('/', '?judge=1&step=9')).toEqual({ screen: 'judge', repo: null, step: 5 });
+    expect(parseLocation('/', '?judge=1&step=5')).toEqual({ screen: 'judge', repo: null, step: 5 });
     expect(parseLocation('/', '?judge=1&step=0')).toEqual({ screen: 'judge', repo: null, step: 1 });
     expect(parseLocation('/', '?judge=1&step=x')).toEqual({ screen: 'judge', repo: null, step: 1 });
   });
@@ -29,6 +30,7 @@ describe('parseLocation (criteria 2.3, 7.1)', () => {
       { screen: 'twin', repo: 'o/n', view: 'trust' },
       { screen: 'judge', repo: null, step: 3 },
       { screen: 'judge', repo: 'grafana/grafana', step: 4 },
+      { screen: 'judge', repo: 'grafana/grafana', step: 5 },
     ];
     for (const location of locations) {
       const href = hrefOf(location);

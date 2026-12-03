@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { JudgeMode } from './components/JudgeMode.tsx';
+import { JudgeMode } from './judge/JudgeMode.tsx';
 import { LookupScreen } from './start/LookupScreen.tsx';
-import { StartScreen } from './start/StartScreen.tsx';
+import { heroRepo, StartScreen } from './start/StartScreen.tsx';
 import { TwinWorkspace } from './workspace/TwinWorkspace.tsx';
 import type { TwinData, TwinRepo } from './data/types.ts';
 import { hrefOf, parseLocation, type AppLocation, type TwinView } from './router.ts';
@@ -93,7 +93,8 @@ export function App({ data }: { readonly data: TwinData }) {
   if (location.screen === 'start') {
     screen = <StartScreen repos={data.repos} model={model} hero={data.hero} navigate={navigate} initialInput={startInput} />;
   } else if (location.screen === 'judge') {
-    const twin = repoFor(data.repos, location.repo);
+    // With no repository named, the tour follows the one the start screen's Hero shows.
+    const twin = location.repo === null ? heroRepo(data.repos, data.hero) : repoFor(data.repos, location.repo);
     screen =
       twin === undefined ? (
         <NotFound name={location.repo ?? ''} onBack={home} />
@@ -101,11 +102,14 @@ export function App({ data }: { readonly data: TwinData }) {
         <JudgeMode
           key={twin.repo}
           twin={twin}
+          repos={data.repos}
           model={model}
           parameters={data.parameters}
+          hero={data.hero}
           step={location.step}
           onStep={setStep}
           onExit={() => navigate({ screen: 'twin', repo: twin.repo, view: 'scenario' })}
+          navigate={navigate}
         />
       );
   } else {

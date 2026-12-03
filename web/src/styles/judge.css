@@ -1,9 +1,4 @@
 /* The guided 60-second path. The guide stays at the top while the page scrolls under it. */
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.75rem;
-}
 
 .judge {
   display: block;
@@ -134,4 +129,10 @@
   .judge-content :is([tabindex='-1'], h2, h3, figure.chart, .ghost-lane) {
     scroll-margin-top: calc(var(--judge-banner-h, 15.5rem) + 1rem);
   }
+}
+
+/* The tour shows the two real screens, so its page is as wide as theirs. */
+.page.page-judge {
+  max-width: 1440px;
+  padding-top: 1rem;
 }

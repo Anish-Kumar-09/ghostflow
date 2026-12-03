@@ -87,8 +87,10 @@ export function ResultTiles({ twin, model, runs, comparison, overrides }: Result
           <SourceTag source={{ kind: 'run', runId: ids, variable: 'REVQ', week: FACT_WEEK }} />
         </p>
       </div>
-      <div className="tile ghost-tile" id="ghost-tile" tabIndex={-1}>
-        <h3 className="lbl">Ghost work</h3>
+      <div className="tile ghost-tile" id="ghost-tile" tabIndex={-1} role="group" aria-labelledby="ghost-tile-title">
+        <h3 className="lbl" id="ghost-tile-title">
+          Ghost work
+        </h3>
         <p className="tile-value">
           {gate === null ? (
             signed1(deltaOf(comparison, 'GHOST'))

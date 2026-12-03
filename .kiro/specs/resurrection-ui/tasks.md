@@ -134,10 +134,10 @@ Order: 1 and 2 are the base. 3 to 8 build the workspace; 9 builds the start scre
     - Tests with `fetch` stubbed: success opens the workspace for the returned summary; each of the ten codes shows its message and the three repo links; a malformed reply shows `failed`; Cancel aborts the request; elapsed seconds count and no percentage is shown; a repeated address does not repeat the request while the first is open.
     - _Requirements: 2.5, 2.6_
 
-- [ ] 12. Rewrite judge mode [hard]
+- [x] 12. Rewrite judge mode [hard]
   - Design: "Judge mode".
   - _Requirements: 8.1, 8.2, 8.3, 8.5_
-  - [ ] 12.1 Five steps over the two screens
+  - [x] 12.1 Five steps over the two screens
     - `judge/steps.ts` with five steps and at most two sentences each, `JudgeMode` as the controller, the steps' effects (era year, open twin, ask the sentence through the same code path as typing, focus the ghost tile), the sticky guide offset and the focus moves kept, `JUDGE_STEPS = 5`. Update `router.ts` tests, `judge/steps.test.ts` and `JudgeOffset.test.tsx`.
     - Tests: five steps in order with titles and at most two sentences; step 4 shows the result line and rewritten cards and no request is made; step 5 shows the ghost tile with and without the gate; the whole path with `fetch` failing makes no call; the step is in the address and Back leaves the tour; reduced motion keeps ghosts still.
     - _Requirements: 8.1, 8.2, 8.5_

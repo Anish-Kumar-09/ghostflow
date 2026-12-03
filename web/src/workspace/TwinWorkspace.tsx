@@ -40,6 +40,8 @@ export interface TwinWorkspaceProps {
   readonly aiEnabled?: boolean;
   /** The preset the workspace opens on; null opens on the baseline (every Lever at its calibrated value). */
   readonly initialPresetId?: string | null;
+  /** A what-if sentence asked as if typed (judge mode). */
+  readonly askSentence?: string;
 }
 
 interface StartState {
@@ -74,7 +76,7 @@ function focusCard(name: string): void {
  * One repository's twin: the what-if bar and the program on the left, the diagram, chart, tiles and probes on the right,
  * the explanation below, and the Trust tab beside Scenario. The controls are the only state; every number is a run's.
  */
-export function TwinWorkspace({ twin, model, parameters, view, onView, onHome, aiEnabled = true, initialPresetId = OPENING_PRESET }: TwinWorkspaceProps) {
+export function TwinWorkspace({ twin, model, parameters, view, onView, onHome, aiEnabled = true, initialPresetId = OPENING_PRESET, askSentence }: TwinWorkspaceProps) {
   const calibrated = useMemo(() => calibratedControls(twin), [twin]);
   const cards = useMemo(() => deckOf(model), [model]);
   const [start] = useState(() => startState(twin, calibrated, initialPresetId));
@@ -149,6 +151,7 @@ export function TwinWorkspace({ twin, model, parameters, view, onView, onHome, a
                   initialRewrites={start.rewrites}
                   onSet={onSet}
                   onViewCards={focusCard}
+                  {...(askSentence === undefined ? {} : { autoAsk: askSentence })}
                 />
               </div>
               <div className="ws-editor">

@@ -13,6 +13,8 @@ export interface StartScreenProps {
   readonly eraYear?: number;
   /** The text the repository input starts with (a cancelled Lookup keeps its address). */
   readonly initialInput?: string;
+  /** Judge mode: the repository entry is shown but cannot be used. */
+  readonly entryInert?: boolean;
 }
 
 /** The repository the Hero shows: the one the build made the line-printer plot of, else the first. */
@@ -21,12 +23,18 @@ export function heroRepo(repos: readonly TwinRepo[], hero: HeroPlot | null): Twi
 }
 
 /** The start screen: the Hero, then directly the repository entry. */
-export function StartScreen({ repos, model, hero, navigate, eraYear, initialInput = '' }: StartScreenProps) {
+export function StartScreen({ repos, model, hero, navigate, eraYear, initialInput = '', entryInert = false }: StartScreenProps) {
   const twin = heroRepo(repos, hero);
   return (
     <div className="start">
       {twin === undefined ? null : <Hero twin={twin} model={model} plot={hero !== null && hero.repo === twin.repo ? hero : null} year={eraYear} />}
-      <RepoEntry repos={repos} navigate={navigate} initialText={initialInput} />
+      {entryInert ? (
+        <div inert className="st-inert">
+          <RepoEntry repos={repos} navigate={navigate} initialText={initialInput} />
+        </div>
+      ) : (
+        <RepoEntry repos={repos} navigate={navigate} initialText={initialInput} />
+      )}
     </div>
   );
 }

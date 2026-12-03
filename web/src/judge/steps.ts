@@ -1,60 +1,80 @@
 import { JUDGE_STEPS } from '../router.ts';
 
-/** What the screen shows and moves focus to at a step. */
-export type JudgeFocus = 'pipeline' | 'calibration' | 'results' | 'ghosts';
+/** What a step moves focus to. */
+export type JudgeFocus = 'hero' | 'editor' | 'whatif' | 'ghosts';
 
 export interface JudgeStep {
-  readonly id: 'twin' | 'backtest' | 'agents40' | 'gate';
+  readonly id: 'era1959' | 'era2026' | 'open' | 'ask' | 'ghosts';
   readonly title: string;
-  /** At most two sentences: a judge with 60 seconds reads all four steps. */
+  /** At most two sentences: a judge with 60 seconds reads all five steps. */
   readonly text: string;
-  /** The preset that the step applies, by id, or null. */
-  readonly preset: string | null;
+  /** Steps 1 and 2 show the start screen at a year; steps 3 to 5 the twin workspace. */
+  readonly screen: 'start' | 'twin';
+  /** The Era_Slider year of a start-screen step, else null. */
+  readonly eraYear: number | null;
+  /** The preset whose sentence is asked through the what-if bar, by id, or null (all Levers at baseline). */
+  readonly ask: string | null;
   readonly focus: JudgeFocus;
 }
 
-/** The ids of the two presets of the path. Every repository has both (twin-core `presets.ts`). */
-export const AGENTS_40 = 'agents-40';
+/** The preset of the path. Every repository has it (twin-core `presets.ts`). */
 export const AGENTS_40_GATE = 'agents-40-test-gate';
 
-/** The four steps of the guided path, in order (requirement 7.2). */
+/** The five steps of the guided path over the two screens, in order (design, "Judge mode"). */
 export const JUDGE_STEP_LIST: readonly JudgeStep[] = [
   {
-    id: 'twin',
-    title: 'Meet the twin',
-    text: "This is one team's pull-request pipeline as stocks and flows, calibrated from its public GitHub history. Every number carries the run it came from.",
-    preset: null,
-    focus: 'pipeline',
+    id: 'era1959',
+    title: '1959: a model on punched cards',
+    text: "Jay Forrester's DYNAMO ran system-dynamics models from punched cards on an IBM 704 at MIT. These cards are lines of this app's own delivery model, in the original syntax.",
+    screen: 'start',
+    eraYear: 1959,
+    ask: null,
+    focus: 'hero',
   },
   {
-    id: 'backtest',
-    title: 'How far to trust it',
-    text: 'The twin is fitted on earlier weeks and scored on later weeks it never saw, and the verdict is shown whichever way it went. Treat it as a policy lab that compares scenarios with its baseline, not as a forecast.',
-    preset: null,
-    focus: 'calibration',
+    id: 'era2026',
+    title: '2026: the same equations, live',
+    text: "The same equations now run in your browser as a stock-and-flow picture. Its numbers come from one team's public pull-request history.",
+    screen: 'start',
+    eraYear: 2026,
+    ask: null,
+    focus: 'hero',
   },
   {
-    id: 'agents40',
-    title: 'Let agents write 40% of the PRs',
-    text: 'The twin suggests what moves, compared with the baseline, when agents write 40% of PRs. Look at the review queue and at the ghost work, the rework that comes back.',
-    preset: AGENTS_40,
-    focus: 'results',
+    id: 'open',
+    title: 'Open the twin',
+    text: 'Every card is an equation, and the green chips are the levers you can drag. The twin is a policy lab: it compares a change with a calibrated baseline and is not a forecast.',
+    screen: 'twin',
+    eraYear: null,
+    ask: null,
+    focus: 'editor',
   },
   {
-    id: 'gate',
-    title: 'Add a test gate',
-    text: 'The same 40% of agent PRs, plus a test gate before merge. Compare the ghosts in the three lanes: today, 40% agents, and 40% agents plus the gate.',
-    preset: AGENTS_40_GATE,
+    id: 'ask',
+    title: 'Ask a what-if',
+    text: 'The sentence about agents and a test gate rewrites two cards, exactly as typing it would. No AI is called: the four preset sentences need none.',
+    screen: 'twin',
+    eraYear: null,
+    ask: AGENTS_40_GATE,
+    focus: 'whatif',
+  },
+  {
+    id: 'ghosts',
+    title: 'Follow the ghost work',
+    text: 'Ghost work is merged work that comes back as fixes. The tile compares it with the baseline, without the test gate and with it.',
+    screen: 'twin',
+    eraYear: null,
+    ask: AGENTS_40_GATE,
     focus: 'ghosts',
   },
 ];
 
-/** The element that a step moves focus to (each has `tabIndex={-1}`). */
+/** The element that a step moves focus to (each has `tabIndex={-1}` and a labelling heading). */
 export const FOCUS_TARGET: Readonly<Record<JudgeFocus, string>> = {
-  pipeline: 'pipeline',
-  calibration: 'calibration',
-  results: 'results',
-  ghosts: 'ghost-work',
+  hero: 'hero',
+  editor: 'program-editor',
+  whatif: 'whatif',
+  ghosts: 'ghost-tile',
 };
 
 /** The step for a step number from 1 to `JUDGE_STEPS`; a number outside that range gives the nearest step. */

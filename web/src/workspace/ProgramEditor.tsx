@@ -45,7 +45,7 @@ export function ProgramEditor({ cards, parameters, controls, calibrated, changed
   });
 
   return (
-    <section className="editor" id="program-editor" aria-labelledby={`${listId}-title`}>
+    <section className="editor" id="program-editor" tabIndex={-1} aria-labelledby={`${listId}-title`}>
       <div className="editor-tab">
         <h2 id={`${listId}-title`}>
           delivery.dyn <span className="editor-from">- calibrated from {repo}</span>

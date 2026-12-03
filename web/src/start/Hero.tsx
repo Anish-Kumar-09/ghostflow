@@ -102,7 +102,7 @@ export function Hero({ twin, model, plot, year: controlled }: HeroProps) {
         </div>
         <p className="st-now">
           <span className="st-kicker">
-            <i className="live-dot" aria-hidden="true" /> 2026 · Reality Twin · live
+            <i className="live-dot" aria-hidden="true" /> 2026 · Ghostflow · live
           </span>
           <span className="st-said">Your pull requests, simulated in this browser</span>
         </p>

@@ -1,9 +1,9 @@
 ---
 inclusion: always
 ---
-# Product: Reality Twin
+# Product: Ghostflow
 
-Reality Twin is a digital twin of a software team's delivery pipeline. It runs on a revived DYNAMO (1959) system-dynamics engine and is calibrated from a public GitHub repository's pull-request history.
+Ghostflow is a digital twin of a software team's delivery pipeline. It runs on a revived DYNAMO (1959) system-dynamics engine and is calibrated from a public GitHub repository's pull-request history.
 
 ## Who it is for
 An engineering manager (persona: Priya, ~10-person team) deciding whether and how to roll out AI coding agents. Secondary: tech leads and staff engineers sizing review capacity.

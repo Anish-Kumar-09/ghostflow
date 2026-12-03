@@ -73,7 +73,7 @@ describe('hexadecimal text', () => {
   });
 
   it('hashes a text with non-ASCII characters and an unpaired surrogate as Node does', () => {
-    const text = 'Reality Twin \u2013 \u00e9\u00e8 \u65e5\u672c \ud83d\ude00 \ud800 end';
+    const text = 'Ghostflow \u2013 \u00e9\u00e8 \u65e5\u672c \ud83d\ude00 \ud800 end';
     const viaNode = createHash('sha256').update(new TextEncoder().encode(text)).digest('hex');
     expect(toHex(hash(utf8(text)))).toBe(viaNode);
   });

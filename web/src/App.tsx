@@ -162,7 +162,7 @@ export function App({ data }: { readonly data: TwinData }) {
             home();
           }}
         >
-          <span aria-hidden="true">▲ </span>Reality Twin
+          <span aria-hidden="true">▲ </span>Ghostflow
         </a>
         <span className="era-chip">DYNAMO · 1959 {'→'} 2026</span>
         <span className="muted small header-sub">A 1959 simulation engine, pointed at your pull requests</span>
@@ -173,7 +173,7 @@ export function App({ data }: { readonly data: TwinData }) {
       {showsRunFooter(location) ? null : (
         <footer className="site-footer small muted">
           <p>
-            Reality Twin compares scenarios with a calibrated baseline. It models the pipeline, never people. Every number
+            Ghostflow compares scenarios with a calibrated baseline. It models the pipeline, never people. Every number
             carries the run or file it came from.
           </p>
         </footer>

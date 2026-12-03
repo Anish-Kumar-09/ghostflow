@@ -1,6 +1,6 @@
 ---
 name: calibrate-repo
-description: Fetch a public GitHub repository's pull-request history, calibrate the Reality Twin delivery model to it and judge the backtest honestly. Use when adding a demo repo, refreshing a snapshot, or when asked whether the twin can be trusted for a repo.
+description: Fetch a public GitHub repository's pull-request history, calibrate the Ghostflow delivery model to it and judge the backtest honestly. Use when adding a demo repo, refreshing a snapshot, or when asked whether the twin can be trusted for a repo.
 metadata:
   project: reality-twin
 ---

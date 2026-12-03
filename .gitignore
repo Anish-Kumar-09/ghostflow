@@ -11,3 +11,4 @@ npm-debug.log*
 dist-types/
 test-results/
 playwright-report/
+docs/kiro/log.md

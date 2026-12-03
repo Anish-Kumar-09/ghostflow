@@ -1,6 +1,6 @@
-# Reality Twin
+# Ghostflow
 
-A revived 1959 simulation engine that shows what AI coding agents will do to your team â€” before you roll them out.
+A revived 1959 simulation engine that shows what AI coding agents will do to your team - before you roll them out.
 
 ## What it is
 
@@ -32,7 +32,7 @@ Copy `.env.example` to `.env` and fill in the variables when the ingest and API 
 
 ## How Kiro was used
 
-Evidence for each Kiro feature (steering, hooks, specs, MCP, CLI, IDE, Crew) is collected in [docs/kiro/](docs/kiro/). The running log is [docs/kiro/log.md](docs/kiro/log.md).
+Evidence for each Kiro feature (steering, hooks, specs, MCP, CLI, IDE, Crew) is collected in [docs/kiro/](docs/kiro/). The running log is [docs/kiro/](docs/kiro/).
 
 ## Potential Impact
 

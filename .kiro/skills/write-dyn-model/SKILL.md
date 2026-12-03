@@ -1,6 +1,6 @@
 ---
 name: write-dyn-model
-description: Write or change a DYNAMO (.dyn) simulation model for the Reality Twin engine — add a sector, a level, a rate or a scenario constant, and prove the model checks, balances units and behaves. Use whenever a task creates or edits a file under engine/models/.
+description: Write or change a DYNAMO (.dyn) simulation model for the Ghostflow engine — add a sector, a level, a rate or a scenario constant, and prove the model checks, balances units and behaves. Use whenever a task creates or edits a file under engine/models/.
 metadata:
   project: reality-twin
 ---
@@ -12,7 +12,7 @@ The engine is a faithful revival of DYNAMO (1959). Models must use the original 
 ## 1. Plan the structure before typing equations
 - List the **levels** (stocks) and, for each, its inflow and outflow **rates**. Every level changes only through its rates.
 - List the **constants** a user may change in a scenario. Only `C` constants can be overridden at run time.
-- Decide the time unit (weeks for Reality Twin) and a DT no larger than 1/4 of the shortest delay or smoothing time.
+- Decide the time unit (weeks for Ghostflow) and a DT no larger than 1/4 of the shortest delay or smoothing time.
 
 ## 2. Write the cards
 - One statement per line, keyword in column 1: `L`, `R`, `A`, `C`, `N`, `T`, `SPEC`, `PRINT`, `PLOT`, `NOTE`, `*` (title).

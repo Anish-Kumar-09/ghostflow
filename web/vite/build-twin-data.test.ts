@@ -52,7 +52,7 @@ describe('buildTwinData on the recorded fixture (criteria 1.1, 6.4)', () => {
   it('resolves the four presets for the repository, the reviewer preset with 10% more reviewers', () => {
     const [repo] = buildTwinData(fixtureCopy(), MODEL).repos;
     expect(repo?.presets.map((preset) => preset.id)).toEqual([
-      'agents-40',
+      'agents-90',
       'agents-40-test-gate',
       'agents-40-more-reviewers',
       'cap-pr-size',

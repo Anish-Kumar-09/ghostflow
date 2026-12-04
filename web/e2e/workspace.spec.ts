@@ -2,7 +2,7 @@ import { REPO, expect, test } from './shared.ts';
 
 test('opens on a visible difference, with every sentence of the suggestion cited', async ({ page }) => {
   await page.goto(`/twin/${REPO}`);
-  await expect(page.locator('.whatif-result')).toContainText('AGSHR=0.4');
+  await expect(page.locator('.whatif-result')).toContainText('AGSHR=0.9');
   await expect(page.locator('.tile-value').first()).not.toContainText('+0.0');
   await expect(page.locator('.explanation-text sup')).toHaveCount(5);
   await expect(page.locator('.explanation-text')).not.toContainText(/holdout|naive|will happen/);

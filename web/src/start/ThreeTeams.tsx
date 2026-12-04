@@ -15,7 +15,7 @@ import {
 } from '../twin/decision.ts';
 
 /** The agent share every card is run at. */
-const THREE_TEAMS_AGSHR = 0.4;
+const THREE_TEAMS_AGSHR = 0.9;
 
 interface TeamCardProps {
   readonly repo: TwinRepo;
@@ -77,7 +77,7 @@ export interface ThreeTeamsProps {
 
 /**
  * "Same rule, three teams" section on the start screen: one card per preloaded repo showing what the twin says about
- * 40% agent share after 13 weeks, computed by the engine, never hard-coded per repo.
+ * 90% agent share after 13 weeks, computed by the engine, never hard-coded per repo.
  * Not rendered when repos is empty.
  */
 export function ThreeTeams({ repos, model, navigate }: ThreeTeamsProps) {
@@ -89,7 +89,7 @@ export function ThreeTeams({ repos, model, navigate }: ThreeTeamsProps) {
         Same rule, three teams
       </h2>
       <p className="three-teams-lead">
-        Let AI agents write 40% of pull requests. Change nothing else. After {FACT_WEEK} weeks the model says:
+        Let AI agents write 90% of pull requests. Change nothing else. After {FACT_WEEK} weeks the model says:
       </p>
       <div className="three-teams-grid" role="list">
         {repos.map((repo) => (
@@ -99,7 +99,7 @@ export function ThreeTeams({ repos, model, navigate }: ThreeTeamsProps) {
         ))}
       </div>
       <p className="three-teams-footer">
-        A comparison inside a model fitted to each team's history, not a forecast.
+        A comparison inside a model fitted to each team's history, not a forecast. Agents write 3 to 10% of these teams' pull requests today, so 90% is far beyond the measured data: read the direction more than the size.
       </p>
     </section>
   );

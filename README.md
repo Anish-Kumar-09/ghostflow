@@ -15,15 +15,18 @@ It is built for an engineering manager (and tech leads or staff engineers sizing
 
 ## Same rule, three teams
 
-Let AI agents write 40% of pull requests and change nothing else. After 13 weeks the model gives three different answers:
+Let AI agents write 90% of pull requests and change nothing else. After 13 weeks the model gives three different answers:
 
-| Team | Review queue | Ghost work (fix-ups) | What it means |
-|---|---|---|---|
-| `grafana/grafana` | 726 → 846 PRs | 20 → 28 PRs | The review queue grows. About 32 more reviewers (390 instead of 358) hold it. |
-| `supabase/supabase` | 167 → 141 PRs | 1 → 1 PRs | Reviewers get ahead. |
-| `twentyhq/twenty` | 229 → 217 PRs | 41 → 76 PRs | Reviews keep up, but fix-up work piles up. |
+| Team | Review queue | Lead time | Ghost work (fix-ups) | What it means |
+|---|---|---|---|---|
+| `grafana/grafana` | 727 → 999 PRs | 2.9 → 4.4 weeks | 20 → 38 PRs | The review queue grows. About 89 more reviewers (447 instead of 358) hold it. |
+| `supabase/supabase` | 166 → 99 PRs | 2.3 → 1.4 weeks | 0.8 → 2.3 PRs | Reviewers get ahead: its agent PRs are smaller and quicker to review. |
+| `twentyhq/twenty` | 229 → 196 PRs | 0.9 → 0.9 weeks | 41 → 132 PRs | Reviews keep up, but fix-up work more than triples. |
 
-The start screen shows this comparison, and every twin opens with **The answer**: the review queue change and the number of reviewers that keeps it at its baseline length. Every number comes from an engine run in the browser and carries its run ID.
+Agents write 3 to 10% of these teams' pull requests today, so 90% is far beyond the measured data: read the direction
+more than the size. The start screen shows this comparison, and every twin opens on it with **The answer**: the review
+queue change and the number of reviewers that keeps it at its baseline length. Every number comes from an engine run in
+the browser and carries its run ID.
 
 ## Demo snapshot (`grafana/grafana`, week 13)
 

@@ -106,7 +106,7 @@ describe('simulate (criteria 5.1, 5.2, 5.3, 5.6)', () => {
 describe('presets (criterion 5.5)', () => {
   it('provides the four presets as override sets', () => {
     expect(PRESET_IDS).toHaveLength(4);
-    expect(PRESETS['agents-40'].overrides(calibration)).toEqual({ AGSHR: 0.4 });
+    expect(PRESETS['agents-90'].overrides(calibration)).toEqual({ AGSHR: 0.9 });
     expect(PRESETS['agents-40-test-gate'].overrides(calibration)).toEqual({ AGSHR: 0.4, TESTGATE: 1 });
     expect(PRESETS['cap-pr-size'].overrides(calibration)).toEqual({ PRCAP: 0.5 });
   });
@@ -132,7 +132,7 @@ describe('presets (criterion 5.5)', () => {
   });
 
   it('names the known presets for an unknown id', () => {
-    expect(() => presetById('everything')).toThrow(/Known presets: agents-40/);
+    expect(() => presetById('everything')).toThrow(/Known presets: agents-90/);
   });
 });
 

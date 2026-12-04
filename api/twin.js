@@ -5065,7 +5065,7 @@ function readAllSnapshots(dir) {
 }
 // ingest/src/scenarios/presets.ts
 const PRESET_IDS = [
-	"agents-40",
+	"agents-90",
 	"agents-40-test-gate",
 	"agents-40-more-reviewers",
 	"cap-pr-size"
@@ -5079,10 +5079,10 @@ function moreReviewers(calibrated) {
 }
 /** The four presets of requirement 5.5, each as an override set. */
 const PRESETS = {
-	"agents-40": {
-		id: "agents-40",
-		label: "Agents write 40% of PRs",
-		overrides: () => ({ AGSHR: .4 })
+	"agents-90": {
+		id: "agents-90",
+		label: "Agents write 90% of PRs",
+		overrides: () => ({ AGSHR: .9 })
 	},
 	"agents-40-test-gate": {
 		id: "agents-40-test-gate",

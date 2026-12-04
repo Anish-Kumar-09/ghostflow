@@ -110,7 +110,7 @@ export function Hero({ twin, model, plot, year: controlled }: HeroProps) {
             The same language, <em>sixty-seven years on.</em>
           </h1>
           <p className="st-question">
-            If AI agents write 40% of your pull requests, does your review queue grow or shrink?{' '}
+            If AI agents write 90% of your pull requests, does your review queue grow or shrink?{' '}
             <a href="#three-teams-heading">See three real teams</a>
             {' or '}
             <a

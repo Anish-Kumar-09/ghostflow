@@ -48,7 +48,7 @@ export function validateOverrides(overrides: Overrides): Overrides {
   return checked;
 }
 
-export const PRESET_IDS = ['agents-40', 'agents-40-test-gate', 'agents-40-more-reviewers', 'cap-pr-size'] as const;
+export const PRESET_IDS = ['agents-90', 'agents-40-test-gate', 'agents-40-more-reviewers', 'cap-pr-size'] as const;
 
 /**
  * The reviewer count of the reviewers preset: the calibrated headcount plus 10%, rounded, and at least one more person.
@@ -68,7 +68,7 @@ export interface Preset {
 
 /** The four presets of requirement 5.5, each as an override set. */
 export const PRESETS: Readonly<Record<PresetId, Preset>> = {
-  'agents-40': { id: 'agents-40', label: 'Agents write 40% of PRs', overrides: () => ({ AGSHR: 0.4 }) },
+  'agents-90': { id: 'agents-90', label: 'Agents write 90% of PRs', overrides: () => ({ AGSHR: 0.9 }) },
   'agents-40-test-gate': {
     id: 'agents-40-test-gate',
     label: 'Agents write 40% of PRs, plus a test gate',

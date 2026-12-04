@@ -150,10 +150,10 @@
       },
       "presets": [
         {
-          "id": "agents-40",
-          "label": "Agents write 40% of PRs",
+          "id": "agents-90",
+          "label": "Agents write 90% of PRs",
           "overrides": {
-            "AGSHR": 0.4
+            "AGSHR": 0.9
           }
         },
         {

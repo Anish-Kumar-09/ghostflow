@@ -24,7 +24,7 @@ import { SlimNote, TrustPanel } from './TrustPanel.tsx';
 import { rewritesBetween, WhatIfBar, type Rewrite } from './WhatIfBar.tsx';
 
 /** The scenario a twin opens on: one every repository has, so the tiles show a difference and not "no change". */
-export const OPENING_PRESET = 'agents-40-test-gate';
+export const OPENING_PRESET = 'agents-90';
 
 type ChangedBy = Readonly<Partial<Record<string, 'user' | 'ask'>>>;
 

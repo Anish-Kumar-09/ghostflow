@@ -21,7 +21,7 @@ describe('ThreeTeams (requirement 2.1–2.6)', () => {
     render(<ThreeTeams repos={data.repos} model={model} navigate={() => undefined} />);
     expect(screen.getByRole('heading', { name: 'Same rule, three teams' })).toBeTruthy();
     const lead = document.querySelector('.three-teams-lead');
-    expect(lead?.textContent).toContain('Let AI agents write 40% of pull requests');
+    expect(lead?.textContent).toContain('Let AI agents write 90% of pull requests');
     expect(lead?.textContent).toContain(`After ${FACT_WEEK} weeks the model says`);
   });
 
@@ -42,14 +42,14 @@ describe('ThreeTeams (requirement 2.1–2.6)', () => {
 
   it('shows baseline → scenario with units for each metric (requirement 2.3)', () => {
     render(<ThreeTeams repos={data.repos} model={model} navigate={() => undefined} />);
-    const o = outlook(twin, model, 0.4);
+    const o = outlook(twin, model, 0.9);
     const revqText = `${prs(o.values.REVQ.baseline)} → ${prs(o.values.REVQ.scenario)} PRs`;
     expect(document.body.textContent).toContain(revqText);
   });
 
   it('applies verdict rules correctly and never hard-codes per repo (requirement 2.4)', () => {
     render(<ThreeTeams repos={data.repos} model={model} navigate={() => undefined} />);
-    const o = outlook(twin, model, 0.4);
+    const o = outlook(twin, model, 0.9);
     const expected = verdictSentence(o);
     // All cards show the computed verdict.
     const verdicts = document.querySelectorAll('.team-card-verdict');

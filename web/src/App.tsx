@@ -166,6 +166,19 @@ export function App({ data }: { readonly data: TwinData }) {
         </a>
         <span className="era-chip">DYNAMO · 1959 {'→'} 2026</span>
         <span className="muted small header-sub">A 1959 simulation engine, pointed at your pull requests</span>
+        {location.screen === 'judge' ? null : (
+          <a
+            className="header-tour"
+            href={hrefOf({ screen: 'judge', repo: null, step: 1 })}
+            onClick={(event) => {
+              if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              navigate({ screen: 'judge', repo: null, step: 1 });
+            }}
+          >
+            Guided tour {'→'}
+          </a>
+        )}
       </header>
       <main id="main" tabIndex={-1} ref={mainRef} className={`page page-${location.screen}`}>
         {screen}

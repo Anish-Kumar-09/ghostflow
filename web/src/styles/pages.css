@@ -23,6 +23,21 @@
   margin-left: auto;
 }
 
+.header-tour {
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.header-tour:hover,
+.header-tour:focus-visible {
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+}
+
 .era-chip {
   padding: 0.15rem 0.55rem;
   border: 1px solid #5a4a22;

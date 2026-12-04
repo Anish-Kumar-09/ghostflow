@@ -284,7 +284,7 @@
   }
 }
 
-/* The workspace grid: two columns from 960 px, one column below in the order what-if, editor, diagram, chart, tiles, probes. */
+/* The workspace grid: two columns from 960 px, as the approved design. */
 .ws-grid {
   display: flex;
   flex-direction: column;
@@ -313,6 +313,25 @@
 
 .ws-tiles {
   order: 5;
+}
+
+/* On one column, results come first: what-if, chart, tiles, diagram, editor, probes. */
+@media (max-width: 959px) {
+  .ws-chart {
+    order: 2;
+  }
+
+  .ws-tiles {
+    order: 3;
+  }
+
+  .ws-diagram {
+    order: 4;
+  }
+
+  .ws-editor {
+    order: 5;
+  }
 }
 
 .ws-probes {

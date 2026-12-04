@@ -57,7 +57,7 @@ export function ProgramEditor({ cards, parameters, controls, calibrated, changed
       </div>
       <div className="editor-bar">
         <span>
-          {shown.length} cards, {levers} you can change
+          {shown.length} cards, {levers} you can change: <strong className="editor-hint">drag or tap a green number</strong>
         </span>
         <button type="button" className="link-button" onClick={() => setShowAll(!showAll)} aria-expanded={showAll} aria-controls={listId}>
           {showAll ? 'Show fewer cards' : `Show all ${cards.length} cards`}

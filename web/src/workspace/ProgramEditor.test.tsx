@@ -57,7 +57,7 @@ describe('ProgramEditor (criteria 4.1, 4.2, 4.3, 4.7, 4.8)', () => {
     render(<Harness />);
     const ruler = document.querySelector('.ruler');
     expect((ruler?.querySelector('.g')?.textContent ?? '') + (ruler?.querySelector('.src')?.textContent ?? '')).toHaveLength(72);
-    expect(screen.getByText(`${cards.filter((card) => card.inDeck).length} cards, 4 you can change`)).toBeTruthy();
+    expect(document.querySelector(".editor-bar")?.textContent).toContain(`${cards.filter((card) => card.inDeck).length} cards, 4 you can change`);
   });
 
   it('shows the remaining cards on request, with a count from the deck', () => {

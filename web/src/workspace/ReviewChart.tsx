@@ -27,7 +27,7 @@ export function ReviewChart({ twin, model, runs, overrides }: ReviewChartProps) 
           <button type="button" aria-pressed={view === 'modern'} onClick={() => setView('modern')}>
             Modern
           </button>
-          <button type="button" aria-pressed={view === 'printer'} onClick={() => setView('printer')}>
+          <button type="button" className="printer-tease" aria-pressed={view === 'printer'} onClick={() => setView('printer')}>
             1959 line printer
           </button>
         </div>

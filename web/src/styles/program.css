@@ -285,8 +285,14 @@
 }
 
 .ln.diff-old .src {
-  color: var(--red);
+  color: var(--muted);
   text-decoration: line-through;
+  text-decoration-color: var(--red);
+}
+
+.editor-hint {
+  color: var(--type-c);
+  font-weight: 600;
 }
 
 .ln.diff-new {
@@ -426,4 +432,10 @@
 
 .res-view {
   margin-left: 0.4rem;
+}
+
+/* The 1959 view is the resurrection's payoff: make its button look like something to try. */
+.printer-tease[aria-pressed='false'] {
+  color: var(--amber, #e0a63a);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--amber, #e0a63a) 55%, transparent);
 }

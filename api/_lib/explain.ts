@@ -79,7 +79,7 @@ function promptFor(request: ExplainRequest): ChatMessage[] {
         'You explain what a simulated scenario did to a software team\'s pull-request pipeline, from a list of facts.',
         `Write exactly ${MODEL_SENTENCES} short sentences in the plain words an engineering manager uses, and cite at most five facts in all.`,
         'The first says what the change does to lead time and the review queue. The next says what it does to ghost work, and, when',
-        'there are "gate-off" and "gate-on" facts, what the test gate turns the change into. The last says what it does to merges.',
+        'there are "gate-off" and "gate-on" facts, what adding a test gate turns the change into (say \"adding a test gate\", since the user may not have turned it on). The last says what it does to merges.',
         'Do not write about the backtest or how accurate the twin is.',
         'Rules: use only numbers that appear in the facts, written exactly as the fact shows them, and put the fact marker right after',
         'each number and its unit, for example "3.6 weeks {F2}". Every number needs its own marker, even when it appeared before.',

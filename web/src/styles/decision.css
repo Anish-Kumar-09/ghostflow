@@ -144,3 +144,10 @@
     gap: 0;
   }
 }
+
+.team-card-facts {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}

@@ -27,7 +27,7 @@ test('the judge path runs in five steps and calls no AI', async ({ page }) => {
 
   await next.click();
   await expect(guide.getByRole('heading', { name: 'Follow the ghost work' })).toBeVisible();
-  await expect(page.locator('#ghost-tile')).toContainText('without the test gate');
+  await expect(page.locator('#ghost-tile')).toContainText('without a test gate');
   await expect(next).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Finish the tour' }).click();

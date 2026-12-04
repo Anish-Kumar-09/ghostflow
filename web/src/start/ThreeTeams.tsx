@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import type { CheckedModel } from '@reality-twin/engine';
 import { RunId } from '../components/SourceTag.tsx';
 import type { TwinRepo } from '../data/types.ts';
-import { fixed1, prs } from '../format.ts';
+import { count, fixed1, prs, wholePercent } from '../format.ts';
 import { hrefOf, type AppLocation } from '../router.ts';
 import { plainClick } from './RepoEntry.tsx';
 import { FACT_WEEK } from '../twin/facts.ts';
@@ -48,6 +48,9 @@ function TeamCard({ repo, model, navigate }: TeamCardProps) {
       }}
     >
       <span className="team-card-name">{repo.repo}</span>
+      <span className="team-card-facts">
+        {count(repo.prCount)} PRs analysed · at least {wholePercent(repo.agentShare)} by agents today
+      </span>
       <p className="team-card-verdict">{sentence}</p>
       <dl className="team-card-metrics">
         {variables.map((variable) => {

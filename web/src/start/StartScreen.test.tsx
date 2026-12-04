@@ -109,9 +109,7 @@ describe('Repository entry (criteria 1.1, 2.1 to 2.4)', () => {
 
   it('opens a preloaded twin from its card in one step', () => {
     const navigate = show();
-    // The repo name appears in both the ThreeTeams card and the RepoEntry list; use the st-repos list.
-    const repoList = document.querySelector('.st-repos') as HTMLElement;
-    fireEvent.click(repoList.querySelector('a') as HTMLElement);
+    fireEvent.click(document.querySelector('a.team-card') as HTMLElement);
     expect(navigate).toHaveBeenCalledTimes(1);
     expect(navigate).toHaveBeenCalledWith({ screen: 'twin', repo: twin.repo, view: 'scenario' });
   });

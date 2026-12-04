@@ -72,7 +72,6 @@ export async function preflight(owner: string, name: string, since: string, deps
   } | null;
   const prCount = search?.total_count;
   if (typeof prCount !== 'number' || !Number.isInteger(prCount) || prCount < 0) throw new TwinError('failed');
-  if (prCount > LIMITS.maxPrs) throw new TwinError('too-busy', { prCount });
   if (prCount < LIMITS.minPrs) throw new TwinError('too-few');
   return { fullName, prCount };
 }

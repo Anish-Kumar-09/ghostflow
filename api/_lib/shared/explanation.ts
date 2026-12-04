@@ -166,7 +166,7 @@ function timeSentence(facts: readonly Fact[]): string {
 function ghostSentence(facts: readonly Fact[]): string {
   const off = find(facts, 'GHOST', 'gate-off');
   const on = find(facts, 'GHOST', 'gate-on');
-  if (off !== undefined && on !== undefined) return `For ghost work, the test gate turns ${noun(off)} into ${noun(on)}.`;
+  if (off !== undefined && on !== undefined) return `For ghost work, adding a test gate turns ${noun(off)} into ${noun(on)}.`;
   const ghost = find(facts, 'GHOST', 'delta');
   if (ghost === undefined) return 'The twin holds no ghost work figure for this comparison.';
   return `Ghost work, the code that has to be written again, ${verb(ghost)}.`;

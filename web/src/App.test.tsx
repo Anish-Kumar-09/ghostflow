@@ -18,9 +18,7 @@ describe('App routing', () => {
   it('opens on the start screen and moves to a twin view and back', () => {
     open('/');
     expect(screen.getByRole('heading', { level: 1 }).textContent).toContain('The same language');
-    // The repo name appears in both the ThreeTeams cards and the RepoEntry list; click the st-repos entry.
-    const repoList = document.querySelector('.st-repos') as HTMLElement;
-    fireEvent.click(repoList.querySelector('a') as HTMLElement);
+    fireEvent.click(document.querySelector('a.team-card') as HTMLElement);
     expect(window.location.pathname).toBe('/twin/twin-app/fixture');
     expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('twin-app/fixture');
     fireEvent.click(screen.getByRole('link', { name: 'All teams' }));

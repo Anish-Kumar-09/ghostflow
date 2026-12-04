@@ -87,7 +87,7 @@ export function ResultTiles({ runs, comparison, gate }: ResultTilesProps) {
           )}{' '}
           <span className="tile-unit">PRs</span>
         </p>
-        <p className="tile-line">{gate === null ? between('GHOST', 'PRs', prs) : 'without the test gate \u2192 with the test gate on'}</p>
+        <p className="tile-line">{gate === null ? between('GHOST', 'PRs', prs) : 'without a test gate \u2192 with a test gate'}</p>
         <p className="tile-src">
           {gate === null ? (
             <SourceTag source={{ kind: 'run', runId: ids, variable: 'GHOST', week: FACT_WEEK }} />

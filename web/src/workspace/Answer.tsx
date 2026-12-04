@@ -63,7 +63,10 @@ export function Answer({ twin, model, deferredOverrides, runs }: AnswerProps) {
     staffingText = 'No reviewer count in range keeps the queue down.';
   } else if (reviewers.extra > 0) {
     const percent = Math.round((reviewers.extra / reviewers.current) * 100);
-    staffingText = `To keep the review queue as short as it would be without this change, you need about ${percent}% more review capacity: about ${reviewers.extra} more reviewer${reviewers.extra === 1 ? '' : 's'} (${reviewers.needed} instead of ${reviewers.current}).`;
+    staffingText =
+      twin.sampledFrom === undefined
+        ? `To keep the review queue as short as it would be without this change, you need about ${percent}% more review capacity: about ${reviewers.extra} more reviewer${reviewers.extra === 1 ? '' : 's'} (${reviewers.needed} instead of ${reviewers.current}).`
+        : `To keep the review queue as short as it would be without this change, you need about ${percent}% more review capacity.`;
     runId = reviewers.runId;
   } else {
     staffingText = 'No extra reviewers needed: the review queue is no longer than it would be without this change.';
@@ -77,7 +80,11 @@ export function Answer({ twin, model, deferredOverrides, runs }: AnswerProps) {
       </p>
       <p className="answer-staffing">{staffingText}</p>
       <p className="answer-note">
-        <span>Reviewers are counted as people who authored merged PRs, so read this as a ratio.</span>
+        <span>
+          {twin.sampledFrom === undefined
+            ? 'Reviewers are counted as people who authored merged PRs, so read this as a ratio.'
+            : `This twin is a scale model: ${twin.prCount.toLocaleString('en-US')} PRs sampled from ${twin.sampledFrom.toLocaleString('en-US')}, the same number each week. PR counts are for the sample; the percentages and weeks carry over.`}
+        </span>
         {runId !== null ? <RunId runId={runId} /> : null}
       </p>
     </section>

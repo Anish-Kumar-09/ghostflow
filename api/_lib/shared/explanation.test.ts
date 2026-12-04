@@ -123,7 +123,7 @@ describe('renderTemplate (criterion 5.2)', () => {
     const text = renderTemplate(all);
     expect(text).toBe(
       'Compared with the baseline, the twin suggests that by week 13 lead time falls by 0.3 weeks {F1} and the review queue rises by 12.0 PRs {F2}. ' +
-        'For ghost work, the test gate turns a rise of 7.8 PRs {F5} into a fall of 3.8 PRs {F6}. ' +
+        'For ghost work, adding a test gate turns a rise of 7.8 PRs {F5} into a fall of 3.8 PRs {F6}. ' +
         'The merge rate changes by 0.0 PRs/week {F4}.',
     );
     expect(validateExplanation(text, all, 13)).toEqual({ ok: true });

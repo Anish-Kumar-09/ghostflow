@@ -5129,6 +5129,73 @@ function summarizeRepo(snapshot, calibration) {
 		}))
 	};
 }
+const PR_FIELDS = `number title body createdAt mergedAt closedAt additions deletions changedFiles
+author { login __typename } labels(first: 10) { nodes { name } } reviews(first: 1) { nodes { submittedAt } }`;
+function isoDay(ms) {
+	return new Date(ms).toISOString().slice(0, 10);
+}
+/** Seven-day ranges (inclusive dates) from the lead-in cut-off to `asOf`. */
+function sampleWeeks(asOf, sinceMonths) {
+	const cutoffMs = dateMs(windowStartFor(asOf, sinceMonths)) - 30 * DAY_MS;
+	const lastMs = dateMs(asOf);
+	const weeks = [];
+	for (let start = cutoffMs; start <= lastMs; start += 7 * DAY_MS) weeks.push({
+		from: isoDay(start),
+		to: isoDay(Math.min(start + 6 * DAY_MS, lastMs))
+	});
+	return weeks;
+}
+/** One request: an aliased GitHub search per week, each returning the week's PR count and its first `perWeek` PRs. */
+function sampleQuery(owner, name, weeks, perWeek) {
+	return `query Sample { ${weeks.map((week, index) => {
+		return `w${index}: search(query: ${JSON.stringify(`repo:${owner}/${name} is:pr created:${week.from}..${week.to}`)}, type: ISSUE, first: ${perWeek}) { issueCount nodes { ... on PullRequest { ${PR_FIELDS} } } }`;
+	}).join(" ")} }`;
+}
+/**
+* Reads a fair sample of a busy repository: the same number of PRs from every week of the window, plus GitHub's count
+* of all PRs in those weeks. A calibrated twin of the sample is a scale model of the team: its weeks and percentages
+* carry over, its PR and reviewer counts are for the sample.
+*/
+async function fetchSampled(owner, name, sinceMonths = 9, asOf = (/* @__PURE__ */ new Date()).toISOString().slice(0, 10), options = {}) {
+	const config = options.config ?? DEFAULT_CONFIG;
+	const perWeek = options.perWeek ?? 15;
+	const deps = {
+		token: options.token ?? process.env.GITHUB_TOKEN,
+		http: options.http ?? defaultHttp,
+		sleep: options.sleep ?? defaultSleep,
+		cacheDir: config.cacheDir
+	};
+	const weeks = sampleWeeks(asOf, sinceMonths);
+	const batches = [];
+	for (let i = 0; i < weeks.length; i += 7) batches.push(weeks.slice(i, i + 7));
+	const answers = await Promise.all(batches.map((batch) => postGraphQL(sampleQuery(owner, name, batch, perWeek), {}, deps)));
+	const cutoffMs = dateMs(windowStartFor(asOf, sinceMonths)) - 30 * DAY_MS;
+	const endMs = dateMs(asOf) + DAY_MS;
+	const byNumber = /* @__PURE__ */ new Map();
+	let totalCount = 0;
+	answers.forEach((json, batchIndex) => {
+		const data = json?.data;
+		const batch = batches[batchIndex] ?? [];
+		if (data === void 0 || data === null) throw new Error(`Repository ${owner}/${name} was not found or is not public.`);
+		batch.forEach((_, index) => {
+			const result = data[`w${index}`];
+			if (result === null || result === void 0) throw new Error(`GitHub search gave no answer for ${owner}/${name}.`);
+			totalCount += result.issueCount;
+			for (const node of result.nodes) {
+				if (!("number" in node)) continue;
+				const raw = node;
+				const createdMs = Date.parse(raw.createdAt);
+				if (createdMs < cutoffMs || createdMs >= endMs || byNumber.has(raw.number)) continue;
+				byNumber.set(raw.number, parsePr(raw, config));
+			}
+		});
+	});
+	return {
+		records: [...byNumber.values()].sort((a, b) => b.number - a.number),
+		totalCount,
+		perWeek
+	};
+}
 // api/_lib/twin/preflight.ts
 const REST = "https://api.github.com";
 function headersOf(token) {
@@ -5176,7 +5243,6 @@ async function preflight(owner, name, since, deps, nowMs) {
 	const query = `repo:${fullName} type:pr created:>=${since}`;
 	const prCount = (await get(`${REST}/search/issues?q=${encodeURIComponent(query)}&per_page=1`, deps, nowMs))?.total_count;
 	if (typeof prCount !== "number" || !Number.isInteger(prCount) || prCount < 0) throw new TwinError("failed");
-	if (prCount > LIMITS.maxPrs) throw new TwinError("too-busy", { prCount });
 	if (prCount < LIMITS.minPrs) throw new TwinError("too-few");
 	return {
 		fullName,
@@ -5246,18 +5312,25 @@ async function lookup(owner, name, deps) {
 	const repo = REPO_ID$1.test(checked.fullName) ? checked.fullName : `${owner}/${name}`;
 	const [fullOwner = owner, fullName = name] = repo.split("/");
 	const clock = bounded(deps, deadline);
+	const options = {
+		token: deps.token,
+		http: clock.http,
+		sleep: clock.sleep,
+		config: {
+			...DEFAULT_CONFIG,
+			cacheDir: deps.pageDir
+		},
+		pageSizes: LOOKUP_PAGE_SIZES
+	};
+	const sampled = checked.prCount > LIMITS.maxPrs;
 	let records;
+	let sampledFrom;
 	try {
-		records = await fetchRepo(fullOwner, fullName, 9, asOf, {
-			token: deps.token,
-			http: clock.http,
-			sleep: clock.sleep,
-			config: {
-				...DEFAULT_CONFIG,
-				cacheDir: deps.pageDir
-			},
-			pageSizes: LOOKUP_PAGE_SIZES
-		});
+		if (sampled) {
+			const sample = await fetchSampled(fullOwner, fullName, 9, asOf, options);
+			records = sample.records;
+			sampledFrom = sample.totalCount;
+		} else records = await fetchRepo(fullOwner, fullName, 9, asOf, options);
 	} catch (error) {
 		throw codeOfFetchError(error);
 	}
@@ -5270,10 +5343,14 @@ async function lookup(owner, name, deps) {
 	});
 	if (snapshot.records.length < LIMITS.minPrs || mergedInTraining(snapshot) < LIMITS.minTrainingMerged) throw new TwinError("too-few");
 	const pool = deps.pool().filter((other) => other.repo.toLowerCase() !== repo.toLowerCase());
-	const summary = summarizeRepo(snapshot, calibrate(snapshot, deps.grid === void 0 ? { pool } : {
+	const base = summarizeRepo(snapshot, calibrate(snapshot, deps.grid === void 0 ? { pool } : {
 		pool,
 		grid: deps.grid
 	}));
+	const summary = sampledFrom === void 0 ? base : {
+		...base,
+		sampledFrom
+	};
 	return {
 		status: "ok",
 		summary,

@@ -1,6 +1,5 @@
 import { useId, useState, type FormEvent, type MouseEvent } from 'react';
 import type { TwinRepo } from '../data/types.ts';
-import { count, wholePercent } from '../format.ts';
 import { hrefOf, type AppLocation } from '../router.ts';
 import { parseRepoInput } from './parse-repo-input.ts';
 
@@ -57,26 +56,11 @@ export function RepoEntry({
   return (
     <section className="st-entry" aria-labelledby={`${id}-title`}>
       <div className="st-entry-head">
-        <h2 id={`${id}-title`}>Pick a team, or paste yours</h2>
+        <h2 id={`${id}-title`}>Or paste your own repo</h2>
         <a className="st-tour" href={hrefOf(TOUR)} onClick={go(TOUR)}>
           Take the 60-second tour
         </a>
       </div>
-      <ul className="st-repos">
-        {repos.map((repo) => {
-          const location: AppLocation = { screen: 'twin', repo: repo.repo, view: 'scenario' };
-          return (
-            <li key={repo.repo} className="st-repo">
-              <a href={hrefOf(location)} onClick={go(location)}>
-                <span className="st-repo-name">{repo.repo}</span>
-                <span className="st-repo-facts">
-                  {count(repo.prCount)} PRs analysed · at least {wholePercent(repo.agentShare)} by agents (a lower bound)
-                </span>
-              </a>
-            </li>
-          );
-        })}
-      </ul>
       <form id="paste-repo" className="st-paste" onSubmit={submit} noValidate>
         <label htmlFor={id} className="lbl">
           Paste any public repo (org/repo)
@@ -106,7 +90,7 @@ export function RepoEntry({
           </p>
         )}
         <p id={`${id}-note`} className="small muted">
-          Public repositories with 100 to 600 pull requests in the last 39 weeks. A first lookup takes 15 to 45 seconds. Nothing is stored beyond a one-day cache.
+          Any public repository with 100 or more pull requests in the last 39 weeks. A busy one is read as a fair sample, the same number of PRs from every week. A first lookup takes 15 to 45 seconds. Nothing is stored beyond a one-day cache.
         </p>
       </form>
     </section>

@@ -125,19 +125,36 @@ describe('handleTwin: refusals', () => {
     expect(response.headers.get('retry-after')).toBe('300');
   });
 
-  it("over the cap is too-busy with GitHub's count, and no page is asked for", async () => {
-    const h = harness({ rest: { totalCount: 17_673 } });
+  it('over the cap reads a fair sample of every week instead of refusing, and says what it stands for', async () => {
+    const nodes = generatedNodes({ count: 300 });
+    const searches: string[] = [];
+    const http: HttpFn = async (request) => {
+      const query = String((JSON.parse(request.body) as { query: string }).query);
+      searches.push(query);
+      const weeks = [...query.matchAll(/(w\d+): search\(query: "[^"]*created:(\d{4}-\d{2}-\d{2})\.\.(\d{4}-\d{2}-\d{2})"/g)];
+      const data: Record<string, unknown> = {};
+      for (const [, alias, from, to] of weeks) {
+        const start = Date.parse(`${from}T00:00:00Z`);
+        const end = Date.parse(`${to}T00:00:00Z`) + 86_400_000;
+        const inWeek = nodes.filter((node) => Date.parse(node.createdAt) >= start && Date.parse(node.createdAt) < end);
+        data[alias ?? ''] = { issueCount: 400, nodes: inWeek.slice(0, 15) };
+      }
+      return { status: 200, retryAfter: null, json: { data } };
+    };
+    const h = harness({ rest: { totalCount: 17_673 }, http });
     const response = await handleTwin(twinRequest('acme/widgets'), h.deps);
-    expect(response.status).toBe(422);
+    expect(response.status).toBe(200);
     const reply = await bodyOf(response);
-    expect(reply.code).toBe('too-busy');
-    expect(reply.message).toContain('17,673');
-    expect(reply.message).toContain(LIMITS.maxPrs.toLocaleString('en-US'));
-    expect(h.pageRequests).toHaveLength(0);
+    expect(isTwinReply(reply)).toBe(true);
+    if (reply.status !== 'ok') throw new Error('expected ok');
+    expect(searches.length).toBeGreaterThan(1);
+    expect(searches.every((query) => query.startsWith('query Sample'))).toBe(true);
+    expect(reply.summary.sampledFrom).toBeGreaterThanOrEqual(400 * 40);
+    expect(reply.summary.prCount).toBeLessThanOrEqual(LIMITS.maxPrs + 45);
   });
 
-  it('caches the three lasting refusals for ten minutes', async () => {
-    const h = harness({ rest: { totalCount: 5000 } });
+  it('caches the lasting refusals for ten minutes', async () => {
+    const h = harness({ rest: { totalCount: 50 } });
     await handleTwin(twinRequest('acme/widgets'), h.deps);
     const again = await handleTwin(twinRequest('acme/widgets'), h.deps);
     expect(again.headers.get('x-twin-cache')).toBe('hit');

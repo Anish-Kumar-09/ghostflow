@@ -148,9 +148,11 @@ export function WhatIfBar({ ai, presets, current, calibrated, initialText = '', 
         </div>
       ) : null}
       {ai === null ? <p className="small muted">Loading the what-ifs.</p> : null}
-      {ai === false ? (
+      {ai !== null ? (
         <div className="whatif-presets">
-          <p className="small muted">Pick one, or drag a green chip in the cards below. No AI is needed.</p>
+          <p className="small muted">
+            {ai ? 'Or pick one, or drag a green number in the cards below.' : 'Pick one, or drag a green number in the cards below. No AI is needed.'}
+          </p>
           <ul>
             {presets.map((preset) => (
               <li key={preset.id}>

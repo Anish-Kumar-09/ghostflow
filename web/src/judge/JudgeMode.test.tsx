@@ -111,7 +111,7 @@ describe('Judge mode guided path (criteria 8.1, 8.2)', () => {
     press(4);
     const tile = document.querySelector('#ghost-tile');
     expect(document.activeElement).toBe(tile);
-    expect(tile?.textContent).toContain('without the test gate');
+    expect(tile?.textContent).toContain('without a test gate');
     const gated = runScenario(twin, model, gate.overrides).scenario.runId.slice(0, 8);
     const ungated = runScenario(twin, model, { ...gate.overrides, TESTGATE: 0 }).scenario.runId.slice(0, 8);
     expect(tile?.textContent).toContain(gated);

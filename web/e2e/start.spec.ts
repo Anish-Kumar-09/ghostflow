@@ -24,7 +24,7 @@ test('reduced motion opens on 2026 at once', async ({ page }) => {
 
 test('the three repository cards open their twins', async ({ page }) => {
   await page.goto('/');
-  const cards = page.locator('.st-repos');
+  const cards = page.locator('.three-teams');
   for (const repo of REPOS) await expect(cards.getByRole('link', { name: new RegExp(repo) })).toBeVisible();
   await cards.getByRole('link', { name: new RegExp(REPO) }).click();
   await expect(page).toHaveURL(new RegExp(`/twin/${REPO}$`));

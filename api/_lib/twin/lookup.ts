@@ -2,6 +2,7 @@ import { calibrate, summarizeRepo, type Snapshot } from '@reality-twin/ingest';
 import { DEFAULT_CONFIG } from '@reality-twin/ingest/src/config.ts';
 import { addDays } from '@reality-twin/ingest/src/dates.ts';
 import { fetchRepo, LEAD_IN_DAYS, windowStartFor } from '@reality-twin/ingest/src/github/fetch-repo.ts';
+import { fetchSampled } from '@reality-twin/ingest/src/github/fetch-sampled.ts';
 import type { HttpFn } from '@reality-twin/ingest/src/github/graphql.ts';
 import type { Grids } from '@reality-twin/ingest/src/calibrate/search.ts';
 import { buildSnapshot } from '@reality-twin/ingest/src/snapshot.ts';
@@ -87,15 +88,25 @@ export async function lookup(owner: string, name: string, deps: LookupDeps): Pro
   const [fullOwner = owner, fullName = name] = repo.split('/');
 
   const clock = bounded(deps, deadline);
+  const options = {
+    token: deps.token,
+    http: clock.http,
+    sleep: clock.sleep,
+    config: { ...DEFAULT_CONFIG, cacheDir: deps.pageDir },
+    pageSizes: LOOKUP_PAGE_SIZES,
+  };
+  // A busy repository is read as a fair sample (the same number of PRs from every week), not refused.
+  const sampled = checked.prCount > LIMITS.maxPrs;
   let records;
+  let sampledFrom: number | undefined;
   try {
-    records = await fetchRepo(fullOwner, fullName, SINCE_MONTHS, asOf, {
-      token: deps.token,
-      http: clock.http,
-      sleep: clock.sleep,
-      config: { ...DEFAULT_CONFIG, cacheDir: deps.pageDir },
-      pageSizes: LOOKUP_PAGE_SIZES,
-    });
+    if (sampled) {
+      const sample = await fetchSampled(fullOwner, fullName, SINCE_MONTHS, asOf, options);
+      records = sample.records;
+      sampledFrom = sample.totalCount;
+    } else {
+      records = await fetchRepo(fullOwner, fullName, SINCE_MONTHS, asOf, options);
+    }
   } catch (error) {
     throw codeOfFetchError(error);
   }
@@ -106,7 +117,8 @@ export async function lookup(owner: string, name: string, deps: LookupDeps): Pro
   }
   const pool = deps.pool().filter((other) => other.repo.toLowerCase() !== repo.toLowerCase());
   const calibration = calibrate(snapshot, deps.grid === undefined ? { pool } : { pool, grid: deps.grid });
-  const summary = summarizeRepo(snapshot, calibration);
+  const base = summarizeRepo(snapshot, calibration);
+  const summary = sampledFrom === undefined ? base : { ...base, sampledFrom };
   return {
     status: 'ok',
     summary,

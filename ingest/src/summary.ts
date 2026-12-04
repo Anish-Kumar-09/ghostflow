@@ -22,6 +22,8 @@ export interface RepoSummary {
   /** `agentPrCount / prCount`, 0 when there are no PRs. */
   readonly agentShare: number;
   readonly reworkPrCount: number;
+  /** Set when the twin was calibrated on a sample of a busy repository: GitHub's count of all PRs the sample stands for. */
+  readonly sampledFrom?: number;
   readonly calibration: Calibration;
   readonly presets: readonly PresetDef[];
 }

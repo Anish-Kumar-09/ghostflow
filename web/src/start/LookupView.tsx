@@ -33,7 +33,7 @@ function Preloaded({ repos, navigate }: Omit<FrameProps, 'children'>) {
               >
                 <span className="st-repo-name">{repo.repo}</span>
                 <span className="st-repo-facts">
-                  {count(repo.prCount)} PRs analysed · at least {wholePercent(repo.agentShare)} by agents (a lower bound)
+                  {repo.sampledFrom === undefined ? `${count(repo.prCount)} PRs analysed` : `${count(repo.prCount)} PRs sampled from ${count(repo.sampledFrom)}, the same number each week`} · at least {wholePercent(repo.agentShare)} by agents (a lower bound)
                 </span>
               </a>
             </li>

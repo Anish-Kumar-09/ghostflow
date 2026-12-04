@@ -106,7 +106,7 @@ export function RepoEntry({
           </p>
         )}
         <p id={`${id}-note`} className="small muted">
-          Public repositories with 100 to 600 pull requests in the last 39 weeks. Nothing is stored beyond a one-day cache.
+          Public repositories with 100 to 600 pull requests in the last 39 weeks. A first lookup takes 15 to 45 seconds. Nothing is stored beyond a one-day cache.
         </p>
       </form>
     </section>

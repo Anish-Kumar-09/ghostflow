@@ -9,6 +9,7 @@ import { deckOf } from '../twin/deck.ts';
 import { readAt, readWeekMean } from '../twin/read-run.ts';
 import { PIPELINE_LAST_WEEK, runPlotted, runScenario } from '../twin/run-scenario.ts';
 import { LiveProbes } from './LiveProbes.tsx';
+import { printedName } from '../twin/printed-name.ts';
 import { ResultTiles, gateEffect } from './ResultTiles.tsx';
 import { ReviewChart } from './ReviewChart.tsx';
 
@@ -28,7 +29,7 @@ describe('ReviewChart (criterion 5.4)', () => {
     fireEvent.click(screen.getByRole('button', { name: '1959 line printer' }));
     const plotted = runPlotted(twin, model, overrides);
     const texts = [...document.querySelectorAll('.printer pre')].map((pre) => pre.textContent);
-    expect(texts).toEqual([linePrint(plotted.scenario, 0), linePrint(plotted.baseline, 0)]);
+    expect(texts).toEqual([linePrint(plotted.scenario, 0), linePrint(plotted.baseline, 0)].map(printedName));
     expect(screen.getByRole('button', { name: '1959 line printer' }).getAttribute('aria-pressed')).toBe('true');
   });
 });

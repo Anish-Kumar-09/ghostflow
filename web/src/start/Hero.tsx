@@ -3,6 +3,7 @@ import type { CheckedModel } from '@reality-twin/engine';
 import type { HeroPlot, TwinRepo } from '../data/types.ts';
 import { RunId } from '../components/SourceTag.tsx';
 import { deckOf } from '../twin/deck.ts';
+import { printedName } from '../twin/printed-name.ts';
 import { DEFAULT_WEEKS, runScenario } from '../twin/run-scenario.ts';
 import { usePrefersReducedMotion } from '../twin/use-reduced-motion.ts';
 import { StockFlow } from '../workspace/StockFlow.tsx';
@@ -123,7 +124,7 @@ export function Hero({ twin, model, plot, year: controlled }: HeroProps) {
         {plot === null ? null : (
           <div className="st-printout" style={{ ...slotStyle, opacity: era.printout }} inert={era.printout === 0}>
             <div className="printer" tabIndex={0} role="region" aria-label={`Line-printer plot of the ${plot.repo} baseline`}>
-              <pre>{plot.text}</pre>
+              <pre>{printedName(plot.text)}</pre>
             </div>
             <p className="st-plot-run">
               DYNAMO output, 1959 style · {plot.repo} baseline, run <RunId runId={plot.runId} />

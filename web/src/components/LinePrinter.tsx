@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { linePrint, type CheckedModel } from '@reality-twin/engine';
 import type { TwinRepo } from '../data/types.ts';
+import { printedName } from '../twin/printed-name.ts';
 import { DEFAULT_WEEKS, runPlotted } from '../twin/run-scenario.ts';
 import { RunTag } from './SourceTag.tsx';
 
@@ -17,7 +18,7 @@ function Plot({ label, runId, text }: { readonly label: string; readonly runId: 
         {label} <RunTag runId={runId} />
       </p>
       <div className="printer" tabIndex={0} role="region" aria-label={`Line-printer plot, ${label.toLowerCase()}`}>
-        <pre>{text}</pre>
+        <pre>{printedName(text)}</pre>
       </div>
     </div>
   );

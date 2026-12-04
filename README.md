@@ -3,6 +3,8 @@
 Live app: <https://ghostflow-six-gamma.vercel.app> (60-second guided tour: <https://ghostflow-six-gamma.vercel.app/?judge=1>)
 
 
+**Should your team let AI agents write 40% of its pull requests?** On Grafana's history, Ghostflow's model shows the review queue 112 PRs longer by week 13, and shows that a test gate turns extra rework (+7.8 PRs) into less rework (-3.8 PRs) than the baseline. It compares choices before you make them; it does not predict the future.
+
 Ghostflow is an entry in the Kiroween 2026 hackathon (Resurrection category). It brings DYNAMO - the 1959 system-dynamics simulation language built at MIT by Phyllis Fox and Alexander Pugh for Jay Forrester's Industrial Dynamics group - back to life as a pure, deterministic TypeScript engine that runs in the browser and Node.
 
 It is built for an engineering manager (and tech leads or staff engineers sizing review capacity) deciding whether and how to roll out AI coding agents. Calibrated from a public GitHub repository's pull-request history, it lets you test policy changes ("What if agents write 40% of PRs, plus a test gate?") against a calibrated baseline and watch lead time, review queue, and ghost work (rework PRs returning after merge) respond. It compares scenarios; it is not a forecaster.

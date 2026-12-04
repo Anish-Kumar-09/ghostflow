@@ -1,3 +1,4 @@
+import { shortRunId } from './components/SourceTag.tsx';
 import type { Fact } from '@reality-twin/api/shared/explanation';
 
 /** The longest wait for either function (design, "Error Handling"). */
@@ -78,7 +79,10 @@ export async function postExplain(
   horizon: number,
   fetchFn: FetchFn = defaultFetch,
 ): Promise<ExplainReply | null> {
-  const body = await request(fetchFn, '/api/explain', postJson({ facts, horizon }));
+  // The function accepts run IDs of at most 40 characters and a 4 KB body. The model never reads run IDs (the page keeps the
+  // full ones for its notes), so the request carries the short form: full 64-character IDs made every real request a 400.
+  const sent = facts.map((fact) => ({ ...fact, runId: shortRunId(fact.runId) }));
+  const body = await request(fetchFn, '/api/explain', postJson({ facts: sent, horizon }));
   if (!isRecord(body) || typeof body.text !== 'string' || (body.source !== 'ai' && body.source !== 'template')) return null;
   return { source: body.source, text: body.text, ...(typeof body.reason === 'string' ? { reason: body.reason } : {}) };
 }

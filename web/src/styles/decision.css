@@ -1,0 +1,145 @@
+/* Styles for the decision-answer feature: ThreeTeams (start screen) and Answer (workspace). */
+
+/* Three teams section: placed between the Hero and the repo entry on the start screen. */
+.three-teams {
+  width: 100%;
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 1.75rem clamp(1rem, 4vw, 2.5rem) 0;
+}
+
+.three-teams-heading {
+  margin: 0 0 0.3rem;
+  font: 500 clamp(1.5rem, 2.6vw, 2rem)/1.2 var(--font-display);
+  color: var(--text);
+}
+
+.three-teams-lead {
+  margin: 0 0 1.1rem;
+  max-width: 70ch;
+  color: var(--text-soft);
+  font-size: 0.95rem;
+  line-height: 1.6;
+}
+
+.three-teams-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 0.75rem;
+}
+
+.team-card {
+  display: grid;
+  gap: 0.6rem;
+  padding: 1rem 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.team-card:hover {
+  border-color: var(--accent);
+}
+
+.team-card-name {
+  font: 600 0.9rem/1.3 var(--font-mono);
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.team-card-verdict {
+  font: 600 1.2rem/1.35 var(--font-body);
+  color: var(--accent);
+  margin: 0;
+}
+
+.team-card-metrics {
+  display: grid;
+  gap: 0.25rem;
+  margin: 0;
+}
+
+.team-card-metric {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.4rem;
+  align-items: baseline;
+}
+
+.team-card-metric-label {
+  color: var(--muted);
+  font: 0.82rem/1.4 var(--font-body);
+  white-space: nowrap;
+}
+
+.team-card-metric-value {
+  margin: 0;
+  color: var(--text);
+  font: 0.82rem/1.4 var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.team-card-run {
+  margin-top: 0.1rem;
+}
+
+.three-teams-footer {
+  max-width: none;
+  margin-top: 1rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-style: italic;
+  line-height: 1.5;
+}
+
+/* Answer panel: full width above ws-grid in the scenario panel. */
+.answer-panel {
+  margin-bottom: 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--accent);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.answer-empty {
+  margin: 0;
+  color: var(--muted);
+  font: 0.95rem/1.5 var(--font-body);
+}
+
+.answer-headline {
+  margin: 0 0 0.5rem;
+  font: 700 1.2rem/1.4 var(--font-body);
+  color: var(--text);
+}
+
+.answer-staffing {
+  margin: 0 0 0.6rem;
+  font: 600 1.05rem/1.5 var(--font-body);
+  color: var(--accent);
+}
+
+.answer-note {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.3rem 0.5rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.4;
+}
+
+@media (max-width: 479px) {
+  .three-teams-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .team-card-metric {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+}

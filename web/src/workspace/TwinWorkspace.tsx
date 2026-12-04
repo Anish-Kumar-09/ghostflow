@@ -12,6 +12,7 @@ import { DEFAULT_WEEKS } from '../twin/run-scenario.ts';
 import { useAiAvailable } from '../twin/use-ai-available.ts';
 import { useScenarioRuns } from '../twin/use-scenario-runs.ts';
 import { ActiveContext, type Active } from './active.ts';
+import { Answer } from './Answer.tsx';
 import { LiveProbes } from './LiveProbes.tsx';
 import { ProgramEditor } from './ProgramEditor.tsx';
 import { ResultTiles, gateEffect } from './ResultTiles.tsx';
@@ -143,6 +144,7 @@ export function TwinWorkspace({ twin, model, parameters, view, onView, onHome, a
               The engine could not run these values ({error}). The results below are from the last values that ran.
             </p>
           )}
+          {runs === null ? null : <Answer twin={twin} model={model} deferredOverrides={deferredOverrides} runs={runs} />}
           <div className="ws-grid">
             <div className="ws-col">
               <div className="ws-ask">

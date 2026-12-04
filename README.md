@@ -13,6 +13,18 @@ It is built for an engineering manager (and tech leads or staff engineers sizing
 
 ![The workspace for a calibrated team](docs/kiro/screens/resurrection-workspace-1440.png)
 
+## Same rule, three teams
+
+Let AI agents write 40% of pull requests and change nothing else. After 13 weeks the model gives three different answers:
+
+| Team | Review queue | Ghost work (fix-ups) | What it means |
+|---|---|---|---|
+| `grafana/grafana` | 726 → 846 PRs | 20 → 28 PRs | The review queue grows. About 32 more reviewers (390 instead of 358) hold it. |
+| `supabase/supabase` | 167 → 141 PRs | 1 → 1 PRs | Reviewers get ahead. |
+| `twentyhq/twenty` | 229 → 217 PRs | 41 → 76 PRs | Reviews keep up, but fix-up work piles up. |
+
+The start screen shows this comparison, and every twin opens with **The answer**: the review queue change and the number of reviewers that keeps it at its baseline length. Every number comes from an engine run in the browser and carries its run ID.
+
 ## Demo snapshot (`grafana/grafana`, week 13)
 
 Scenario: **Agents write 40% of PRs, plus a test gate** (`AGSHR=0.4`, `TESTGATE=1`) compared with the calibrated baseline:

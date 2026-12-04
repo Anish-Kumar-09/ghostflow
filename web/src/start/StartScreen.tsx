@@ -3,6 +3,7 @@ import type { HeroPlot, TwinRepo } from '../data/types.ts';
 import type { AppLocation } from '../router.ts';
 import { Hero } from './Hero.tsx';
 import { RepoEntry } from './RepoEntry.tsx';
+import { ThreeTeams } from './ThreeTeams.tsx';
 
 export interface StartScreenProps {
   readonly repos: readonly TwinRepo[];
@@ -22,12 +23,19 @@ export function heroRepo(repos: readonly TwinRepo[], hero: HeroPlot | null): Twi
   return (hero === null ? undefined : repos.find((repo) => repo.repo === hero.repo)) ?? repos[0];
 }
 
-/** The start screen: the Hero, then directly the repository entry. */
+/** The start screen: the Hero, then the Three Teams comparison, then the repository entry. */
 export function StartScreen({ repos, model, hero, navigate, eraYear, initialInput = '', entryInert = false }: StartScreenProps) {
   const twin = heroRepo(repos, hero);
   return (
     <div className="start">
       {twin === undefined ? null : <Hero twin={twin} model={model} plot={hero !== null && hero.repo === twin.repo ? hero : null} year={eraYear} />}
+      {entryInert ? (
+        <div inert>
+          <ThreeTeams repos={repos} model={model} navigate={navigate} />
+        </div>
+      ) : (
+        <ThreeTeams repos={repos} model={model} navigate={navigate} />
+      )}
       {entryInert ? (
         <div inert className="st-inert">
           <RepoEntry repos={repos} navigate={navigate} initialText={initialInput} />

@@ -99,14 +99,19 @@ describe('Hero (criteria 1.2 to 1.7)', () => {
 });
 
 describe('Repository entry (criteria 1.1, 2.1 to 2.4)', () => {
-  it('follows the Hero directly', () => {
+  it('the Three Teams section is placed between the Hero and the entry', () => {
     show();
-    expect(hero().nextElementSibling?.classList.contains('st-entry')).toBe(true);
+    // The Hero's next sibling is now the Three Teams section; the entry follows that.
+    expect(hero().nextElementSibling?.classList.contains('three-teams')).toBe(true);
+    const entry = document.querySelector('.st-entry');
+    expect(entry).not.toBeNull();
   });
 
   it('opens a preloaded twin from its card in one step', () => {
     const navigate = show();
-    fireEvent.click(screen.getByRole('link', { name: new RegExp(twin.repo) }));
+    // The repo name appears in both the ThreeTeams card and the RepoEntry list; use the st-repos list.
+    const repoList = document.querySelector('.st-repos') as HTMLElement;
+    fireEvent.click(repoList.querySelector('a') as HTMLElement);
     expect(navigate).toHaveBeenCalledTimes(1);
     expect(navigate).toHaveBeenCalledWith({ screen: 'twin', repo: twin.repo, view: 'scenario' });
   });

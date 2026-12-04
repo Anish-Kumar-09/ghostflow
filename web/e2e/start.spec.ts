@@ -24,10 +24,20 @@ test('reduced motion opens on 2026 at once', async ({ page }) => {
 
 test('the three repository cards open their twins', async ({ page }) => {
   await page.goto('/');
-  for (const repo of REPOS) await expect(page.getByRole('link', { name: new RegExp(repo) })).toBeVisible();
-  await page.getByRole('link', { name: new RegExp(REPO) }).click();
+  const cards = page.locator('.st-repos');
+  for (const repo of REPOS) await expect(cards.getByRole('link', { name: new RegExp(repo) })).toBeVisible();
+  await cards.getByRole('link', { name: new RegExp(REPO) }).click();
   await expect(page).toHaveURL(new RegExp(`/twin/${REPO}$`));
   await expect(page.getByRole('heading', { level: 1, name: REPO })).toBeVisible();
+});
+
+test('the three-teams cards open their twins without reloading the page', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => Object.assign(window, { stayed: true }));
+  await page.locator('.three-teams').getByRole('link', { name: new RegExp(REPO) }).click();
+  await expect(page).toHaveURL(new RegExp(`/twin/${REPO}$`));
+  await expect(page.locator('.answer-panel')).toContainText('Review queue:');
+  expect(await page.evaluate(() => (window as unknown as { stayed?: boolean }).stayed)).toBe(true);
 });
 
 test('a malformed repository is refused on the page, with no request', async ({ page }) => {

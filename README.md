@@ -93,14 +93,14 @@ Ghostflow was planned and mostly built with Kiro. The table below lists only the
 
 | Feature | Path | Effect |
 |---|---|---|
-| Specs | `.kiro/specs/` (`dynamo-interpreter`, `twin-core`, `twin-app`, `resurrection-ui`, `pick-repos-zero-count`, `fetch-502`, `backtest-v2`) | Four feature specs and three bugfix specs defined requirements, designs, and tracked task checklists across engine, ingest, UI, and calibration fixes. |
+| Specs | `.kiro/specs/` (`dynamo-interpreter`, `twin-core`, `twin-app`, `resurrection-ui`, `decision-answer`, `pick-repos-zero-count`, `fetch-502`, `backtest-v2`) | Five feature specs and three bugfix specs defined requirements, designs, and tracked task checklists across engine, ingest, UI, and calibration fixes. |
 | Steering | `.kiro/steering/` (`product.md`, `simulation-contract.md`, `structure.md`, `tech.md`, `dynamo-models.md`, `github-data.md`) | Always-on and file-matched rules enforced engine ownership of numbers, determinism, DYNAMO syntax, and honest backtesting. |
 | Hooks | `.kiro/hooks/` (`engine-tests.json`, `protect-fixtures.json`, `task-gate.json`, `evidence-log.json`), `scripts/hooks/` | Ran engine tests on save, blocked agent writes under `engine/fixtures/` (exit 2), gated spec tasks with `npm run verify`, and configured stop logging. |
 | Skills | `.kiro/skills/write-dyn-model/SKILL.md`, `.kiro/skills/calibrate-repo/SKILL.md` | Standardized `.dyn` model authoring (`model:check`, equilibrium, shock checks) and repo calibration/verdict reporting. |
 | Custom agent | `.kiro/agents/model-reviewer.json` | Read-only reviewer with a shell allowlist (`model:check`, `test`, `verify`, `git diff/log/status`) that audited units, guarded drains, and calibration honesty. |
 | MCP | `.kiro/settings/mcp.json`, `mcp/src/server.ts`, `mcp/src/tools.ts` | Registered the local stdio server `reality-twin` (`list_repos`, `simulate`, `calibrate`, `compare`) so Kiro could run scenarios with run IDs. |
-| CLI | `docs/kiro/brief-01-scaffold.md`, `docs/kiro/brief-10-mcp-register.md` | Used for headless scaffolding of the monorepo and hooks, and for registering and verifying the MCP server. |
-| Crew | `docs/kiro/brief-08-run-twin-core.md`, `docs/kiro/runs/` (`twin-core-*`, `twin-app-*`) | Executed bounded batches of `twin-core` and `twin-app` spec tasks sequentially, verifying each subtask with `npm run verify`. |
+| CLI | `kiro-cli chat --no-interactive` | Headless runs for the scaffold, MCP registration, resurrection-ui task batches, the backtest bugfix and `model-reviewer` reviews. |
+| Crew | `twin-core` and `twin-app` task lists | Executed bounded batches of `twin-core` and `twin-app` spec tasks sequentially, verifying each subtask with `npm run verify`. |
 | Property-based tests | 15 `*.property.test.ts` files across `engine/`, `ingest/`, `api/`, `web/` | `fast-check` suites tested parse round-trips, evaluation order, unit balance, conservation, determinism, guarded drains, calibration, snapshots, and scenario parity. |
 
 ## License

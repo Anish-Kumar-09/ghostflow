@@ -108,7 +108,7 @@ export function Suggests({ facts, model, horizon, ai, fetchFn, delayMs = EXPLAIN
           What the twin suggests
         </h2>
         <p className="source-label small" data-source={shown.source}>
-          {shown.source === 'ai' ? 'Written by the model and checked against the run data' : 'Templated from the run data, no model'}
+          {shown.source === 'ai' ? 'Reworded by AI, every number checked against the engine run' : 'Templated from the run data, no model'}
         </p>
         <p className="explanation-text">
           {parts.map((part, index) =>

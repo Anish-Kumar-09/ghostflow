@@ -1,7 +1,7 @@
 import type { CheckedModel } from '@reality-twin/engine';
 import { compare, type Comparison } from '@reality-twin/ingest/src/scenarios/compare.ts';
 import type { TwinRepo } from '../data/types.ts';
-import { fixed1, fixed2, signed1 } from '../format.ts';
+import { fixed1, fixed2, prs, signed1, signedPrs } from '../format.ts';
 import { SourceTag } from '../components/SourceTag.tsx';
 import { FACT_WEEK, type GateEffect } from '../twin/facts.ts';
 import { readAt } from '../twin/read-run.ts';
@@ -66,9 +66,9 @@ export function ResultTiles({ runs, comparison, gate }: ResultTilesProps) {
       <div className="tile">
         <h3 className="lbl">Review queue</h3>
         <p className="tile-value">
-          {signed1(deltaOf(comparison, 'REVQ'))} <span className="tile-unit">PRs</span>
+          {signedPrs(deltaOf(comparison, 'REVQ'))} <span className="tile-unit">PRs</span>
         </p>
-        <p className="tile-line">{between('REVQ', 'PRs')}</p>
+        <p className="tile-line">{between('REVQ', 'PRs', prs)}</p>
         <p className="tile-src">
           <SourceTag source={{ kind: 'run', runId: ids, variable: 'REVQ', week: FACT_WEEK }} />
         </p>
@@ -79,15 +79,15 @@ export function ResultTiles({ runs, comparison, gate }: ResultTilesProps) {
         </h3>
         <p className="tile-value">
           {gate === null ? (
-            signed1(deltaOf(comparison, 'GHOST'))
+            signedPrs(deltaOf(comparison, 'GHOST'))
           ) : (
             <>
-              {signed1(gate.off.delta)} <span className="tile-to">{'\u2192'}</span> {signed1(gate.on.delta)}
+              {signedPrs(gate.off.delta)} <span className="tile-to">{'\u2192'}</span> {signedPrs(gate.on.delta)}
             </>
           )}{' '}
           <span className="tile-unit">PRs</span>
         </p>
-        <p className="tile-line">{gate === null ? between('GHOST', 'PRs') : 'without the test gate \u2192 with the test gate on'}</p>
+        <p className="tile-line">{gate === null ? between('GHOST', 'PRs', prs) : 'without the test gate \u2192 with the test gate on'}</p>
         <p className="tile-src">
           {gate === null ? (
             <SourceTag source={{ kind: 'run', runId: ids, variable: 'GHOST', week: FACT_WEEK }} />

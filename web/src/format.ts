@@ -15,6 +15,12 @@ export function fixed2(value: number): string {
 }
 
 /** A change with its sign, one decimal, and never "-0.0". */
+/** A signed PR count: whole PRs once the size reaches 10, one decimal below that. */
+export function signedPrs(value: number): string {
+  if (Math.abs(value) < 0.05) return '0.0';
+  return `${value > 0 ? '+' : '-'}${prs(Math.abs(value))}`;
+}
+
 export function signed1(value: number): string {
   if (Math.abs(value) < 0.05) return '0.0';
   return `${value > 0 ? '+' : '-'}${Math.abs(value).toFixed(1)}`;

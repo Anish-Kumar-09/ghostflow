@@ -62,7 +62,8 @@ export function Answer({ twin, model, deferredOverrides, runs }: AnswerProps) {
   if (reviewers === null) {
     staffingText = 'No reviewer count in range keeps the queue down.';
   } else if (reviewers.extra > 0) {
-    staffingText = `To keep the review queue as short as it would be without this change, you need about ${reviewers.extra} more reviewer${reviewers.extra === 1 ? '' : 's'} (${reviewers.needed} instead of ${reviewers.current}).`;
+    const percent = Math.round((reviewers.extra / reviewers.current) * 100);
+    staffingText = `To keep the review queue as short as it would be without this change, you need about ${percent}% more review capacity: about ${reviewers.extra} more reviewer${reviewers.extra === 1 ? '' : 's'} (${reviewers.needed} instead of ${reviewers.current}).`;
     runId = reviewers.runId;
   } else {
     staffingText = 'No extra reviewers needed: the review queue is no longer than it would be without this change.';

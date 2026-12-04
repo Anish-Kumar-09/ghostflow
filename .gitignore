@@ -12,3 +12,11 @@ dist-types/
 test-results/
 playwright-report/
 docs/kiro/log.md
+
+# Local drafts, never published
+docs/submission/
+docs/kiro/runs/
+docs/kiro/brief-*
+docs/kiro/prompt-*
+docs/kiro/log.md
+docs/PLAN.md

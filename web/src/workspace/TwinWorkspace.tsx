@@ -173,9 +173,10 @@ export function TwinWorkspace({ twin, model, parameters, view, onView, onHome, a
                 />
               </div>
               {runs === null ? null : (
-                <div className="ws-probes">
+                <details className="ws-probes">
+                  <summary>Live probes: four inside values of the model, baseline to scenario</summary>
                   <LiveProbes cards={cards} baseline={runs.baseline} scenario={runs.scenario} />
-                </div>
+                </details>
               )}
             </div>
             {runs === null || comparison === null ? (

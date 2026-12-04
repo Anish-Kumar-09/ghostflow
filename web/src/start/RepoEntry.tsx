@@ -77,7 +77,7 @@ export function RepoEntry({
           );
         })}
       </ul>
-      <form className="st-paste" onSubmit={submit} noValidate>
+      <form id="paste-repo" className="st-paste" onSubmit={submit} noValidate>
         <label htmlFor={id} className="lbl">
           Paste any public repo (org/repo)
         </label>

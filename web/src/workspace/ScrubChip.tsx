@@ -115,6 +115,8 @@ export function ScrubChip({ spec, value, range, onChange }: ScrubChipProps) {
     if (active === null || active.pointerId !== event.pointerId) return;
     drag.current = null;
     event.currentTarget.releasePointerCapture?.(event.pointerId);
+    // A finger cannot double-click and finds a sideways drag inside a line of code fiddly: a tap opens the typed entry.
+    if (event.pointerType === 'touch' && !active.moved) open();
   };
 
   if (editing) {
@@ -173,6 +175,7 @@ export function ScrubChip({ spec, value, range, onChange }: ScrubChipProps) {
       data-lever={spec.name}
       data-switch={switchLike ? 'true' : undefined}
       aria-label={nameOf(spec)}
+      title={switchLike ? 'Click to switch' : 'Drag sideways, use the arrow keys, or double-click to type'}
       aria-valuemin={ends.min}
       aria-valuemax={ends.max}
       aria-valuenow={value}

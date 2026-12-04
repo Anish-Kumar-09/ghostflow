@@ -2,7 +2,7 @@
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { fixtureData, fixtureModel, fixtureTwin, twoRepoData } from '../app.testutil.ts';
-import { fixed1 } from '../format.ts';
+import { fixed1, prs } from '../format.ts';
 import { FACT_WEEK } from '../twin/facts.ts';
 import { outlook, verdictSentence } from '../twin/decision.ts';
 import { ThreeTeams } from './ThreeTeams.tsx';
@@ -43,7 +43,7 @@ describe('ThreeTeams (requirement 2.1–2.6)', () => {
   it('shows baseline → scenario with units for each metric (requirement 2.3)', () => {
     render(<ThreeTeams repos={data.repos} model={model} navigate={() => undefined} />);
     const o = outlook(twin, model, 0.4);
-    const revqText = `${fixed1(o.values.REVQ.baseline)} → ${fixed1(o.values.REVQ.scenario)} PRs`;
+    const revqText = `${prs(o.values.REVQ.baseline)} → ${prs(o.values.REVQ.scenario)} PRs`;
     expect(document.body.textContent).toContain(revqText);
   });
 

@@ -4,6 +4,8 @@ import type { HeroPlot, TwinRepo } from '../data/types.ts';
 import { RunId } from '../components/SourceTag.tsx';
 import { deckOf } from '../twin/deck.ts';
 import { printedName } from '../twin/printed-name.ts';
+import { readAt } from '../twin/read-run.ts';
+import { shortValue } from '../format.ts';
 import { DEFAULT_WEEKS, runScenario } from '../twin/run-scenario.ts';
 import { usePrefersReducedMotion } from '../twin/use-reduced-motion.ts';
 import { StockFlow } from '../workspace/StockFlow.tsx';
@@ -15,6 +17,14 @@ import { heroCards, STACKED, tokenLines, tokenPath, WIDE, type HeroLayout } from
 export const INTRO_MS = 2400;
 
 const WIDE_QUERY = '(min-width: 960px)';
+
+/** On a phone the diagram's text is too small to read, so its four boxes are repeated below it in large type. */
+const PHONE_BOXES = [
+  ['BACKLOG', 'waiting for review'],
+  ['REVIEW', 'in review'],
+  ['MERGED', 'merged in 13 weeks'],
+  ['GHOST', 'ghost work, coming back as fixes'],
+] as const;
 
 function subscribeWide(onChange: () => void): () => void {
   if (typeof window.matchMedia !== 'function') return () => undefined;
@@ -102,6 +112,19 @@ export function Hero({ twin, model, plot, year: controlled }: HeroProps) {
           <p className="st-question">
             If AI agents write 40% of your pull requests, does your review queue grow or shrink?{' '}
             <a href="#three-teams-heading">See three real teams</a>
+            {' or '}
+            <a
+              href="#paste-repo"
+              onClick={(event) => {
+                const input = document.querySelector<HTMLInputElement>('#paste-repo input');
+                if (input === null) return;
+                event.preventDefault();
+                input.scrollIntoView({ block: 'center' });
+                input.focus({ preventScroll: true });
+              }}
+            >
+              try your own repo
+            </a>
           </p>
         </div>
         <p className="st-now">
@@ -138,6 +161,18 @@ export function Hero({ twin, model, plot, year: controlled }: HeroProps) {
           <StockFlow baseline={baseline} scenario={baseline} mode="hero" />
         </div>
       </div>
+
+      {wide ? null : (
+        <ul className="st-phone-flow" aria-label={`The same diagram in large type: baseline at week ${DEFAULT_WEEKS}`}>
+          {PHONE_BOXES.map(([name, label]) => (
+            <li key={name} className={name === 'GHOST' ? 'is-ghost' : undefined}>
+              <span className="st-phone-name">{name}</span>
+              <span className="st-phone-value">{shortValue(readAt(baseline, name, DEFAULT_WEEKS))}</span>
+              <span className="st-phone-label">{label}</span>
+            </li>
+          ))}
+        </ul>
+      )}
 
       <div className="st-era">
         <label htmlFor={sliderId} className="visually-hidden">

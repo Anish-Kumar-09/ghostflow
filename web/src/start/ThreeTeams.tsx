@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import type { CheckedModel } from '@reality-twin/engine';
 import { RunId } from '../components/SourceTag.tsx';
 import type { TwinRepo } from '../data/types.ts';
-import { fixed1 } from '../format.ts';
+import { fixed1, prs } from '../format.ts';
 import { hrefOf, type AppLocation } from '../router.ts';
 import { plainClick } from './RepoEntry.tsx';
 import { FACT_WEEK } from '../twin/facts.ts';
@@ -24,7 +24,8 @@ interface TeamCardProps {
 }
 
 function formatMetric(baseline: number, scenario: number, unit: string): string {
-  return `${fixed1(baseline)} → ${fixed1(scenario)} ${unit}`;
+  const show = unit === 'PRs' ? prs : fixed1;
+  return `${show(baseline)} → ${show(scenario)} ${unit}`;
 }
 
 /** One preloaded repo card in the three teams grid. */

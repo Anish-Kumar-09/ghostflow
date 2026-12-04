@@ -20,6 +20,11 @@ export function signed1(value: number): string {
   return `${value > 0 ? '+' : '-'}${Math.abs(value).toFixed(1)}`;
 }
 
+/** A count of PRs: whole with separators from 10 up (a rough model should not look exact), one decimal below. */
+export function prs(value: number): string {
+  return Math.abs(value) < 10 ? fixed1(value) : Math.round(value).toLocaleString('en-US');
+}
+
 /** A fraction as a whole percent. */
 export function wholePercent(fraction: number): string {
   const percent = fraction * 100;

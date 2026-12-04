@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import type { CheckedModel } from '@reality-twin/engine';
 import { RunId } from '../components/SourceTag.tsx';
 import type { TwinRepo } from '../data/types.ts';
-import { fixed1 } from '../format.ts';
+import { prs } from '../format.ts';
 import { FACT_WEEK } from '../twin/facts.ts';
 import { reviewersToHold } from '../twin/decision.ts';
 import { readAt } from '../twin/read-run.ts';
@@ -72,7 +72,7 @@ export function Answer({ twin, model, deferredOverrides, runs }: AnswerProps) {
   return (
     <section className="answer-panel" aria-label="Decision answer">
       <p className="answer-headline">
-        Review queue: {fixed1(baselineRevq)} to {fixed1(scenarioRevq)} PRs by week {FACT_WEEK}.
+        Review queue: {prs(baselineRevq)} to {prs(scenarioRevq)} PRs by week {FACT_WEEK}.
       </p>
       <p className="answer-staffing">{staffingText}</p>
       <p className="answer-note">

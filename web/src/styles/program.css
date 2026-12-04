@@ -20,10 +20,29 @@
   user-select: none;
 }
 
+.scrub-chip:not([data-switch='true'])::before {
+  content: '◂' / '';
+  margin-right: 0.3em;
+  opacity: 0.8;
+}
+
 .scrub-chip:not([data-switch='true'])::after {
-  content: '↔' / '';
-  margin-left: 0.35em;
-  opacity: 0.75;
+  content: '▸' / '';
+  margin-left: 0.3em;
+  opacity: 0.8;
+}
+
+/* Twice on arrival, the chips nudge sideways: a hint that they move. Never with reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .scrub-chip:not([data-switch='true']) {
+    animation: scrub-hint 0.9s ease-in-out 0.8s 2;
+  }
+}
+
+@keyframes scrub-hint {
+  0%, 100% { transform: translateX(0); }
+  30% { transform: translateX(-3px); }
+  70% { transform: translateX(3px); }
 }
 
 .scrub-chip[data-switch='true'] {

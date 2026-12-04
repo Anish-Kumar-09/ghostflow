@@ -348,3 +348,47 @@
 .is-stacked .punch-card-label {
   display: none;
 }
+
+/* Phones: the diagram's four boxes again, in type that can be read at 375 px. */
+.st-phone-flow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.st-phone-flow li {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.6rem 0.75rem;
+  border: 1px solid var(--type-l);
+  border-radius: 8px;
+  background: var(--surface);
+}
+
+.st-phone-flow li.is-ghost {
+  border-color: var(--ghost);
+}
+
+.st-phone-name {
+  color: var(--type-l);
+  font: 600 0.75rem/1.2 var(--font-mono);
+  letter-spacing: 0.06em;
+}
+
+.st-phone-flow li.is-ghost .st-phone-name {
+  color: var(--ghost);
+}
+
+.st-phone-value {
+  color: var(--text);
+  font: 600 1.35rem/1.2 var(--font-mono);
+}
+
+.st-phone-label {
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.3;
+}

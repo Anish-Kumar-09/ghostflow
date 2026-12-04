@@ -533,3 +533,18 @@
   font-size: 1.08rem;
   line-height: 1.65;
 }
+
+/* The live probes are folded away at first, so the answer, cards and diagram have room. */
+details.ws-probes > summary {
+  padding: 0.6rem 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text-soft);
+  font: 500 0.85rem/1.4 var(--font-body);
+  cursor: pointer;
+}
+
+details.ws-probes[open] > summary {
+  margin-bottom: 0.5rem;
+}

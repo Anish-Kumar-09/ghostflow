@@ -2,7 +2,7 @@
 import { cleanup, render } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { fixtureModel, fixtureTwin } from '../app.testutil.ts';
-import { fixed1 } from '../format.ts';
+import { fixed1, prs } from '../format.ts';
 import { readAt } from '../twin/read-run.ts';
 import { FACT_WEEK } from '../twin/facts.ts';
 import { outlook, reviewersToHold } from '../twin/decision.ts';
@@ -38,8 +38,8 @@ describe('Answer panel (requirements 3.1–3.8)', () => {
     show({ AGSHR: 0.5 });
     const o = outlook(twin, model, 0.5);
     const headline = document.querySelector('.answer-headline')?.textContent ?? '';
-    expect(headline).toContain(fixed1(o.values.REVQ.baseline));
-    expect(headline).toContain(fixed1(o.values.REVQ.scenario));
+    expect(headline).toContain(prs(o.values.REVQ.baseline));
+    expect(headline).toContain(prs(o.values.REVQ.scenario));
   });
 
   it('shows extra reviewers message when extra > 0 (requirement 3.3)', () => {
@@ -124,6 +124,6 @@ describe('Answer panel reads the same runs as the tiles', () => {
     show(overrides);
     const runs = runScenario(twin, model, overrides);
     const headline = document.querySelector('.answer-headline')?.textContent ?? '';
-    expect(headline).toContain(fixed1(readAt(runs.scenario, 'REVQ', FACT_WEEK)));
+    expect(headline).toContain(prs(readAt(runs.scenario, 'REVQ', FACT_WEEK)));
   });
 });

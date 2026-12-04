@@ -3,11 +3,11 @@
 Live app: <https://ghostflow-six-gamma.vercel.app> (60-second guided tour: <https://ghostflow-six-gamma.vercel.app/?judge=1>)
 
 
-**Should your team let AI agents write 40% of its pull requests?** On Grafana's history, Ghostflow's model shows the review queue 112 PRs longer by week 13, and shows that a test gate turns extra rework (+7.8 PRs) into less rework (-3.8 PRs) than the baseline. It compares choices before you make them; it does not predict the future.
+**If AI agents write 90% of your pull requests, does your review queue grow or shrink?** On Grafana's history, Ghostflow's model shows the review queue growing from 727 to 999 PRs by week 13, and that about 25% more review capacity (89 more reviewers) holds it. On Supabase the same rule shrinks the queue. It compares choices before you make them; it does not predict the future.
 
 Ghostflow is an entry in the Kiroween 2026 hackathon (Resurrection category). It brings DYNAMO - the 1959 system-dynamics simulation language built at MIT by Phyllis Fox and Alexander Pugh for Jay Forrester's Industrial Dynamics group - back to life as a pure, deterministic TypeScript engine that runs in the browser and Node.
 
-It is built for an engineering manager (and tech leads or staff engineers sizing review capacity) deciding whether and how to roll out AI coding agents. Calibrated from a public GitHub repository's pull-request history, it lets you test policy changes ("What if agents write 40% of PRs, plus a test gate?") against a calibrated baseline and watch lead time, review queue, and ghost work (rework PRs returning after merge) respond. It compares scenarios; it is not a forecaster.
+It is built for an engineering manager (and tech leads or staff engineers sizing review capacity) deciding whether and how to roll out AI coding agents. Calibrated from a public GitHub repository's pull-request history, it lets you test policy changes ("What if agents write 90% of PRs?", or "40% of PRs, plus a test gate?") against a calibrated baseline and watch lead time, review queue, and ghost work (rework PRs returning after merge) respond. It compares scenarios; it is not a forecaster.
 
 ![The start screen: 1959 cards feed a live 2026 pipeline](docs/kiro/screens/resurrection-start-1440.png)
 
@@ -28,9 +28,9 @@ more than the size. The start screen shows this comparison, and every twin opens
 queue change and the number of reviewers that keeps it at its baseline length. Every number comes from an engine run in
 the browser and carries its run ID.
 
-## Demo snapshot (`grafana/grafana`, week 13)
+## A milder rule (`grafana/grafana`, week 13)
 
-Scenario: **Agents write 40% of PRs, plus a test gate** (`AGSHR=0.4`, `TESTGATE=1`) compared with the calibrated baseline:
+The app also has presets closer to today. Scenario: **Agents write 40% of PRs, plus a test gate** (`AGSHR=0.4`, `TESTGATE=1`) compared with the calibrated baseline:
 
 - Review queue (`REVQ`): **+112 PRs**
 - Lead time (`LEADTM`): **+1.0 weeks**

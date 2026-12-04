@@ -1,5 +1,12 @@
 # Requirements Document
 
+
+## Change after build (2026-12-05)
+
+The paste-a-repo lookup no longer refuses repositories over the PR cap with `too-busy`. After a judge-style review, a busy
+repository is read as a fair sample: 15 PRs from every week through GitHub search, each standing for the others of its
+week, capped at 12,000 PRs (`ingest/src/github/fetch-sampled.ts`). Where a criterion below names the cap or `too-busy`,
+read this instead.
 ## Introduction
 
 `resurrection-ui` redesigns the Reality Twin app as two screens in which the 1959 DYNAMO program is the working interface, and lets a manager twin any public GitHub repository.

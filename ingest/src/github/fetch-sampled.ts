@@ -10,7 +10,7 @@ export const SAMPLE_PER_WEEK = 15;
 /** The most PRs a sampled twin stands for, so calibration fits inside the function's time limit. */
 export const SAMPLE_MAX_EXPANDED = 12_000;
 /** Weeks asked in one GraphQL request (one aliased `search` per week). Requests run at the same time. */
-export const SAMPLE_WEEKS_PER_REQUEST = 7;
+export const SAMPLE_WEEKS_PER_REQUEST = 3;
 
 const PR_FIELDS = `number title body createdAt mergedAt closedAt additions deletions changedFiles
 author { login __typename } labels(first: 10) { nodes { name } } reviews(first: 1) { nodes { submittedAt } }`;

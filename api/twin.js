@@ -5169,7 +5169,7 @@ async function fetchSampled(owner, name, sinceMonths = 9, asOf = (/* @__PURE__ *
 	};
 	const weeks = sampleWeeks(asOf, sinceMonths);
 	const batches = [];
-	for (let i = 0; i < weeks.length; i += 7) batches.push(weeks.slice(i, i + 7));
+	for (let i = 0; i < weeks.length; i += 3) batches.push(weeks.slice(i, i + 3));
 	const answers = await Promise.all(batches.map((batch) => postGraphQL(sampleQuery(owner, name, batch, perWeek), {}, deps)));
 	const cutoffMs = dateMs(windowStartFor(asOf, sinceMonths)) - 30 * DAY_MS;
 	const endMs = dateMs(asOf) + DAY_MS;

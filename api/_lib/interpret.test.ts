@@ -139,3 +139,11 @@ describe('interpretReply', () => {
     expect(interpretReply('{"overrides": {}}')).toMatchObject({ understood: 'No change to the levers was understood.' });
   });
 });
+
+describe('interpretReply rounding', () => {
+  it('keeps two decimals, so a third reads 0.33', () => {
+    const result = interpretReply('{"overrides":{"PRCAP":0.3333333333333333,"AGSHR":0.5}}');
+    expect(result).toMatchObject({ status: 'ok', overrides: { PRCAP: 0.33, AGSHR: 0.5 } });
+    if (result.status === 'ok') expect(result.understood).toContain('0.33.');
+  });
+});

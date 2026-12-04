@@ -77,7 +77,7 @@ export function interpretReply(reply: string): InterpretResult {
   const rejected: Rejected[] = [];
   for (const [name, value] of Object.entries(proposed)) {
     const reason = reasonFor(name, value);
-    if (reason === null) overrides[name] = value as number;
+    if (reason === null) overrides[name] = Math.round((value as number) * 100) / 100; // a third reads 0.33, not 0.3333333333333333
     else if (rejected.length < MAX_REJECTED) rejected.push({ name: name.slice(0, MAX_NAME_CHARS), reason });
   }
   const unrecognised = Array.isArray(parsed.unrecognised) ? parsed.unrecognised : [];

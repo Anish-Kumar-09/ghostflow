@@ -24,6 +24,8 @@ export interface RepoSummary {
   readonly reworkPrCount: number;
   /** Set when the twin was calibrated on a sample of a busy repository: GitHub's count of all PRs the sample stands for. */
   readonly sampledFrom?: number;
+  /** With `sampledFrom`: the distinct PRs actually read. */
+  readonly sampleRead?: number;
   readonly calibration: Calibration;
   readonly presets: readonly PresetDef[];
 }

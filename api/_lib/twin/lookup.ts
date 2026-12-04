@@ -99,11 +99,13 @@ export async function lookup(owner: string, name: string, deps: LookupDeps): Pro
   const sampled = checked.prCount > LIMITS.maxPrs;
   let records;
   let sampledFrom: number | undefined;
+  let sampleRead = 0;
   try {
     if (sampled) {
       const sample = await fetchSampled(fullOwner, fullName, SINCE_MONTHS, asOf, options);
       records = sample.records;
       sampledFrom = sample.totalCount;
+      sampleRead = sample.readCount;
     } else {
       records = await fetchRepo(fullOwner, fullName, SINCE_MONTHS, asOf, options);
     }
@@ -118,7 +120,7 @@ export async function lookup(owner: string, name: string, deps: LookupDeps): Pro
   const pool = deps.pool().filter((other) => other.repo.toLowerCase() !== repo.toLowerCase());
   const calibration = calibrate(snapshot, deps.grid === undefined ? { pool } : { pool, grid: deps.grid });
   const base = summarizeRepo(snapshot, calibration);
-  const summary = sampledFrom === undefined ? base : { ...base, sampledFrom };
+  const summary = sampledFrom === undefined ? base : { ...base, sampledFrom, sampleRead };
   return {
     status: 'ok',
     summary,

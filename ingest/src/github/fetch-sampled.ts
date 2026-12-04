@@ -7,6 +7,8 @@ import { parsePr, type RawPr } from './parse-pr.ts';
 
 /** PRs read per week when a repository is too busy to read in full. 15 a week over 43 weeks is at most 645 PRs. */
 export const SAMPLE_PER_WEEK = 15;
+/** The most PRs a sampled twin stands for, so calibration fits inside the function's time limit. */
+export const SAMPLE_MAX_EXPANDED = 12_000;
 /** Weeks asked in one GraphQL request (one aliased `search` per week). Requests run at the same time. */
 export const SAMPLE_WEEKS_PER_REQUEST = 7;
 
@@ -14,8 +16,13 @@ const PR_FIELDS = `number title body createdAt mergedAt closedAt additions delet
 author { login __typename } labels(first: 10) { nodes { name } } reviews(first: 1) { nodes { submittedAt } }`;
 
 export interface SampledFetch {
-  /** The sampled PRs, newest number first. */
+  /**
+   * The sampled PRs, each repeated so that a week's copies add up to GitHub's count of that week (scaled down to
+   * SAMPLE_MAX_EXPANDED in all). Copies get new numbers; the first copy keeps the real one. Newest number first.
+   */
   readonly records: PrRecord[];
+  /** Distinct PRs actually read. */
+  readonly readCount: number;
   /** Every PR GitHub counts in the same weeks: what the sample stands for. */
   readonly totalCount: number;
   readonly perWeek: number;
@@ -84,6 +91,7 @@ export async function fetchSampled(
   const cutoffMs = dateMs(windowStartFor(asOf, sinceMonths)) - LEAD_IN_DAYS * DAY_MS;
   const endMs = dateMs(asOf) + DAY_MS;
   const byNumber = new Map<number, PrRecord>();
+  const weeksRead: { count: number; records: PrRecord[] }[] = [];
   let totalCount = 0;
   answers.forEach((json, batchIndex) => {
     const data = (json as { data?: Record<string, SearchResult | null> } | null)?.data;
@@ -93,14 +101,29 @@ export async function fetchSampled(
       const result = data[`w${index}`];
       if (result === null || result === undefined) throw new Error(`GitHub search gave no answer for ${owner}/${name}.`);
       totalCount += result.issueCount;
+      const week: PrRecord[] = [];
       for (const node of result.nodes) {
         if (!('number' in node)) continue;
         const raw = node as RawPr;
         const createdMs = Date.parse(raw.createdAt);
         if (createdMs < cutoffMs || createdMs >= endMs || byNumber.has(raw.number)) continue;
-        byNumber.set(raw.number, parsePr(raw, config));
+        const record = parsePr(raw, config);
+        byNumber.set(raw.number, record);
+        week.push(record);
       }
+      weeksRead.push({ count: result.issueCount, records: week });
     });
   });
-  return { records: [...byNumber.values()].sort((a, b) => b.number - a.number), totalCount, perWeek };
+  const scale = Math.min(1, SAMPLE_MAX_EXPANDED / Math.max(1, totalCount));
+  const expanded: PrRecord[] = [];
+  for (const week of weeksRead) {
+    const n = week.records.length;
+    if (n === 0) continue;
+    const target = Math.max(n, Math.round(week.count * scale));
+    week.records.forEach((record, index) => {
+      const copies = Math.floor(target / n) + (index < target % n ? 1 : 0);
+      for (let copy = 0; copy < copies; copy++) expanded.push(copy === 0 ? record : { ...record, number: record.number * 1000 + copy });
+    });
+  }
+  return { records: expanded.sort((a, b) => b.number - a.number), readCount: byNumber.size, totalCount, perWeek };
 }

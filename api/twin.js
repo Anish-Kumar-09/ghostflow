@@ -5129,6 +5129,8 @@ function summarizeRepo(snapshot, calibration) {
 		}))
 	};
 }
+/** The most PRs a sampled twin stands for, so calibration fits inside the function's time limit. */
+const SAMPLE_MAX_EXPANDED = 12e3;
 const PR_FIELDS = `number title body createdAt mergedAt closedAt additions deletions changedFiles
 author { login __typename } labels(first: 10) { nodes { name } } reviews(first: 1) { nodes { submittedAt } }`;
 function isoDay(ms) {
@@ -5172,6 +5174,7 @@ async function fetchSampled(owner, name, sinceMonths = 9, asOf = (/* @__PURE__ *
 	const cutoffMs = dateMs(windowStartFor(asOf, sinceMonths)) - 30 * DAY_MS;
 	const endMs = dateMs(asOf) + DAY_MS;
 	const byNumber = /* @__PURE__ */ new Map();
+	const weeksRead = [];
 	let totalCount = 0;
 	answers.forEach((json, batchIndex) => {
 		const data = json?.data;
@@ -5181,17 +5184,39 @@ async function fetchSampled(owner, name, sinceMonths = 9, asOf = (/* @__PURE__ *
 			const result = data[`w${index}`];
 			if (result === null || result === void 0) throw new Error(`GitHub search gave no answer for ${owner}/${name}.`);
 			totalCount += result.issueCount;
+			const week = [];
 			for (const node of result.nodes) {
 				if (!("number" in node)) continue;
 				const raw = node;
 				const createdMs = Date.parse(raw.createdAt);
 				if (createdMs < cutoffMs || createdMs >= endMs || byNumber.has(raw.number)) continue;
-				byNumber.set(raw.number, parsePr(raw, config));
+				const record = parsePr(raw, config);
+				byNumber.set(raw.number, record);
+				week.push(record);
 			}
+			weeksRead.push({
+				count: result.issueCount,
+				records: week
+			});
 		});
 	});
+	const scale = Math.min(1, SAMPLE_MAX_EXPANDED / Math.max(1, totalCount));
+	const expanded = [];
+	for (const week of weeksRead) {
+		const n = week.records.length;
+		if (n === 0) continue;
+		const target = Math.max(n, Math.round(week.count * scale));
+		week.records.forEach((record, index) => {
+			const copies = Math.floor(target / n) + (index < target % n ? 1 : 0);
+			for (let copy = 0; copy < copies; copy++) expanded.push(copy === 0 ? record : {
+				...record,
+				number: record.number * 1e3 + copy
+			});
+		});
+	}
 	return {
-		records: [...byNumber.values()].sort((a, b) => b.number - a.number),
+		records: expanded.sort((a, b) => b.number - a.number),
+		readCount: byNumber.size,
 		totalCount,
 		perWeek
 	};
@@ -5325,11 +5350,13 @@ async function lookup(owner, name, deps) {
 	const sampled = checked.prCount > LIMITS.maxPrs;
 	let records;
 	let sampledFrom;
+	let sampleRead = 0;
 	try {
 		if (sampled) {
 			const sample = await fetchSampled(fullOwner, fullName, 9, asOf, options);
 			records = sample.records;
 			sampledFrom = sample.totalCount;
+			sampleRead = sample.readCount;
 		} else records = await fetchRepo(fullOwner, fullName, 9, asOf, options);
 	} catch (error) {
 		throw codeOfFetchError(error);
@@ -5349,7 +5376,8 @@ async function lookup(owner, name, deps) {
 	}));
 	const summary = sampledFrom === void 0 ? base : {
 		...base,
-		sampledFrom
+		sampledFrom,
+		sampleRead
 	};
 	return {
 		status: "ok",

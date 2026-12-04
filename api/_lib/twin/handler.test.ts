@@ -150,7 +150,8 @@ describe('handleTwin: refusals', () => {
     expect(searches.length).toBeGreaterThan(1);
     expect(searches.every((query) => query.startsWith('query Sample'))).toBe(true);
     expect(reply.summary.sampledFrom).toBeGreaterThanOrEqual(400 * 40);
-    expect(reply.summary.prCount).toBeLessThanOrEqual(LIMITS.maxPrs + 45);
+    expect(reply.summary.sampleRead).toBeLessThanOrEqual(15 * 45);
+    expect(reply.summary.prCount).toBeGreaterThan(reply.summary.sampleRead ?? 0);
   });
 
   it('caches the lasting refusals for ten minutes', async () => {

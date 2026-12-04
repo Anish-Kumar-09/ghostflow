@@ -83,7 +83,7 @@ export function Answer({ twin, model, deferredOverrides, runs }: AnswerProps) {
         <span>
           {twin.sampledFrom === undefined
             ? 'Reviewers are counted as people who authored merged PRs, so read this as a ratio.'
-            : `This twin is a scale model: ${twin.prCount.toLocaleString('en-US')} PRs sampled from ${twin.sampledFrom.toLocaleString('en-US')}, the same number each week. PR counts are for the sample; the percentages and weeks carry over.`}
+            : `Built from a sample: ${(twin.sampleRead ?? 0).toLocaleString('en-US')} of ${twin.sampledFrom.toLocaleString('en-US')} PRs read, the same number each week, each standing for the others of its week. Read the direction and the percentage; counts are estimates.`}
         </span>
         {runId !== null ? <RunId runId={runId} /> : null}
       </p>

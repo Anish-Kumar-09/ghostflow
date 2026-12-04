@@ -32,6 +32,7 @@ export function gateEffect(
   comparison: Comparison,
   overrides: Readonly<Record<string, number>>,
 ): GateEffect | null {
+  if (runs.baseline.runId === runs.scenario.runId) return null; // nothing asked yet, so there is no scenario to split
   const gateOn = (overrides.TESTGATE ?? 0) === 1;
   const other = runScenario(twin, model, { ...overrides, TESTGATE: gateOn ? 0 : 1 }).scenario;
   const otherDelta = deltaOf(compare(runs.baseline, other), 'GHOST');

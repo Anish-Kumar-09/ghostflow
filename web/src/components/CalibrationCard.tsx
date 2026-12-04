@@ -30,7 +30,7 @@ export function CalibrationCard({ calibration, asOf }: CalibrationCardProps) {
       </p>
 
       <div className="table-scroll" tabIndex={0} role="region" aria-label="Backtest errors by output">
-        <table className="table">
+        <table className="table table-stack">
           <caption className="visually-hidden">Backtest errors by output</caption>
           <thead>
             <tr>
@@ -46,23 +46,27 @@ export function CalibrationCard({ calibration, asOf }: CalibrationCardProps) {
             {description.rows.map((row) => (
               <tr key={row.label}>
                 <th scope="row">{row.label}</th>
-                <td>{row.training}</td>
-                <td>{row.holdout}</td>
-                <td>{row.naive}</td>
-                <td>{row.comparison}</td>
-                <td>{row.weeksScored}</td>
+                <td data-label="Training error">{row.training}</td>
+                <td data-label="Holdout error">{row.holdout}</td>
+                <td data-label="Naive forecast error">{row.naive}</td>
+                <td data-label="Twin against naive">{row.comparison}</td>
+                <td data-label="Weeks scored">{row.weeksScored}</td>
               </tr>
             ))}
           </tbody>
         </table>
       </div>
 
+      <p className="small muted">
+        Each error is the average miss as a share of the real weekly number. Above 100% means the average miss was bigger than the
+        number itself.
+      </p>
       <p>{description.pooled}</p>
 
       <h3>Earlier calibrations of this repository</h3>
       <p className="small muted">{description.historyNote}</p>
       <div className="table-scroll" tabIndex={0} role="region" aria-label="Holdout errors of each calibration version">
-        <table className="table">
+        <table className="table table-stack">
           <caption className="visually-hidden">Holdout errors of each calibration version</caption>
           <thead>
             <tr>
@@ -79,9 +83,9 @@ export function CalibrationCard({ calibration, asOf }: CalibrationCardProps) {
                   v{row.version}
                   {row.current ? ' (shown)' : ''}
                 </th>
-                <td>{row.verdict}</td>
-                <td>{row.holdoutMerges}</td>
-                <td>{row.holdoutWip}</td>
+                <td data-label="Verdict">{row.verdict}</td>
+                <td data-label="Holdout merges error">{row.holdoutMerges}</td>
+                <td data-label="Holdout open PRs error">{row.holdoutWip}</td>
               </tr>
             ))}
           </tbody>

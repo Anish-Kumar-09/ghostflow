@@ -36,7 +36,7 @@ describe('TwinWorkspace (task 8.1)', () => {
       const preset = twin.presets.find((entry) => entry.id === OPENING_PRESET);
       expect(preset).toBeDefined();
       const view = show(twin);
-      expect((screen.getByRole('textbox', { name: /ask the twin/i }) as HTMLInputElement).value).toBe(presetSentence(preset!));
+      expect(screen.getByRole('button', { name: presetSentence(preset!) }).getAttribute('aria-pressed')).toBe('true');
       const values = [...document.querySelectorAll('.tiles .tile-value')].map((element) => element.textContent ?? '');
       expect(values).toHaveLength(3);
       expect(values.some((value) => /[1-9]/.test(value))).toBe(true);
@@ -119,6 +119,7 @@ describe('TwinWorkspace (task 8.1)', () => {
       <TwinWorkspace twin={twin} model={model} parameters={data.parameters} view="scenario" onView={() => undefined} onHome={() => undefined} aiEnabled={false} initialPresetId={null} />,
     );
     expect(document.querySelectorAll('.diff-old')).toHaveLength(0);
-    expect((screen.getByRole('textbox', { name: /ask the twin/i }) as HTMLInputElement).value).toBe('');
+    expect(document.querySelectorAll('.sentence[aria-pressed="true"]')).toHaveLength(0);
+    expect(textOf('#ghost-tile')).not.toContain('without the test gate');
   });
 });

@@ -191,7 +191,7 @@ export function StockFlow({ baseline, scenario, mode }: StockFlowProps) {
   const ids = `baseline run ${shortRunId(baseline.runId)}${hero ? '' : `, scenario run ${shortRunId(scenario.runId)}`}`;
   return (
     <>
-    <p className="flow-hint">Swipe the diagram sideways to see MERGED.</p>
+    {hero ? null : <p className="flow-hint">Swipe the diagram sideways to see MERGED.</p>}
     <div className="flow-scroll" role="region" aria-label="Stock and flow diagram" tabIndex={0}>
     <svg className={`stockflow mode-${mode}`} viewBox={`0 0 ${VIEW.width} ${VIEW.height}`} role="group" aria-labelledby={titleId}>
       <title id={titleId}>Stock and flow diagram of the delivery pipeline, {ids}</title>

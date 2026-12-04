@@ -33,7 +33,7 @@ test('the Trust tab holds the verdict and hides the scenario; Scenario shows no 
   await expect(page.locator('.tiles')).toBeHidden();
 });
 
-test('with no AI, one of the four sentences runs and another is answered in plain words', async ({ page }) => {
+test('with no AI, the four sentences are buttons and there is no box to type in', async ({ page }) => {
   await page.goto(`/twin/${REPO}`);
   const foot = page.locator('.ws-foot');
   await expect(foot).toContainText('scenario run');
@@ -41,9 +41,5 @@ test('with no AI, one of the four sentences runs and another is answered in plai
   await page.getByRole('button', { name: 'What if we cap PR size?' }).click();
   await expect(page.locator('.whatif-result')).toContainText('PRCAP');
   await expect(foot).not.toHaveText(opening ?? '');
-  const footer = await foot.textContent();
-  await page.locator('#whatif').getByRole('textbox').fill('What if everybody goes on holiday?');
-  await page.getByRole('button', { name: 'Run twin' }).click();
-  await expect(page.locator('.whatif-result')).not.toContainText('Rewrote');
-  await expect(foot).toHaveText(footer ?? '');
+  await expect(page.locator('#whatif').getByRole('textbox')).toHaveCount(0);
 });

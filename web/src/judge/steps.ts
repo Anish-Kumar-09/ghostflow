@@ -52,7 +52,7 @@ export const JUDGE_STEP_LIST: readonly JudgeStep[] = [
   {
     id: 'ask',
     title: 'Ask a what-if',
-    text: 'The sentence about agents and a test gate rewrites two cards, exactly as typing it would. No AI is called: the four preset sentences need none.',
+    text: 'The sentence about agents and a test gate rewrites two cards. No AI is called: the four preset sentences need none.',
     screen: 'twin',
     eraYear: null,
     ask: AGENTS_40_GATE,

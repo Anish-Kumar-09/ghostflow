@@ -53,7 +53,7 @@ interface Outcome {
 
 /**
  * "Ask the twin in plain English", above the editor. With AI a sentence goes to `/api/interpret` and the validated overrides
- * set the chips; without AI the box takes only the four preset sentences and says so for anything else. Either way it
+ * set the chips; without AI there is no box: the four preset sentences are buttons. Either way it
  * changes nothing but the Levers, and the result line lists each card it rewrote.
  */
 export function WhatIfBar({ ai, presets, current, calibrated, initialText = '', initialRewrites = [], onSet, onViewCards, fetchFn, autoAsk }: WhatIfBarProps) {
@@ -73,6 +73,11 @@ export function WhatIfBar({ ai, presets, current, calibrated, initialText = '', 
     const { controls, rejected } = applyOverrides(calibrated, preset.overrides);
     setMessage(null);
     applyControls(rejected.length > 0 ? current : controls, rejected);
+  };
+
+  const isApplied = (preset: PresetDef) => {
+    const { controls, rejected } = applyOverrides(calibrated, preset.overrides);
+    return rejected.length === 0 && rewritesBetween(current, controls).length === 0;
   };
 
   const submit = (event: FormEvent) => {
@@ -117,34 +122,42 @@ export function WhatIfBar({ ai, presets, current, calibrated, initialText = '', 
 
   return (
     <form className="whatif" id="whatif" tabIndex={-1} onSubmit={submit} aria-labelledby={`${id}-label`}>
-      <label id={`${id}-label`} htmlFor={id} className="lbl">
-        Ask the twin in plain English
-      </label>
-      <div className="whatif-row">
-        <input
-          id={id}
-          type="text"
-          value={text}
-          maxLength={MAX_ASK_CHARS}
-          placeholder="What if agents write 40% of PRs and we add a test gate?"
-          disabled={ai === null}
-          autoComplete="off"
-          onChange={(event) => setText(event.target.value)}
-        />
-        <button type="submit" className="button primary" disabled={busy || ai === null || text.trim() === ''}>
-          {busy ? 'Reading…' : 'Run twin'}
-        </button>
-      </div>
-      {ai === null ? <p className="small muted">Checking whether AI is available.</p> : null}
+      {ai === true ? (
+        <label id={`${id}-label`} htmlFor={id} className="lbl">
+          Ask the twin in plain English
+        </label>
+      ) : (
+        <p id={`${id}-label`} className="lbl">
+          Ask the twin a what-if
+        </p>
+      )}
+      {ai === true ? (
+        <div className="whatif-row">
+          <input
+            id={id}
+            type="text"
+            value={text}
+            maxLength={MAX_ASK_CHARS}
+            placeholder="What if agents write 40% of PRs and we add a test gate?"
+            autoComplete="off"
+            onChange={(event) => setText(event.target.value)}
+          />
+          <button type="submit" className="button primary" disabled={busy || text.trim() === ''}>
+            {busy ? 'Reading…' : 'Run twin'}
+          </button>
+        </div>
+      ) : null}
+      {ai === null ? <p className="small muted">Loading the what-ifs.</p> : null}
       {ai === false ? (
         <div className="whatif-presets">
-          <p className="small muted">No AI here, so the twin understands these four sentences:</p>
+          <p className="small muted">Pick one, or drag a green chip in the cards below. No AI is needed.</p>
           <ul>
             {presets.map((preset) => (
               <li key={preset.id}>
                 <button
                   type="button"
                   className="sentence"
+                  aria-pressed={isApplied(preset)}
                   onClick={() => {
                     setText(presetSentence(preset));
                     applyPreset(preset);

@@ -27,7 +27,7 @@ The design answers `requirements.md` (8 requirements, 57 criteria) and cites cri
 | Numbers in the mockups | The mockups' numbers (26-week chart, lead time in days, `CAPREV`, "+38%") are placeholders. The app keeps 13 weeks, lead time in weeks and the four real Levers. | Twin-core fixes 13 weeks and `LEADTM` in weeks; the UI computes no number of its own. A change of horizon is a separate decision. |
 | Router | Still no library. `AppLocation` gains `view: 'scenario' \| 'trust'` on the twin screen; a twin address with a valid `owner/name` that is not preloaded is a Lookup, not "No such team". | Criteria 2.5, 7.1. |
 | Opening scenario | Preset `agents-40-test-gate`, which every repository has. | Criterion 6.1. If a repository's calibrated `AGSHR` already equals 0.4 the diff is smaller; the tiles still show the gate's effect. |
-| No-AI what-if | The box accepts the four preset sentences and applies the matching preset; anything else is refused in words. There is no local language parser. | A parser would be a second interpreter that could invent edits; the four sentences are the demo and the judge path. |
+| No-AI what-if | The four preset sentences are buttons and the text box is hidden. There is no local language parser. | A parser would be a second interpreter that could invent edits; the four sentences are the demo and the judge path. |
 
 ## Architecture
 
@@ -164,7 +164,7 @@ All three return a value inside `[spec.min, spec.max]` on the `spec.step` grid, 
 
 ### What-if bar (`WhatIfBar`, `preset-sentence.ts`)
 
-The bar shows the sentence input, the **Run twin** button and the result line "Rewrote N DYNAMO cards: [C AGSHR=0.4] was 0.1 · [C TESTGATE=1] was 0 · view cards". "view cards" moves focus to the first changed card. With `ai === true` it calls `postInterpret` as `AskBox` did and applies `reply.overrides` through `applyOverrides`; rejected changes show with their reasons. With `ai === false` it shows the four preset sentences as buttons and `matchPresetSentence(text, presets) -> Preset | null` (normalise: lower case, collapse blanks, drop one final `?` or `.`; compare with each preset's sentence, built from its `label` as "What if " + label with the first letter lower-cased + "?"). A miss gives "Without AI I understand only these four sentences." with no request. While `ai === null` the bar is shown disabled with "Checking whether AI is available".
+The bar shows the sentence input, the **Run twin** button and the result line "Rewrote N DYNAMO cards: [C AGSHR=0.4] was 0.1 · [C TESTGATE=1] was 0 · view cards". "view cards" moves focus to the first changed card. With `ai === true` it calls `postInterpret` as `AskBox` did and applies `reply.overrides` through `applyOverrides`; rejected changes show with their reasons. With `ai === false` it shows the four preset sentences as buttons and `matchPresetSentence(text, presets) -> Preset | null` (normalise: lower case, collapse blanks, drop one final `?` or `.`; compare with each preset's sentence, built from its `label` as "What if " + label with the first letter lower-cased + "?"). The text box is hidden, because a box that refuses most sentences misleads; the matcher serves judge mode. While `ai === null` the bar shows "Loading the what-ifs".
 
 ### Diagram, chart, tiles, probes
 

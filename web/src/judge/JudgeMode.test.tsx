@@ -95,10 +95,10 @@ describe('Judge mode guided path (criteria 8.1, 8.2)', () => {
     expect(document.querySelector('.ws-foot')?.textContent).toContain(`scenario run ${baseline.runId.slice(0, 8)}`);
   });
 
-  it('asks the gate sentence at step 4 as typing it would: the box, the result line and the rewritten cards', () => {
+  it('asks the gate sentence at step 4 as pressing its button would: the button, the result line and the rewritten cards', () => {
     open('/?judge=1');
     press(3);
-    expect((screen.getByRole('textbox', { name: /ask the twin/i }) as HTMLInputElement).value).toBe(presetSentence(gate));
+    expect(screen.getByRole('button', { name: presetSentence(gate) }).getAttribute('aria-pressed')).toBe('true');
     expect(result()).toContain('Rewrote 2 DYNAMO cards');
     expect(result()).toContain('AGSHR=0.4');
     expect(result()).toContain('TESTGATE=1');

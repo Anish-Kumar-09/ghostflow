@@ -25,7 +25,7 @@ function setup(ai: boolean | null, overrides: { fetchFn?: typeof fetch } = {}) {
       fetchFn={overrides.fetchFn as never}
     />,
   );
-  return { onSet, onViewCards, input: screen.getByRole('textbox') as HTMLInputElement };
+  return { onSet, onViewCards, input: screen.queryByRole('textbox') as HTMLInputElement };
 }
 
 const ask = (input: HTMLInputElement, text: string) => {
@@ -34,28 +34,18 @@ const ask = (input: HTMLInputElement, text: string) => {
 };
 
 describe('WhatIfBar without AI (criterion 6.3)', () => {
-  it('applies a preset sentence typed with another case, blanks and a final question mark, and makes no request', async () => {
+  it('shows no box to type in, and a preset button sets the chips with no request', () => {
     const fetchFn = vi.fn();
     vi.stubGlobal('fetch', fetchFn);
     const { onSet, input } = setup(false);
-    ask(input, '  WHAT IF agents   write 40% of PRs, plus a test gate  ');
-    await waitFor(() => expect(onSet).toHaveBeenCalled());
+    expect(input).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Run twin' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: presetSentence(twin.presets.find((p) => p.id === 'agents-40-test-gate')!) }));
     const [controls, names] = onSet.mock.calls[0] as [Record<string, number>, string[]];
     expect(controls.TESTGATE).toBe(1);
     expect(controls.AGSHR).toBe(0.4);
     expect(names).toEqual(['AGSHR', 'TESTGATE']);
     expect(screen.getByText(/Rewrote 2 DYNAMO cards/)).toBeTruthy();
-    expect(fetchFn).not.toHaveBeenCalled();
-    vi.unstubAllGlobals();
-  });
-
-  it('refuses any other sentence in words, with no request', async () => {
-    const fetchFn = vi.fn();
-    vi.stubGlobal('fetch', fetchFn);
-    const { onSet, input } = setup(false);
-    ask(input, 'What if we hire twelve people?');
-    await screen.findByText('Without AI I understand only these four sentences.');
-    expect(onSet).not.toHaveBeenCalled();
     expect(fetchFn).not.toHaveBeenCalled();
     vi.unstubAllGlobals();
   });
@@ -97,10 +87,11 @@ describe('WhatIfBar with AI', () => {
     expect(screen.getByText('No card changed.')).toBeTruthy();
   });
 
-  it('says so when the box is disabled while availability is checked', () => {
-    setup(null);
-    expect(screen.getByText('Checking whether AI is available.')).toBeTruthy();
-    expect((screen.getByRole('button', { name: 'Run twin' }) as HTMLButtonElement).disabled).toBe(true);
+  it('offers nothing to press while availability is checked', () => {
+    const { input } = setup(null);
+    expect(screen.getByText('Loading the what-ifs.')).toBeTruthy();
+    expect(input).toBeNull();
+    expect(screen.queryAllByRole('button')).toHaveLength(0);
   });
 });
 

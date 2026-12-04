@@ -20,6 +20,12 @@
   user-select: none;
 }
 
+.scrub-chip:not([data-switch='true'])::after {
+  content: '↔' / '';
+  margin-left: 0.35em;
+  opacity: 0.75;
+}
+
 .scrub-chip[data-switch='true'] {
   cursor: pointer;
 }
@@ -388,6 +394,11 @@
   font-size: 0.82rem;
   text-align: left;
   cursor: pointer;
+}
+
+.sentence[aria-pressed='true'] {
+  border-color: var(--accent);
+  background: var(--surface-2);
 }
 
 .sentence:hover {

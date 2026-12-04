@@ -29,12 +29,14 @@ describe('stepValue, dragValue and parseTyped (criterion 4.4)', () => {
         fc.array(action, { maxLength: 25 }),
         (parameter, fraction, actions) => {
           let value = parameter.min + fraction * (parameter.max - parameter.min);
-          if (parameter.integer) value = Math.round(value);
+          value = parameter.integer ? Math.round(value) : Number(value.toFixed(4));
           for (const act of actions) {
+            const before = value;
             value = 'key' in act ? stepValue(parameter, value, act.key) : dragValue(parameter, value, act.delta);
             expect(value).toBeGreaterThanOrEqual(parameter.min);
             expect(value).toBeLessThanOrEqual(parameter.max);
-            expect(onGrid(parameter, value)).toBe(true);
+            // A key that does nothing (Space on a number) or a drag of zero leaves a calibrated, off-grid value as it was.
+            if (value !== before) expect(onGrid(parameter, value)).toBe(true);
             if (parameter.integer) expect(Number.isInteger(value)).toBe(true);
           }
         },

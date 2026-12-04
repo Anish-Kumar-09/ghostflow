@@ -1,5 +1,12 @@
 # Requirements: decision-answer
 
+## Change after build (2026-12-04)
+
+After a judge-style review, the owner raised the shared rule from 40% to 90% agent PRs: the three teams then differ in
+direction, not only in size. The start screen, `OPENING_PRESET` and the first preset (`agents-90` in
+`ingest/src/scenarios/presets.ts`) use 90%; the 40% presets stay as milder options. Where a criterion below says 40%,
+read the current preset. The answer also gives the reviewer change as a percentage of review capacity.
+
 ## Introduction
 
 An engineering manager wants an answer, not only charts. The twin now delivers two new computed results: an outlook on the queue, lead time and fix-up work at week 13, and the reviewer count needed to keep the review queue as short as it would be without the change. These are computed only by engine runs in the browser using the existing `runScenario`.

@@ -2,6 +2,8 @@
 
 Live app: <https://ghostflow-six-gamma.vercel.app> (60-second guided tour: <https://ghostflow-six-gamma.vercel.app/?judge=1>)
 
+Demo video (2:28): <https://youtu.be/QGWGMULCy_4>
+
 
 **If AI agents write 90% of your pull requests, does your review queue grow or shrink?** On Grafana's history, Ghostflow's model shows the review queue growing from 727 to 999 PRs by week 13, and that about 25% more review capacity (89 more reviewers) holds it. On Supabase the same rule shrinks the queue. It compares choices before you make them; it does not predict the future.
 

@@ -87,6 +87,18 @@
   display: block;
 }
 
+.st-question {
+  max-width: 46ch;
+  margin: 0.2rem 0 0;
+  color: var(--text);
+  font: 500 0.95rem/1.45 var(--font-body);
+}
+
+.st-question a {
+  color: var(--accent);
+  white-space: nowrap;
+}
+
 /* The stage: one aspect ratio, so the SVG and the two layers above it share coordinates. */
 .st-stage {
   position: relative;

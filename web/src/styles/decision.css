@@ -2,6 +2,7 @@
 
 /* Three teams section: placed between the Hero and the repo entry on the start screen. */
 .three-teams {
+  scroll-margin-top: 1rem;
   width: 100%;
   max-width: 1440px;
   margin: 0 auto;

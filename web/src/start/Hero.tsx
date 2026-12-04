@@ -99,7 +99,10 @@ export function Hero({ twin, model, plot, year: controlled }: HeroProps) {
           <h1 id={`${sliderId}-title`}>
             The same language, <em>sixty-seven years on.</em>
           </h1>
-          <p className="st-kicker">Syntax from 1959, model from today</p>
+          <p className="st-question">
+            If AI agents write 40% of your pull requests, does your review queue grow or shrink?{' '}
+            <a href="#three-teams-heading">See three real teams</a>
+          </p>
         </div>
         <p className="st-now">
           <span className="st-kicker">

@@ -102,7 +102,7 @@ export function ThreeTeams({ repos, model, navigate }: ThreeTeamsProps) {
         ))}
       </div>
       <p className="three-teams-footer">
-        A comparison inside a model fitted to each team's history, not a forecast. Agents write 3 to 10% of these teams' pull requests today, so 90% is far beyond the measured data: read the direction more than the size.
+        A comparison inside a model fitted to each team's history, not a forecast. Agents write at least 5 to 10% of these teams' pull requests today, so 90% is far beyond the measured data: read the direction more than the size.
       </p>
     </section>
   );

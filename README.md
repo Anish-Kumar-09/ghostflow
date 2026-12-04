@@ -23,7 +23,7 @@ Let AI agents write 90% of pull requests and change nothing else. After 13 weeks
 | `supabase/supabase` | 166 → 99 PRs | 2.3 → 1.4 weeks | 0.8 → 2.3 PRs | Reviewers get ahead: its agent PRs are smaller and quicker to review. |
 | `twentyhq/twenty` | 229 → 196 PRs | 0.9 → 0.9 weeks | 41 → 132 PRs | Reviews keep up, but fix-up work more than triples. |
 
-Agents write 3 to 10% of these teams' pull requests today, so 90% is far beyond the measured data: read the direction
+Agents write at least 5 to 10% of these teams' pull requests today, so 90% is far beyond the measured data: read the direction
 more than the size. The start screen shows this comparison, and every twin opens on it with **The answer**: the review
 queue change and the number of reviewers that keeps it at its baseline length. Every number comes from an engine run in
 the browser and carries its run ID.
